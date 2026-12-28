@@ -5,7 +5,7 @@
  */
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v4';
-  const SETTINGS_KEY = 'synergy_chlo_settings_v3';
+  const SETTINGS_KEY = 'synergy_chlo_settings_v5';
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
@@ -73,11 +73,14 @@ window.SynergyDemoStore = (function () {
       'บำรุงผิว & สุขภาพองค์รวม'
     ],
     packages: [
-      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, stock: 50, status: 'active', badge: '', image: '300788_0.jpg' },
-      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, stock: 35, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
-      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, stock: 25, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
-      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, stock: 18, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
-      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, stock: 22, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' }
+      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, stock: 50, minStock: 10, status: 'active', badge: '', image: '300788_0.jpg' },
+      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, stock: 35, minStock: 10, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
+      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, stock: 25, minStock: 10, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
+      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, stock: 8, minStock: 10, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
+      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, stock: 6, minStock: 10, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' },
+      { id: 'pkg-6', sku: 'SYN-PRO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กล่อง • 30 ซอง (รสซิตรัสเบอร์รี)', name: 'Synergy ProArgi-9+ บำรุงหัวใจและหลอดเลือด', sub: 'แอล-อาร์จินีน 5,000 มก. ผสานวิตามิน C, D3, K2 และ B รวม มาตรฐาน USA', price: 1890, comparePrice: 2290, stock: 40, minStock: 10, status: 'active', badge: 'ขายดีหมวดวิตามิน', image: 'prod-proargi.png' },
+      { id: 'pkg-7', sku: 'SYN-BIO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กระปุก • 30 แคปซูล (20B CFU)', name: 'Synergy Biome Probiotic ปรับสมดุลลำไส้', sub: 'โพรไบโอติก 10 สายพันธุ์ 20,000 ล้านตัว + พรีไบโอติก ดูแลระบบขับถ่ายและภูมิคุ้มกัน', price: 1490, comparePrice: 1790, stock: 32, minStock: 10, status: 'active', badge: '', image: 'prod-probiotic.png' },
+      { id: 'pkg-8', sku: 'SYN-COL-01', category: 'บำรุงผิว & สุขภาพองค์รวม', bottles: 1, unitLabel: '1 กล่อง • 15 ซอง (0% น้ำตาล)', name: 'Synergy Glow Collagen+ คอลลาเจนไตรเปปไทด์', sub: 'คอลลาเจนไตรเปปไทด์ 10,000 มก. ผสาน CoQ10 และวิตามินอี บำรุงผิวกระจ่างใสและข้อต่อ', price: 1290, comparePrice: 1590, stock: 45, minStock: 10, status: 'active', badge: 'ผิวใสแนะนำ', image: 'prod-collagen.png' }
     ]
   };
 
@@ -105,6 +108,7 @@ window.SynergyDemoStore = (function () {
                 price: Math.max(0, Number(p.price) || 0),
                 comparePrice: Math.max(0, Number(p.comparePrice) || 0),
                 stock: Math.max(0, Number(p.stock ?? 50) || 0),
+                minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
                 status: p.status === 'hidden' ? 'hidden' : 'active',
                 badge: String(p.badge || '').trim(),
                 image: String(p.image || '').trim() || '300788_0.jpg'
@@ -136,6 +140,7 @@ window.SynergyDemoStore = (function () {
             price: Math.max(0, Number(p.price) || 0),
             comparePrice: Math.max(0, Number(p.comparePrice) || 0),
             stock: Math.max(0, Number(p.stock ?? 50) || 0),
+            minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
             status: p.status === 'hidden' ? 'hidden' : 'active',
             badge: String(p.badge || '').trim(),
             image: String(p.image || '').trim() || '300788_0.jpg'
@@ -255,6 +260,14 @@ window.SynergyDemoStore = (function () {
       });
     }
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true, code: cleanCode, name, contact };
   }
 
@@ -268,6 +281,14 @@ window.SynergyDemoStore = (function () {
       created_at: nowStr()
     });
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true };
   }
 
@@ -319,6 +340,14 @@ window.SynergyDemoStore = (function () {
       created_at: createdAt
     });
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return {
       ok: true,
       orderId,
@@ -360,6 +389,14 @@ window.SynergyDemoStore = (function () {
       if (row.referrer_commission_baht > 0) row.commission_status = 'cancelled';
     }
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return {
       ok: true,
       orderId,
@@ -564,6 +601,7 @@ window.SynergyDemoStore = (function () {
       salesBreakdown: { daily: dailySales, monthly: monthlySales },
       leaderboard,
       members: enrichedMembers,
+      products: st.packages || [],
       orders,
       recentClicks: clicks.slice(0, 20)
     };
@@ -636,6 +674,14 @@ window.SynergyDemoStore = (function () {
     }
     m.updated_at = nowStr();
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true, kycStatus: m.kyc_status, kycIdMasked: m.kyc_id_masked };
   }
 
@@ -688,6 +734,14 @@ window.SynergyDemoStore = (function () {
       updated_at: ts
     });
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true, phoneDigits: digits, referralCode: refCode, name: cleanName };
   }
 
@@ -731,6 +785,14 @@ window.SynergyDemoStore = (function () {
     }
     m.updated_at = nowStr();
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true, phoneDigits: m.phone_digits, kycStatus: m.kyc_status, passwordReset };
   }
 
@@ -741,6 +803,14 @@ window.SynergyDemoStore = (function () {
     m.kyc_status = kycStatus;
     m.updated_at = nowStr();
     save(db);
+    // Deduct 1 stock unit from matched catalog item
+    if (st && Array.isArray(st.packages)) {
+      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
+        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
+        saveSettings(st);
+      }
+    }
     return { ok: true, phoneDigits: m.phone_digits, kycStatus };
   }
 
@@ -842,8 +912,34 @@ window.SynergyDemoStore = (function () {
     URL.revokeObjectURL(url);
   }
 
+  function adminUpdateStock(prodId, payload) {
+    const st = getSettings();
+    const target = (st.packages || []).find((p) => String(p.id) === String(prodId));
+    if (!target) return { ok: false, error: 'ไม่พบสินค้าที่ต้องการแก้ไขสต็อก' };
+    if ('stock' in payload) target.stock = Math.max(0, Number(payload.stock) || 0);
+    if ('minStock' in payload) target.minStock = Math.max(0, Number(payload.minStock) || 0);
+    if ('status' in payload && ['active', 'hidden'].includes(payload.status)) target.status = payload.status;
+    saveSettings(st);
+    return { ok: true, product: target };
+  }
+
+  function payAllApprovedForReferrer(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    const db = load();
+    let paidOrders = 0;
+    (db.orders || []).forEach((o) => {
+      if (o.referral_code === clean && o.commission_status === 'approved' && !o.self_referral_blocked) {
+        o.commission_status = 'paid';
+        o.order_status = 'delivered';
+        paidOrders += 1;
+      }
+    });
+    save(db);
+    return { ok: true, code: clean, paidOrders };
+  }
+
   return {
-    upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv,
+    upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, payAllApprovedForReferrer, adminUpdateStock,
     getSettings, saveSettings, resetSettings, login, logout, getAuth,
     memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, adminCreateMember, adminUpdateMember, getMemberMe
   };
