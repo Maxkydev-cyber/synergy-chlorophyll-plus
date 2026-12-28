@@ -311,6 +311,83 @@ window.SynergyDemoStore = (function () {
     const totalClicks = clicks.length;
     const conversionRate = totalClicks > 0 ? Math.round((refOrders.length / totalClicks) * 1000) / 10 : 0;
 
+    // Revenue calculation using current product settings
+    const st = getSettings();
+    const priceByBottles = {};
+    (st.packages || []).forEach((pkg) => {
+      const b = Number(pkg.bottles) || 1;
+      const pr = Number(pkg.price) || 0;
+      if (pr > 0 && !priceByBottles[b]) priceByBottles[b] = pr;
+    });
+    const defaultUnitPrice = priceByBottles[1] || 1200;
+
+    function calcGross(o) {
+      const b = Math.max(1, Number(o.bottles) || 1);
+      const m = String(o.package_name || '').match(/฿([\d,]+)/);
+      if (m) {
+        const parsed = Number(m[1].replace(/,/g, ''));
+        if (parsed > 0) return parsed;
+      }
+      if (priceByBottles[b]) return priceByBottles[b];
+      return b * defaultUnitPrice;
+    }
+
+    const todayStr = nowStr().slice(0, 10);
+    const monthStr = todayStr.slice(0, 7);
+    const dailyMap = {};
+    const monthlyMap = {};
+    const todaySales = { orders: 0, bottles: 0, grossBaht: 0, discountBaht: 0, netBaht: 0, commissionBaht: 0 };
+    const monthSales = { orders: 0, bottles: 0, grossBaht: 0, discountBaht: 0, netBaht: 0, commissionBaht: 0 };
+    let totalGross = 0;
+    let totalNet = 0;
+
+    orders.forEach((o) => {
+      const gross = calcGross(o);
+      const disc = Number(o.coupon_discount_baht) || 0;
+      const net = Math.max(0, gross - disc);
+      const comm = o.commission_status !== 'cancelled' ? (Number(o.referrer_commission_baht) || 0) : 0;
+      o.gross_baht = gross;
+      o.net_baht = net;
+      if (o.order_status === 'cancelled') return;
+
+      totalGross += gross;
+      totalNet += net;
+      const dayKey = String(o.created_at || '').slice(0, 10) || todayStr;
+      const monKey = dayKey.slice(0, 7);
+
+      [[dailyMap, dayKey], [monthlyMap, monKey]].forEach(([map, key]) => {
+        if (!map[key]) {
+          map[key] = { period: key, orders: 0, bottles: 0, grossBaht: 0, discountBaht: 0, netBaht: 0, commissionBaht: 0 };
+        }
+        map[key].orders += 1;
+        map[key].bottles += Number(o.bottles) || 0;
+        map[key].grossBaht += gross;
+        map[key].discountBaht += disc;
+        map[key].netBaht += net;
+        map[key].commissionBaht += comm;
+      });
+
+      if (dayKey === todayStr) {
+        todaySales.orders += 1;
+        todaySales.bottles += Number(o.bottles) || 0;
+        todaySales.grossBaht += gross;
+        todaySales.discountBaht += disc;
+        todaySales.netBaht += net;
+        todaySales.commissionBaht += comm;
+      }
+      if (monKey === monthStr) {
+        monthSales.orders += 1;
+        monthSales.bottles += Number(o.bottles) || 0;
+        monthSales.grossBaht += gross;
+        monthSales.discountBaht += disc;
+        monthSales.netBaht += net;
+        monthSales.commissionBaht += comm;
+      }
+    });
+
+    const dailySales = Object.values(dailyMap).sort((a, b) => b.period.localeCompare(a.period));
+    const monthlySales = Object.values(monthlyMap).sort((a, b) => b.period.localeCompare(a.period));
+
     const summary = {
       totalOrders: orders.length,
       activeOrders: active.length,
@@ -320,11 +397,17 @@ window.SynergyDemoStore = (function () {
       totalBottles: active.reduce((s, o) => s + o.bottles, 0),
       totalClicks,
       conversionRate,
+      totalGrossSalesBaht: totalGross,
+      totalNetSalesBaht: totalNet,
       totalCouponDiscountBaht: active.reduce((s, o) => s + o.coupon_discount_baht, 0),
       pendingCommissionBaht: orders.filter((o) => o.commission_status === 'pending').reduce((s, o) => s + o.referrer_commission_baht, 0),
       approvedCommissionBaht: orders.filter((o) => o.commission_status === 'approved').reduce((s, o) => s + o.referrer_commission_baht, 0),
       paidCommissionBaht: orders.filter((o) => o.commission_status === 'paid').reduce((s, o) => s + o.referrer_commission_baht, 0),
-      totalReferrers: referrers.length
+      totalReferrers: referrers.length,
+      todayDate: todayStr,
+      currentMonth: monthStr,
+      todaySales,
+      monthSales
     };
 
     const refMap = {};
@@ -369,7 +452,15 @@ window.SynergyDemoStore = (function () {
       (b.totalEarnedBaht - a.totalEarnedBaht) || (b.orders - a.orders) || (b.clicks - a.clicks)
     );
 
-    return { ok: true, mode: 'static_demo', summary, leaderboard, orders, recentClicks: clicks.slice(0, 20) };
+    return {
+      ok: true,
+      mode: 'static_demo',
+      summary,
+      salesBreakdown: { daily: dailySales, monthly: monthlySales },
+      leaderboard,
+      orders,
+      recentClicks: clicks.slice(0, 20)
+    };
   }
 
   function exportCsv() {
