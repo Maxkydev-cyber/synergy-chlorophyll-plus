@@ -5,8 +5,52 @@
  */
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v1';
-  const DISCOUNT_PER_BOTTLE = 100;
-  const COMMISSION_PER_BOTTLE = 100;
+  const SETTINGS_KEY = 'synergy_chlo_settings_v1';
+  const DEFAULT_SETTINGS = {
+    productName: 'Synergy Chlorophyll Plus',
+    productSubtitle: 'คลอโรฟิลล์ พลัส ตราซินเนอร์จี (730 มล.)',
+    topBarNote: 'ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • อย. 10-3-03142-1-0023',
+    discountPerBottle: 100,
+    commissionPerBottle: 100,
+    packages: [
+      { bottles: 1, name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0 },
+      { bottles: 2, name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0 },
+      { bottles: 3, name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0 }
+    ]
+  };
+
+  function getSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          packages: (Array.isArray(parsed.packages) && parsed.packages.length === 3)
+            ? parsed.packages
+            : DEFAULT_SETTINGS.packages
+        };
+      }
+    } catch { /* ignore */ }
+    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  }
+
+  function saveSettings(next) {
+    const merged = {
+      ...getSettings(),
+      ...next,
+      discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
+      commissionPerBottle: Math.max(0, Number(next.commissionPerBottle ?? 100) || 0)
+    };
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
+    return { ok: true, settings: merged };
+  }
+
+  function resetSettings() {
+    try { localStorage.removeItem(SETTINGS_KEY); } catch { /* ignore */ }
+    return { ok: true, settings: getSettings() };
+  }
 
   function normPhone(v) {
     return String(v || '').replace(/\D+/g, '');
@@ -118,8 +162,9 @@ window.SynergyDemoStore = (function () {
       }
     }
 
-    const discount = refCode && !blocked ? bottles * DISCOUNT_PER_BOTTLE : 0;
-    const commission = refCode && !blocked ? bottles * COMMISSION_PER_BOTTLE : 0;
+    const st = getSettings();
+    const discount = refCode && !blocked ? bottles * st.discountPerBottle : 0;
+    const commission = refCode && !blocked ? bottles * st.commissionPerBottle : 0;
     const commStatus = refCode ? (blocked ? 'blocked_self_ref' : 'pending') : 'none';
     const orderId = `ORD-${String(Date.now()).slice(-6)}`;
     const createdAt = nowStr();
@@ -270,5 +315,5 @@ window.SynergyDemoStore = (function () {
     URL.revokeObjectURL(url);
   }
 
-  return { upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv };
+  return { upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, getSettings, saveSettings, resetSettings };
 })();
