@@ -1054,6 +1054,54 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
+    /* Per-SKU Coupon Discount & Affiliate Commission Highlight Box */
+    .sku-affiliate-box {
+      background: linear-gradient(135deg, #fffbf0 0%, #f1faf5 100%);
+      border: 1.5px solid rgba(184, 135, 40, 0.38);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .sku-affiliate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #7c540b;
+    }
+    .sku-net-pill {
+      background: var(--green-100);
+      color: var(--green-900);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .baht-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .baht-prefix {
+      position: absolute;
+      left: 11px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      color: var(--gold-600);
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+    .baht-input-wrap input {
+      padding-left: 26px !important;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      color: var(--green-950);
+    }
     /* Executive Bonus Donut & Stacked Payout Graphic */
     .bonus-viz-grid {
       display: grid;
@@ -2024,7 +2072,7 @@
       </div>
 
       <form id="productSettingsForm" class="settings-body">
-        <!-- Store & Affiliate Global Settings -->
+        <!-- Store Identity Settings (Discount & Commission are now configured individually per SKU below!) -->
         <div class="settings-grid-2">
           <div class="f-group">
             <label for="stProductName">ชื่อร้านค้า / แบรนด์หลัก</label>
@@ -2035,17 +2083,8 @@
             <input id="stTopBarNote" type="text" required />
           </div>
         </div>
-
-        <div class="settings-grid-2">
-          <div class="f-group">
-            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / หน่วยสินค้า)</label>
-            <input id="stDiscount" type="number" min="0" step="10" required />
-          </div>
-          <div class="f-group">
-            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / หน่วยสินค้า)</label>
-            <input id="stCommission" type="number" min="0" step="10" required />
-          </div>
-        </div>
+        <input id="stDiscount" type="hidden" value="100" />
+        <input id="stCommission" type="hidden" value="100" />
 
         <!-- Category Manager -->
         <div class="cat-manager-box">
@@ -3008,6 +3047,8 @@
       const category = pick(['category', 'cat', 'group', 'type', 'หมวดหมู่', 'หมวดหมู่สินค้า', 'ประเภท']);
       const priceRaw = pick(['price', 'saleprice', 'sellingprice', 'ราคาขาย', 'ราคา', 'ราคาบาท']);
       const compareRaw = pick(['compareprice', 'originalprice', 'msrp', 'ราคาปกติ', 'ราคาเต็ม']);
+      const discRaw = pick(['discountbaht', 'discount', 'coupondiscount', 'ส่วนลดเพื่อน', 'ส่วนลดคูปอง', 'คูปองส่วนลด']);
+      const commRaw = pick(['commissionbaht', 'commission', 'affiliate', 'ค่าแนะนำ', 'ค่าคอม', 'ค่าคอมมิชชั่น']);
       const stockRaw = pick(['stock', 'qty', 'quantity', 'inventory', 'onhand', 'สต็อก', 'สต็อกคงเหลือ', 'คงเหลือ', 'จำนวน']);
       const minRaw = pick(['minstock', 'minimumstock', 'reorderpoint', 'min', 'ขั้นต่ำ', 'สต็อกขั้นต่ำ', 'ขั้นต่ำแจ้งเตือน']);
       const unitLabel = pick(['unitlabel', 'unit', 'size', 'pack', 'ขนาดบรรจุ', 'ปริมาณ', 'หน่วย']);
@@ -3023,6 +3064,8 @@
         category,
         price: numVal(priceRaw, 0),
         comparePrice: numVal(compareRaw, 0),
+        discountBaht: discRaw !== '' ? numVal(discRaw, 100) : Math.max(1, numVal(bottlesRaw, 1)) * 100,
+        commissionBaht: commRaw !== '' ? numVal(commRaw, 100) : Math.max(1, numVal(bottlesRaw, 1)) * 100,
         stock: stockRaw !== '' ? numVal(stockRaw, 0) : 20,
         minStock: minRaw !== '' ? numVal(minRaw, 10) : 10,
         bottles: Math.max(1, numVal(bottlesRaw, 1)),
@@ -4741,6 +4784,8 @@
         target.sub = card.querySelector('[data-field="sub"]').value.trim();
         target.price = Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0);
         target.comparePrice = Math.max(0, Number(card.querySelector('[data-field="comparePrice"]').value) || 0);
+        target.discountBaht = Math.max(0, Number(card.querySelector('[data-field="discountBaht"]').value) || 0);
+        target.commissionBaht = Math.max(0, Number(card.querySelector('[data-field="commissionBaht"]').value) || 0);
         target.stock = Math.max(0, Number(card.querySelector('[data-field="stock"]').value) || 0);
         target.minStock = Math.max(0, Number(card.querySelector('[data-field="minStock"]').value) || 0);
         target.status = card.querySelector('[data-field="status"]').value || 'active';
@@ -4864,6 +4909,32 @@
             </div>
           </div>
 
+          <!-- Per-SKU Coupon Discount & Affiliate Commission -->
+          <div class="sku-affiliate-box">
+            <div class="sku-affiliate-head">
+              <span>🎁 สิทธิ์คูปองส่วนลด & ค่าแนะนำเฉพาะ SKU นี้</span>
+              <span class="sku-net-pill" data-sku-net="${esc(p.id)}">
+                ราคาหลังคูปอง ฿${Math.max(0, (Number(p.price) || 0) - Number(p.discountBaht ?? ((Number(p.bottles) || 1) * 100))).toLocaleString('th-TH')}
+              </span>
+            </div>
+            <div class="f-row-2">
+              <div class="f-group">
+                <label>🎁 คูปองส่วนลดเพื่อน (บาท)</label>
+                <div class="baht-input-wrap">
+                  <span class="baht-prefix">฿</span>
+                  <input type="number" min="0" step="10" data-field="discountBaht" value="${Number(p.discountBaht ?? ((Number(p.bottles) || 1) * 100))}" required />
+                </div>
+              </div>
+              <div class="f-group">
+                <label>💰 ค่าแนะนำผู้แนะนำ (บาท)</label>
+                <div class="baht-input-wrap">
+                  <span class="baht-prefix" style="color:var(--green-700);">฿</span>
+                  <input type="number" min="0" step="10" data-field="commissionBaht" value="${Number(p.commissionBaht ?? ((Number(p.bottles) || 1) * 100))}" required />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="f-row-3">
             <div class="f-group">
               <label>สต็อกคงเหลือ (ชิ้น)</label>
@@ -4969,6 +5040,8 @@
         sub: 'ระบุสรรพคุณและจุดเด่นของสินค้านี้',
         price: 990,
         comparePrice: 1290,
+        discountBaht: 100,
+        commissionBaht: 100,
         stock: 30,
         minStock: 10,
         status: 'active',
@@ -5047,6 +5120,16 @@
         const prodId = card ? card.dataset.pkgId : '';
         const previewEl = pkgEditorList.querySelector(`img[data-preview-for="${prodId}"]`);
         if (previewEl && imgUrlInput.value.trim()) previewEl.src = imgUrlInput.value.trim();
+        return;
+      }
+      if (e.target.matches('input[data-field="price"], input[data-field="discountBaht"]')) {
+        const card = e.target.closest('.pkg-edit-card');
+        if (!card) return;
+        const prodId = card.dataset.pkgId;
+        const pr = Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0);
+        const dc = Math.max(0, Number(card.querySelector('[data-field="discountBaht"]').value) || 0);
+        const pill = card.querySelector(`[data-sku-net="${prodId}"]`);
+        if (pill) pill.textContent = `ราคาหลังคูปอง ฿${Math.max(0, pr - dc).toLocaleString('th-TH')}`;
       }
     });
 
