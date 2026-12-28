@@ -912,6 +912,115 @@
       border-color: var(--green-500);
       background: #edf9f2;
     }
+    .pkg-edit-card.is-hidden-prod {
+      opacity: 0.72;
+      border-style: dashed;
+      background: #f5f7f6;
+    }
+    .cat-manager-box {
+      background: #f8fbf9;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .cat-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green-900);
+    }
+    .cat-chip button {
+      background: var(--red-100);
+      color: var(--red-600);
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.72rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .prod-img-editor {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .prod-thumb-box {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #f2f6f3;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .prod-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .prod-upload-controls {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .upload-file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--green-800);
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      width: fit-content;
+    }
+    .upload-file-label:hover { background: var(--green-700); }
+    .upload-file-label input[type="file"] { display: none; }
+    .prod-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .f-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .f-row-3 { grid-template-columns: 1fr; }
+    }
     .pkg-card-top {
       display: flex;
       align-items: center;
@@ -1584,13 +1693,13 @@
     </div>
   </div>
 
-  <!-- Hidden Product & Pricing Manager Modal -->
-  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-label="เพิ่มและแก้ไขสินค้า">
-    <div class="modal-sheet">
+  <!-- Hidden Standard Multi-Product, Category & Image Catalog Manager Modal -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-label="ระบบจัดการสินค้า หมวดหมู่ และรูปภาพ">
+    <div class="modal-sheet" style="max-width: 1140px;">
       <div class="modal-head">
         <div>
-          <h2>📦 เพิ่ม / แก้ไขสินค้า ราคา และอัตราค่าแนะนำ</h2>
-          <small>จัดการรายการสินค้า แพ็กเกจ ราคาขาย คูปองส่วนลด และค่าแนะนำ — กดบันทึกแล้วหน้าเซลล์เพจอัปเดตทันที</small>
+          <h2>📦 ระบบจัดการสินค้า หมวดหมู่ (Category) และอัปโหลดรูปภาพ</h2>
+          <small>เพิ่ม/แก้ไขสินค้าได้ไม่จำกัดรายการ แยกหมวดหมู่ อัปโหลดรูปภาพ ตั้งรหัส SKU ราคาขาย สต็อก และเปิด/ปิดการแสดงผลได้ตามมาตรฐาน E-Commerce</small>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
           <button type="button" class="btn btn-primary" id="modalBackDashBtn">🏠 กลับหน้าหลัก Dashboard</button>
@@ -1599,9 +1708,10 @@
       </div>
 
       <form id="productSettingsForm" class="settings-body">
+        <!-- Store & Affiliate Global Settings -->
         <div class="settings-grid-2">
           <div class="f-group">
-            <label for="stProductName">ชื่อสินค้า / ชื่อร้านหลัก</label>
+            <label for="stProductName">ชื่อร้านค้า / แบรนด์หลัก</label>
             <input id="stProductName" type="text" required />
           </div>
           <div class="f-group">
@@ -1612,18 +1722,43 @@
 
         <div class="settings-grid-2">
           <div class="f-group">
-            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / ขวดหรือชิ้น)</label>
+            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / หน่วยสินค้า)</label>
             <input id="stDiscount" type="number" min="0" step="10" required />
           </div>
           <div class="f-group">
-            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / ขวดหรือชิ้น)</label>
+            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / หน่วยสินค้า)</label>
             <input id="stCommission" type="number" min="0" step="10" required />
           </div>
         </div>
 
+        <!-- Category Manager -->
+        <div class="cat-manager-box">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <strong style="font-family:'Prompt',sans-serif; font-size:0.94rem; color:var(--green-950);">🏷️ จัดการหมวดหมู่สินค้า (Product Categories)</strong>
+              <div style="font-size:0.76rem; color:var(--ink-500);">หมวดหมู่เหล่านี้จะแสดงเป็นแท็บกรองสินค้าบนหน้าร้านค้าอัตโนมัติ</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="newCategoryInput" type="text" placeholder="เช่น คอลลาเจน & บำรุงผิว" style="padding:7px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Noto Sans Thai',sans-serif; font-size:0.84rem; min-width:210px;" />
+              <button type="button" class="btn btn-primary btn-xs" id="addCategoryBtn" style="padding:7px 14px;">＋ เพิ่มหมวดหมู่</button>
+            </div>
+          </div>
+          <div class="cat-chip-list" id="categoryChipList"></div>
+        </div>
+
+        <!-- Product Toolbar + Filter -->
         <div class="pkg-toolbar">
-          <h3 id="pkgCountTitle">รายการสินค้า / แพ็กเกจทั้งหมด (3 รายการ)</h3>
-          <button type="button" class="btn btn-add-product" id="addPackageBtn">＋ เพิ่มสินค้า / แพ็กเกจใหม่</button>
+          <div>
+            <h3 id="pkgCountTitle">รายการสินค้าทั้งหมด (0 รายการ)</h3>
+            <small style="color:var(--ink-500); font-size:0.78rem;">รองรับหลายสินค้า อัปโหลดรูปจากเครื่องได้ทันที พร้อมตั้ง SKU หมวดหมู่ และสต็อก</small>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input id="adminProdSearch" type="search" placeholder="🔍 ค้นหาชื่อสินค้า / SKU..." style="padding:8px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Noto Sans Thai',sans-serif; font-size:0.84rem; min-width:190px;" />
+            <select id="adminProdCatFilter" style="padding:8px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Noto Sans Thai',sans-serif; font-size:0.84rem; background:#fff;">
+              <option value="all">ทุกหมวดหมู่</option>
+            </select>
+            <button type="button" class="btn btn-add-product" id="addPackageBtn">＋ สร้างสินค้าใหม่</button>
+          </div>
         </div>
 
         <div class="pkg-editor-grid" id="pkgEditorList">
@@ -1634,9 +1769,9 @@
           <small id="settingsModeHint" style="color:var(--ink-500);">กำลังตรวจสอบโหมดการบันทึก...</small>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-cancel" id="resetSettingsBtn">รีเซ็ตค่าเริ่มต้น</button>
-            <a href="index.html" target="_blank" class="btn btn-outline" style="color:var(--green-900); border-color:var(--green-500); background:var(--green-50);">🌐 เปิดดูหน้าเซลล์เพจ</a>
+            <a href="index.html" target="_blank" class="btn btn-outline" style="color:var(--green-900); border-color:var(--green-500); background:var(--green-50);">🌐 เปิดดูหน้าร้านค้า</a>
             <button type="button" class="btn btn-outline" id="cancelProductModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">← กลับหน้าหลัก Dashboard</button>
-            <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกและอัปเดตหน้าบ้านทันที</button>
+            <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกสินค้าและอัปเดตหน้าร้านทันที</button>
           </div>
         </div>
       </form>
@@ -3269,93 +3404,369 @@
       }
     });
 
+    let editableCategories = ['คลอโรฟิลล์ & ดีท็อกซ์', 'ชุดเซตสุดคุ้ม & ของขวัญ', 'วิตามิน & อาหารเสริม', 'บำรุงผิว & สุขภาพองค์รวม'];
+    const PRESET_PRODUCT_IMAGES = [
+      { label: 'คลอโรฟิลล์ ขวดหลัก (300788)', url: '300788_0.jpg' },
+      { label: 'ประโยชน์ 7 ประการ (300526)', url: '300526_0.jpg' },
+      { label: 'เม็ดเลือดแดง & ออกซิเจน (300786)', url: '300786_0.jpg' },
+      { label: 'เสริมภูมิคุ้มกัน (300787)', url: '300787_0.jpg' },
+      { label: 'บำรุงผิวพรรณ (300785)', url: '300785_0.jpg' },
+      { label: 'ควบคุมน้ำหนัก (300784)', url: '300784_0.jpg' },
+      { label: 'ลดกลิ่นกายสดชื่น (300783)', url: '300783_0.jpg' },
+      { label: 'เพิ่มพลังงาน (300782)', url: '300782_0.jpg' }
+    ];
+
+    function compressImageToDataUrl(file, targetW = 800, targetH = 600, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง'));
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = targetW;
+            c.height = targetH;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+            // Uniform 4:3 center-crop so every catalog card stays aligned & crisp
+            const scale = Math.max(targetW / img.width, targetH / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, (targetW - dw) / 2, (targetH - dh) / 2, dw, dh);
+            const dataUrl = c.toDataURL('image/jpeg', quality);
+            const kb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+            resolve({ dataUrl, width: targetW, height: targetH, kb });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function syncEditableFromDom() {
       const cards = pkgEditorList.querySelectorAll('.pkg-edit-card');
       if (!cards.length) return;
-      editablePackages = Array.from(cards).map((card, idx) => ({
-        id: card.dataset.pkgId || `pkg-${idx + 1}`,
-        name: card.querySelector('[data-field="name"]').value.trim(),
-        bottles: Math.max(1, Number(card.querySelector('[data-field="bottles"]').value) || 1),
-        unitLabel: card.querySelector('[data-field="unitLabel"]').value.trim(),
-        sub: card.querySelector('[data-field="sub"]').value.trim(),
-        price: Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0),
-        badge: card.querySelector('[data-field="badge"]').value.trim(),
-        image: ''
-      }));
+      cards.forEach((card) => {
+        const id = card.dataset.pkgId;
+        const target = editablePackages.find((item) => item.id === id);
+        if (!target) return;
+        target.name = card.querySelector('[data-field="name"]').value.trim();
+        target.sku = card.querySelector('[data-field="sku"]').value.trim().toUpperCase();
+        target.category = card.querySelector('[data-field="category"]').value;
+        target.bottles = Math.max(1, Number(card.querySelector('[data-field="bottles"]').value) || 1);
+        target.unitLabel = card.querySelector('[data-field="unitLabel"]').value.trim();
+        target.sub = card.querySelector('[data-field="sub"]').value.trim();
+        target.price = Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0);
+        target.comparePrice = Math.max(0, Number(card.querySelector('[data-field="comparePrice"]').value) || 0);
+        target.stock = Math.max(0, Number(card.querySelector('[data-field="stock"]').value) || 0);
+        target.status = card.querySelector('[data-field="status"]').value || 'active';
+        target.badge = card.querySelector('[data-field="badge"]').value.trim();
+        target.image = card.querySelector('[data-field="image"]').value.trim() || '300788_0.jpg';
+      });
+    }
+
+    function renderCategoryChipsAndFilter() {
+      const chipWrap = document.getElementById('categoryChipList');
+      const catFilter = document.getElementById('adminProdCatFilter');
+      const prevFilter = catFilter.value || 'all';
+
+      chipWrap.innerHTML = editableCategories.map((cat, idx) => {
+        const count = editablePackages.filter((p) => p.category === cat).length;
+        return `
+          <span class="cat-chip">
+            🏷️ ${esc(cat)} <small style="color:var(--ink-500);">(${count})</small>
+            ${editableCategories.length > 1
+              ? `<button type="button" data-del-cat="${idx}" title="ลบหมวดหมู่">×</button>`
+              : ''}
+          </span>
+        `;
+      }).join('');
+
+      catFilter.innerHTML = `<option value="all">ทุกหมวดหมู่ (${editablePackages.length})</option>` +
+        editableCategories.map((cat) => {
+          const count = editablePackages.filter((p) => p.category === cat).length;
+          return `<option value="${esc(cat)}">${esc(cat)} (${count})</option>`;
+        }).join('');
+      catFilter.value = editableCategories.includes(prevFilter) ? prevFilter : 'all';
     }
 
     function renderPackageEditorList() {
-      pkgCountTitle.textContent = `รายการสินค้า / แพ็กเกจทั้งหมด (${editablePackages.length} รายการ)`;
-      pkgEditorList.innerHTML = editablePackages.map((p, idx) => `
-        <div class="pkg-edit-card ${p.badge ? 'has-badge' : ''}" data-pkg-id="${esc(p.id || `pkg-${idx + 1}`)}">
+      renderCategoryChipsAndFilter();
+      const q = (document.getElementById('adminProdSearch').value || '').trim().toLowerCase();
+      const catF = document.getElementById('adminProdCatFilter').value || 'all';
+
+      const visibleList = editablePackages.filter((p) => {
+        if (catF !== 'all' && p.category !== catF) return false;
+        if (q) {
+          const hay = `${p.name} ${p.sku} ${p.category} ${p.sub}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const activeCount = editablePackages.filter((p) => p.status !== 'hidden').length;
+      pkgCountTitle.textContent = `รายการสินค้าทั้งหมด ${editablePackages.length} รายการ (เปิดขาย ${activeCount} • แสดงอยู่ ${visibleList.length})`;
+
+      if (!visibleList.length) {
+        pkgEditorList.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">ไม่พบสินค้าที่ตรงกับคำค้นหาหรือหมวดหมู่ที่เลือก</div>';
+        return;
+      }
+
+      pkgEditorList.innerHTML = visibleList.map((p) => {
+        const realIdx = editablePackages.indexOf(p);
+        const imgSrc = p.image || '300788_0.jpg';
+        const catOptions = editableCategories.map((c) =>
+          `<option value="${esc(c)}" ${p.category === c ? 'selected' : ''}>${esc(c)}</option>`
+        ).join('');
+        const presetOpts = `<option value="">-- หรือเลือกจากคลังรูปร้าน --</option>` +
+          PRESET_PRODUCT_IMAGES.map((im) => `<option value="${esc(im.url)}">${esc(im.label)}</option>`).join('');
+
+        return `
+        <div class="pkg-edit-card ${p.badge ? 'has-badge' : ''} ${p.status === 'hidden' ? 'is-hidden-prod' : ''}" data-pkg-id="${esc(p.id)}">
           <div class="pkg-card-top">
-            <h4>📦 รายการที่ ${idx + 1}${p.badge ? ` • ${esc(p.badge)}` : ''}</h4>
-            ${editablePackages.length > 1
-              ? `<button type="button" class="btn btn-xs btn-cancel" data-delete-idx="${idx}">🗑️ ลบ</button>`
-              : ''}
+            <h4>📦 สินค้า #${realIdx + 1} ${p.sku ? `• <span style="font-family:monospace; color:var(--green-700);">${esc(p.sku)}</span>` : ''}</h4>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="badge ${p.status === 'hidden' ? 'b-none' : 'b-delivered'}">${p.status === 'hidden' ? 'ซ่อนชั่วคราว' : 'เปิดขาย'}</span>
+              ${editablePackages.length > 1
+                ? `<button type="button" class="btn btn-xs btn-cancel" data-delete-id="${esc(p.id)}">🗑️ ลบ</button>`
+                : ''}
+            </div>
           </div>
+
+          <!-- Product Image Upload & Live Preview -->
+          <div class="prod-img-editor">
+            <div class="prod-thumb-box">
+              <img src="${esc(imgSrc)}" alt="${esc(p.name)}" data-preview-for="${esc(p.id)}" onerror="this.src='300788_0.jpg'" />
+            </div>
+            <div class="prod-upload-controls">
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <label class="upload-file-label">
+                  📷 อัปโหลดรูปสินค้า
+                  <input type="file" accept="image/*" data-upload-for="${esc(p.id)}" />
+                </label>
+                <span data-upload-status="${esc(p.id)}" style="font-size:0.74rem; color:var(--ink-500);">JPG/PNG/WebP</span>
+              </div>
+              <select data-preset-for="${esc(p.id)}" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem; background:#fff;">
+                ${presetOpts}
+              </select>
+              <input type="text" data-field="image" value="${esc(imgSrc)}" placeholder="URL รูปภาพ หรือ path รูปที่อัปโหลด" style="padding:6px 9px; border-radius:8px; border:1px solid var(--border); font-size:0.78rem;" />
+            </div>
+          </div>
+
           <div class="f-group">
-            <label>ชื่อสินค้า / ชื่อแพ็กเกจ *</label>
-            <input type="text" data-field="name" value="${esc(p.name)}" placeholder="เช่น ชุดสุดคุ้ม 4 ขวด หรือ สินค้าใหม่" required />
+            <label>ชื่อสินค้า *</label>
+            <input type="text" data-field="name" value="${esc(p.name)}" placeholder="เช่น Synergy ProArgi-9+ หรือ คอลลาเจนเปปไทด์" required />
           </div>
+
           <div class="f-row-2">
             <div class="f-group">
-              <label>จำนวนขวด/หน่วย (คำนวณส่วนลด)</label>
+              <label>หมวดหมู่สินค้า (Category) *</label>
+              <select data-field="category">${catOptions}</select>
+            </div>
+            <div class="f-group">
+              <label>รหัสสินค้า (SKU)</label>
+              <input type="text" data-field="sku" value="${esc(p.sku || '')}" placeholder="เช่น SYN-VIT-01" />
+            </div>
+          </div>
+
+          <div class="f-row-3">
+            <div class="f-group">
+              <label>ราคาขาย (บาท) *</label>
+              <input type="number" min="0" step="10" data-field="price" value="${Number(p.price) || 0}" required />
+            </div>
+            <div class="f-group">
+              <label>ราคาปกติ (ขีดฆ่า)</label>
+              <input type="number" min="0" step="10" data-field="comparePrice" value="${Number(p.comparePrice) || 0}" />
+            </div>
+            <div class="f-group">
+              <label>สต็อกคงเหลือ</label>
+              <input type="number" min="0" step="1" data-field="stock" value="${Number(p.stock ?? 50)}" />
+            </div>
+          </div>
+
+          <div class="f-row-3">
+            <div class="f-group">
+              <label>หน่วยคำนวณค่าคอม</label>
               <input type="number" min="1" step="1" data-field="bottles" value="${Number(p.bottles) || 1}" required />
             </div>
             <div class="f-group">
-              <label>ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์)</label>
-              <input type="number" min="0" step="10" data-field="price" value="${Number(p.price) || 0}" />
+              <label>ปริมาณ / ขนาดบรรจุ</label>
+              <input type="text" data-field="unitLabel" value="${esc(p.unitLabel || '')}" placeholder="เช่น 1 กล่อง • 30 ซอง" />
+            </div>
+            <div class="f-group">
+              <label>สถานะการขาย</label>
+              <select data-field="status">
+                <option value="active" ${p.status !== 'hidden' ? 'selected' : ''}>🟢 เปิดขายหน้าร้าน</option>
+                <option value="hidden" ${p.status === 'hidden' ? 'selected' : ''}>⚪ ซ่อนชั่วคราว</option>
+              </select>
             </div>
           </div>
+
           <div class="f-row-2">
             <div class="f-group">
-              <label>รายละเอียดปริมาณ/หน่วย</label>
-              <input type="text" data-field="unitLabel" value="${esc(p.unitLabel || `${p.bottles || 1} ขวด`)}" placeholder="เช่น 1 ขวด • 730 มล." />
-            </div>
-            <div class="f-group">
-              <label>ป้ายกำกับ (ไม่บังคับ)</label>
+              <label>ป้ายกำกับ (Badge)</label>
               <input type="text" data-field="badge" value="${esc(p.badge || '')}" placeholder="เช่น ขายดีแนะนำ / สินค้าใหม่" />
             </div>
-          </div>
-          <div class="f-group">
-            <label>คำโปรยย่อย</label>
-            <input type="text" data-field="sub" value="${esc(p.sub || '')}" placeholder="รายละเอียดสั้นๆ ดึงดูดลูกค้า" />
+            <div class="f-group">
+              <label>คำอธิบาย / จุดเด่นสินค้า</label>
+              <input type="text" data-field="sub" value="${esc(p.sub || '')}" placeholder="สรุปจุดเด่นของสินค้านี้" />
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
+
+    // Category Add / Delete handlers
+    document.getElementById('addCategoryBtn').addEventListener('click', () => {
+      syncEditableFromDom();
+      const inp = document.getElementById('newCategoryInput');
+      const name = inp.value.trim();
+      if (!name) {
+        showToast('กรุณากรอกชื่อหมวดหมู่สินค้าที่ต้องการเพิ่มครับ');
+        inp.focus();
+        return;
+      }
+      if (editableCategories.includes(name)) {
+        showToast(`มีหมวดหมู่ "${name}" อยู่แล้วครับ`);
+        return;
+      }
+      editableCategories.push(name);
+      inp.value = '';
+      renderPackageEditorList();
+      showToast(`เพิ่มหมวดหมู่ "${name}" เรียบร้อยแล้ว ✓`);
+    });
+
+    document.getElementById('categoryChipList').addEventListener('click', (e) => {
+      const del = e.target.closest('button[data-del-cat]');
+      if (!del) return;
+      syncEditableFromDom();
+      const idx = Number(del.dataset.delCat);
+      if (editableCategories.length <= 1) return;
+      const removed = editableCategories.splice(idx, 1)[0];
+      const fallbackCat = editableCategories[0];
+      editablePackages.forEach((p) => {
+        if (p.category === removed) p.category = fallbackCat;
+      });
+      renderPackageEditorList();
+      showToast(`ลบหมวดหมู่ "${removed}" แล้ว (ย้ายสินค้าไปที่ "${fallbackCat}")`);
+    });
+
+    document.getElementById('adminProdSearch').addEventListener('input', () => {
+      syncEditableFromDom();
+      renderPackageEditorList();
+    });
+    document.getElementById('adminProdCatFilter').addEventListener('change', () => {
+      syncEditableFromDom();
+      renderPackageEditorList();
+    });
 
     document.getElementById('addPackageBtn').addEventListener('click', () => {
       syncEditableFromDom();
+      document.getElementById('adminProdSearch').value = '';
+      const selectedFilterCat = document.getElementById('adminProdCatFilter').value;
+      const defaultCat = (selectedFilterCat && selectedFilterCat !== 'all') ? selectedFilterCat : editableCategories[0];
       const nextNum = editablePackages.length + 1;
+      const newId = `prod-${Date.now()}`;
       editablePackages.push({
-        id: `pkg-${Date.now()}`,
-        name: `สินค้า / แพ็กเกจใหม่ #${nextNum}`,
-        bottles: nextNum,
-        unitLabel: `${nextNum} ขวด • ${(nextNum * 730).toLocaleString('th-TH')} มล.`,
-        sub: 'เพิ่มรายละเอียดและราคาขายได้ตามต้องการ',
-        price: 0,
+        id: newId,
+        sku: `SYN-NEW-${String(nextNum).padStart(2, '0')}`,
+        category: defaultCat,
+        name: `สินค้าใหม่ #${nextNum}`,
+        bottles: 1,
+        unitLabel: '1 กล่อง / ชิ้น',
+        sub: 'ระบุสรรพคุณและจุดเด่นของสินค้านี้',
+        price: 990,
+        comparePrice: 1290,
+        stock: 30,
+        status: 'active',
         badge: 'สินค้าใหม่',
-        image: ''
+        image: '300788_0.jpg'
       });
       renderPackageEditorList();
-      const lastCard = pkgEditorList.lastElementChild;
-      if (lastCard) {
-        lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const nameInput = lastCard.querySelector('[data-field="name"]');
+      const newCard = pkgEditorList.querySelector(`[data-pkg-id="${newId}"]`);
+      if (newCard) {
+        newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const nameInput = newCard.querySelector('[data-field="name"]');
         if (nameInput) nameInput.focus();
       }
-      showToast('เพิ่มช่องสินค้าใหม่แล้ว กรอกรายละเอียดแล้วกดบันทึกได้เลยครับ');
+      showToast('สร้างการ์ดสินค้าใหม่แล้ว อัปโหลดรูปและกรอกรายละเอียดได้เลยครับ');
+    });
+
+    // Image Upload, Preset Pick, Manual URL Preview & Delete handlers
+    pkgEditorList.addEventListener('change', async (e) => {
+      const fileInput = e.target.closest('input[data-upload-for]');
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const prodId = fileInput.dataset.uploadFor;
+        const file = fileInput.files[0];
+        const statusEl = pkgEditorList.querySelector(`[data-upload-status="${prodId}"]`);
+        const previewEl = pkgEditorList.querySelector(`img[data-preview-for="${prodId}"]`);
+        const card = fileInput.closest('.pkg-edit-card');
+        const imgInput = card ? card.querySelector('[data-field="image"]') : null;
+
+        if (statusEl) statusEl.textContent = 'กำลังย่อขนาด 800×600 และบีบอัด...';
+        try {
+          const { dataUrl, width, height, kb } = await compressImageToDataUrl(file, 800, 600, 0.84);
+          let finalUrl = dataUrl;
+          if (!useStaticDemo) {
+            try {
+              const r = await fetch('/api/admin/upload-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename: file.name, dataUrl })
+              });
+              const j = await r.json();
+              if (r.ok && j.ok && j.imageUrl) {
+                finalUrl = j.imageUrl;
+              }
+            } catch { /* fallback to compressed dataUrl */ }
+          }
+          if (imgInput) imgInput.value = finalUrl;
+          if (previewEl) previewEl.src = finalUrl;
+          const target = editablePackages.find((x) => x.id === prodId);
+          if (target) target.image = finalUrl;
+          if (statusEl) statusEl.textContent = `✓ ${width}×${height} • ${kb} KB`;
+          showToast(`อัปโหลดและปรับสัดส่วนภาพ 4:3 (${width}×${height} • ${kb} KB) เรียบร้อยแล้ว ✓`);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '✕ อัปโหลดไม่สำเร็จ';
+          showToast(err.message || 'ไม่สามารถอัปโหลดรูปภาพได้');
+        }
+        return;
+      }
+
+      const presetSel = e.target.closest('select[data-preset-for]');
+      if (presetSel && presetSel.value) {
+        const prodId = presetSel.dataset.presetFor;
+        const card = presetSel.closest('.pkg-edit-card');
+        const imgInput = card ? card.querySelector('[data-field="image"]') : null;
+        const previewEl = pkgEditorList.querySelector(`img[data-preview-for="${prodId}"]`);
+        if (imgInput) imgInput.value = presetSel.value;
+        if (previewEl) previewEl.src = presetSel.value;
+        const target = editablePackages.find((x) => x.id === prodId);
+        if (target) target.image = presetSel.value;
+        presetSel.value = '';
+      }
+    });
+
+    pkgEditorList.addEventListener('input', (e) => {
+      const imgUrlInput = e.target.closest('input[data-field="image"]');
+      if (imgUrlInput) {
+        const card = imgUrlInput.closest('.pkg-edit-card');
+        const prodId = card ? card.dataset.pkgId : '';
+        const previewEl = pkgEditorList.querySelector(`img[data-preview-for="${prodId}"]`);
+        if (previewEl && imgUrlInput.value.trim()) previewEl.src = imgUrlInput.value.trim();
+      }
     });
 
     pkgEditorList.addEventListener('click', (e) => {
-      const delBtn = e.target.closest('button[data-delete-idx]');
+      const delBtn = e.target.closest('button[data-delete-id]');
       if (!delBtn) return;
       syncEditableFromDom();
-      const idx = Number(delBtn.dataset.deleteIdx);
+      const id = delBtn.dataset.deleteId;
       if (editablePackages.length <= 1) return;
-      editablePackages.splice(idx, 1);
+      editablePackages = editablePackages.filter((p) => p.id !== id);
       renderPackageEditorList();
       showToast('ลบรายการสินค้าออกจากแบบร่างแล้ว (กดบันทึกเพื่อยืนยัน)');
     });
@@ -3368,14 +3779,14 @@
           const data = await res.json();
           if (data && data.ok) {
             st = data.settings;
-            document.getElementById('settingsModeHint').textContent = '✓ เชื่อมต่อฐานข้อมูลหลังบ้าน (SQLite) — บันทึกแล้วหน้าบ้านอัปเดตทันที';
+            document.getElementById('settingsModeHint').textContent = '✓ เชื่อมต่อฐานข้อมูลหลังบ้าน (SQLite + อัปโหลดรูปลงเซิร์ฟเวอร์) — บันทึกแล้วหน้าร้านอัปเดตทันที';
           }
         }
       } catch { /* fallback */ }
 
       if (!st && window.SynergyDemoStore) {
         st = window.SynergyDemoStore.getSettings();
-        document.getElementById('settingsModeHint').textContent = '✓ โหมด Static Demo (GitHub Pages) — บันทึกแล้วทดลองเปิดหน้าบ้านในเบราว์เซอร์นี้ได้เลย';
+        document.getElementById('settingsModeHint').textContent = '✓ โหมด Static Demo (GitHub Pages) — รองรับอัปโหลดรูปภาพและบันทึกสินค้าทันทีในเบราว์เซอร์';
       }
       if (!st) return;
 
@@ -3383,7 +3794,12 @@
       document.getElementById('stTopBarNote').value = st.topBarNote || '';
       document.getElementById('stDiscount').value = st.discountPerBottle ?? 100;
       document.getElementById('stCommission').value = st.commissionPerBottle ?? 100;
+      editableCategories = Array.isArray(st.categories) && st.categories.length
+        ? [...st.categories]
+        : ['คลอโรฟิลล์ & ดีท็อกซ์', 'ชุดเซตสุดคุ้ม & ของขวัญ', 'วิตามิน & อาหารเสริม', 'บำรุงผิว & สุขภาพองค์รวม'];
       editablePackages = Array.isArray(st.packages) && st.packages.length ? st.packages.map((p) => ({ ...p })) : [];
+      document.getElementById('adminProdSearch').value = '';
+      document.getElementById('adminProdCatFilter').value = 'all';
       renderPackageEditorList();
     }
 
@@ -3395,6 +3811,7 @@
         topBarNote: document.getElementById('stTopBarNote').value.trim(),
         discountPerBottle: Number(document.getElementById('stDiscount').value) || 0,
         commissionPerBottle: Number(document.getElementById('stCommission').value) || 0,
+        categories: editableCategories,
         packages: editablePackages
       };
 
@@ -3414,33 +3831,24 @@
         saved = true;
       }
       if (saved) {
-        showToast('บันทึกข้อมูลสินค้าและราคาเรียบร้อย! หน้าเซลล์เพจอัปเดตตามทันทีครับ');
+        showToast(`บันทึกสินค้าทั้งหมด ${editablePackages.length} รายการ (${editableCategories.length} หมวดหมู่) และอัปเดตหน้าร้านแล้ว ✓`);
         closeProductModal();
       }
     });
 
     document.getElementById('resetSettingsBtn').addEventListener('click', async () => {
-      const defaults = {
-        productName: 'Synergy Chlorophyll Plus',
-        topBarNote: 'ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • อย. 10-3-03142-1-0023',
-        discountPerBottle: 100,
-        commissionPerBottle: 100,
-        packages: [
-          { id: 'pkg-1', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0, badge: '', image: '' },
-          { id: 'pkg-2', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0, badge: 'ขายดีแนะนำ', image: '' },
-          { id: 'pkg-3', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0, badge: '', image: '' }
-        ]
-      };
-      if (!useStaticDemo) {
+      const defaults = window.SynergyDemoStore
+        ? window.SynergyDemoStore.resetSettings().settings
+        : null;
+      if (!useStaticDemo && defaults) {
         await fetch('/api/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(defaults)
         }).catch(() => {});
       }
-      if (window.SynergyDemoStore) window.SynergyDemoStore.resetSettings();
       await loadSettingsForm();
-      showToast('รีเซ็ตข้อมูลสินค้ากลับเป็นค่าเริ่มต้นแล้ว');
+      showToast('รีเซ็ตแคตตาล็อกสินค้าและหมวดหมู่กลับเป็นค่าเริ่มต้นแล้ว');
     });
 
     // --- Admin Authentication Gate (SQLite Session API + Static Demo SHA-256 Fallback) ---
