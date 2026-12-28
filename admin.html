@@ -801,6 +801,99 @@
       padding: 9px 18px;
       font-size: 0.86rem;
     }
+    .btn-members-menu {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      padding: 9px 18px;
+      font-size: 0.86rem;
+    }
+    .btn-key {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid rgba(180, 83, 9, 0.3);
+    }
+    .member-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .member-search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .member-search-input:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(47, 176, 106, 0.16);
+    }
+    .member-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .member-mini-stat {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .member-mini-stat small { display: block; font-size: 0.75rem; color: var(--ink-500); }
+    .member-mini-stat strong { font-family: 'Prompt', sans-serif; font-size: 1.2rem; color: var(--green-950); }
+    .add-member-drawer {
+      display: none;
+      background: #f0f7ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .add-member-drawer.open { display: grid; gap: 12px; }
+    .pw-rules-box {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .pw-rule-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-500);
+    }
+    .pw-rule-item.pass { color: var(--green-800); font-weight: 600; }
+    .pw-rule-item.fail { color: var(--red-600); }
+    .pw-strength-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5ece8;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .pw-strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .pw-result-box {
+      display: none;
+      background: #ecfdf5;
+      border: 1.5px dashed #10b981;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      color: #065f46;
+    }
+    .pw-result-box.show { display: block; }
+    @media (max-width: 780px) {
+      .member-toolbar, .member-kpi-strip { grid-template-columns: 1fr; }
+    }
     .pkg-editor-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1041,6 +1134,7 @@
       </a>
       <div class="top-actions">
         <button type="button" class="btn btn-primary" id="dashboardHomeBtn">🏠 หน้าหลัก Dashboard</button>
+        <button type="button" class="btn btn-members-menu" id="openMemberModalBtn">👥 จัดการสมาชิก</button>
         <button type="button" class="btn btn-add-product" id="openProductModalBtn">📦 เพิ่ม/แก้ไขสินค้า</button>
         <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
         <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
@@ -1234,6 +1328,261 @@
       </div>
     </section>
   </main>
+
+  <!-- Member Management Modal (Search, Edit Info/KYC/Bank, Reset & Validate Password) -->
+  <div class="modal-backdrop" id="memberManagerModal" role="dialog" aria-modal="true" aria-label="ระบบจัดการสมาชิกและรหัสผ่าน">
+    <div class="modal-sheet" style="max-width: 1140px;">
+      <div class="modal-head">
+        <div>
+          <h2>👥 ระบบจัดการสมาชิก ค้นหา ตรวจ KYC และรีเซ็ตรหัสผ่าน</h2>
+          <small>ค้นหาสมาชิกจากชื่อ เบอร์โทร รหัสแนะนำ หรือเลขบัญชี • แก้ไขข้อมูล อนุมัติ KYC และตั้งรหัสผ่านใหม่พร้อมตรวจสอบความปลอดภัย</small>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button type="button" class="btn btn-add-product" id="toggleAddMemberBtn">＋ เพิ่มสมาชิกใหม่</button>
+          <button type="button" class="btn btn-primary" id="memberModalBackDashBtn">🏠 กลับหน้าหลัก Dashboard</button>
+          <button type="button" class="modal-close-btn" id="closeMemberModalBtn" aria-label="ปิดหน้าต่าง">×</button>
+        </div>
+      </div>
+
+      <div class="settings-body">
+        <!-- Quick Member Summary Counters -->
+        <div class="member-kpi-strip">
+          <div class="member-mini-stat">
+            <small>สมาชิกทั้งหมด</small>
+            <strong id="mStatTotal">0 คน</strong>
+          </div>
+          <div class="member-mini-stat">
+            <small>✓ ผ่าน KYC แล้ว</small>
+            <strong id="mStatVerified" style="color:var(--green-700);">0 คน</strong>
+          </div>
+          <div class="member-mini-stat">
+            <small>⏳ รอตรวจสอบ KYC</small>
+            <strong id="mStatPending" style="color:var(--gold-600);">0 คน</strong>
+          </div>
+          <div class="member-mini-stat">
+            <small>🏦 ผูกบัญชีธนาคารแล้ว</small>
+            <strong id="mStatBank" style="color:var(--blue-600);">0 คน</strong>
+          </div>
+        </div>
+
+        <!-- Collapsible Create Member Drawer -->
+        <form id="adminCreateMemberForm" class="add-member-drawer" novalidate>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-family:'Prompt',sans-serif; color:#1e3a8a;">＋ เพิ่มบัญชีสมาชิกใหม่โดยแอดมิน</strong>
+            <button type="button" class="btn btn-xs btn-cancel" id="closeAddMemberDrawerBtn">ซ่อนฟอร์ม</button>
+          </div>
+          <div class="settings-grid-2">
+            <div class="f-group">
+              <label for="newMemName">ชื่อสมาชิก *</label>
+              <input id="newMemName" type="text" placeholder="เช่น คุณสมหญิง รักดี" required />
+            </div>
+            <div class="f-group">
+              <label for="newMemPhone">เบอร์โทรศัพท์ (9-10 หลัก) *</label>
+              <input id="newMemPhone" type="tel" placeholder="เช่น 089-555-1234" required />
+            </div>
+          </div>
+          <div class="settings-grid-2">
+            <div class="f-group">
+              <label for="newMemPassword">ตั้งรหัสผ่านเริ่มต้น (อย่างน้อย 6 ตัวอักษร ไม่มีช่องว่าง) *</label>
+              <div style="display:flex; gap:6px;">
+                <input id="newMemPassword" type="text" placeholder="เช่น Syn@2026" required />
+                <button type="button" class="btn btn-xs btn-key" id="genNewMemPwBtn" style="white-space:nowrap;">⚡ สุ่มรหัส</button>
+              </div>
+            </div>
+            <div class="f-group">
+              <label for="newMemKycStatus">สถานะ KYC เริ่มต้น</label>
+              <select id="newMemKycStatus">
+                <option value="unverified">ยังไม่ยืนยัน KYC</option>
+                <option value="pending">⏳ รอตรวจสอบ KYC</option>
+                <option value="verified">✓ ยืนยันตัวตน KYC แล้ว</option>
+              </select>
+            </div>
+          </div>
+          <div id="newMemError" class="login-error"></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="submit" class="btn btn-primary">✓ บันทึกเพิ่มสมาชิกใหม่</button>
+          </div>
+        </form>
+
+        <!-- Search & KYC Filter Toolbar -->
+        <div class="member-toolbar">
+          <input
+            id="memberSearchInput"
+            type="search"
+            class="member-search-input"
+            placeholder="🔍 ค้นหาสมาชิกด้วย ชื่อ, เบอร์โทร, รหัสแนะนำ (CHLO-...), ชื่อจริง KYC หรือเลขบัญชี..."
+          />
+          <div class="filter-pills" id="memberKycFilters">
+            <button type="button" class="filter-pill active" data-mkyc="all">ทั้งหมด</button>
+            <button type="button" class="filter-pill" data-mkyc="verified">✓ ผ่าน KYC</button>
+            <button type="button" class="filter-pill" data-mkyc="pending">⏳ รอตรวจ KYC</button>
+            <button type="button" class="filter-pill" data-mkyc="unverified">ยังไม่ยืนยัน</button>
+            <button type="button" class="filter-pill" data-mkyc="rejected">✕ ไม่ผ่าน</button>
+          </div>
+        </div>
+
+        <!-- Members List Table -->
+        <div class="table-wrap" style="border:1px solid var(--border); border-radius:14px; max-height:54vh; overflow:auto;">
+          <table style="min-width:860px;">
+            <thead>
+              <tr>
+                <th>สมาชิก & เบอร์โทร</th>
+                <th>รหัสแนะนำ</th>
+                <th>สถานะ KYC & เอกสาร</th>
+                <th>บัญชีรับค่าคอม</th>
+                <th>สถิติสั่งซื้อ / ค่าคอม</th>
+                <th>จัดการสมาชิก & รหัสผ่าน</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <tr><td colspan="6" class="empty-state">กำลังโหลดรายชื่อสมาชิก...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="settings-footer">
+          <small id="memberResultHint" style="color:var(--ink-500);">แสดงสมาชิกทั้งหมด</small>
+          <button type="button" class="btn btn-outline" id="cancelMemberModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">← กลับหน้าหลัก Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Modal: Edit Member Profile, KYC & Bank Account -->
+  <div class="modal-backdrop" id="memberEditModal" role="dialog" aria-modal="true" aria-label="แก้ไขข้อมูลสมาชิก" style="z-index:170;">
+    <div class="modal-sheet" style="max-width: 680px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="memberEditTitle">✏️ แก้ไขข้อมูลสมาชิก & KYC</h2>
+          <small>อัปเดตชื่อสมาชิก สถานะยืนยันตัวตน KYC และบัญชีธนาคารรับโอนค่าคอมมิชชั่น</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeMemberEditBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <form id="memberEditForm" class="settings-body">
+        <input type="hidden" id="editMemPhoneDigits" />
+        <div class="ship-order-banner" id="editMemBanner"></div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="editMemName">ชื่อแสดงผลสมาชิก *</label>
+            <input id="editMemName" type="text" required />
+          </div>
+          <div class="f-group">
+            <label for="editMemKycStatus">สถานะยืนยันตัวตน (KYC)</label>
+            <select id="editMemKycStatus">
+              <option value="unverified">ยังไม่ยืนยันตัวตน</option>
+              <option value="pending">⏳ รอตรวจสอบ KYC</option>
+              <option value="verified">✓ ผ่านการยืนยันตัวตน (Verified)</option>
+              <option value="rejected">✕ ไม่ผ่าน (ให้สมาชิกส่งใหม่)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label for="editMemKycFullName">ชื่อ - นามสกุลจริงตามบัตรประชาชน (KYC)</label>
+          <input id="editMemKycFullName" type="text" placeholder="เช่น นายณัฐพล สุขเจริญ" />
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="editMemBankName">ธนาคารรับโอนค่าคอม</label>
+            <select id="editMemBankName">
+              <option value="">-- ยังไม่ระบุ --</option>
+              <option value="ธนาคารกสิกรไทย (KBANK)">ธนาคารกสิกรไทย (KBANK)</option>
+              <option value="ธนาคารไทยพาณิชย์ (SCB)">ธนาคารไทยพาณิชย์ (SCB)</option>
+              <option value="ธนาคารกรุงเทพ (BBL)">ธนาคารกรุงเทพ (BBL)</option>
+              <option value="ธนาคารกรุงไทย (KTB)">ธนาคารกรุงไทย (KTB)</option>
+              <option value="ธนาคารกรุงศรีอยุธยา (BAY)">ธนาคารกรุงศรีอยุธยา (BAY)</option>
+              <option value="ธนาคารทหารไทยธนชาต (TTB)">ธนาคารทหารไทยธนชาต (TTB)</option>
+              <option value="ธนาคารออมสิน (GSB)">ธนาคารออมสิน (GSB)</option>
+              <option value="พร้อมเพย์ (PromptPay)">พร้อมเพย์ (PromptPay)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label for="editMemBankAccNum">เลขที่บัญชีธนาคาร</label>
+            <input id="editMemBankAccNum" type="text" placeholder="เช่น 098-2-44567-1" />
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="editMemBankAccName">ชื่อบัญชีธนาคาร</label>
+            <input id="editMemBankAccName" type="text" placeholder="ชื่อบัญชีต้องตรงกับ KYC" />
+          </div>
+          <div class="f-group">
+            <label for="editMemPromptpay">พร้อมเพย์ (PromptPay)</label>
+            <input id="editMemPromptpay" type="text" placeholder="เบอร์โทร หรือเลขพร้อมเพย์" />
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn btn-outline" id="cancelMemberEditBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกข้อมูลสมาชิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sub-Modal: Reset & Validate Member Password -->
+  <div class="modal-backdrop" id="memberPasswordModal" role="dialog" aria-modal="true" aria-label="รีเซ็ตและตรวจสอบรหัสผ่านสมาชิก" style="z-index:175;">
+    <div class="modal-sheet" style="max-width: 560px;">
+      <div class="modal-head">
+        <div>
+          <h2>🔑 รีเซ็ต & ตรวจสอบความปลอดภัยรหัสผ่านสมาชิก</h2>
+          <small>ระบบเข้ารหัสแบบ Salted SHA-256 และยกเลิก Session เก่าของสมาชิกโดยอัตโนมัติทันทีที่บันทึก</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeMemberPwBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <form id="memberPwForm" class="settings-body" novalidate>
+        <input type="hidden" id="pwMemPhoneDigits" />
+        <div class="ship-order-banner" id="pwMemBanner"></div>
+
+        <div class="f-group">
+          <label for="resetPwInput">รหัสผ่านใหม่ *</label>
+          <div style="display:flex; gap:8px;">
+            <div class="pw-wrap" style="flex:1;">
+              <input id="resetPwInput" type="password" placeholder="กรอกรหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร" autocomplete="new-password" required />
+              <button type="button" class="pw-toggle" id="toggleResetPwBtn" aria-label="แสดงหรือซ่อนรหัสผ่าน">👁️</button>
+            </div>
+            <button type="button" class="btn btn-xs btn-key" id="genResetPwBtn" style="white-space:nowrap; padding:0 12px;">⚡ สุ่มรหัสปลอดภัย</button>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label for="resetPwConfirm">ยืนยันรหัสผ่านใหม่อีกครั้ง *</label>
+          <input id="resetPwConfirm" type="password" placeholder="พิมพ์รหัสผ่านใหม่ให้ตรงกัน" autocomplete="new-password" required />
+        </div>
+
+        <!-- Live Password Validation Rules -->
+        <div class="pw-rules-box" id="pwRulesBox">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-family:'Prompt',sans-serif; color:var(--green-950);">ผลการตรวจสอบเงื่อนไขรหัสผ่าน (Password Validation)</strong>
+            <span id="pwStrengthLabel" class="badge b-none">รอตรวจสอบ</span>
+          </div>
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+          <div class="pw-rule-item" id="ruleLen">○ ความยาวอย่างน้อย 6 ตัวอักษร (บังคับ)</div>
+          <div class="pw-rule-item" id="ruleNoSpace">○ ไม่มีช่องว่างเว้นวรรค (บังคับ)</div>
+          <div class="pw-rule-item" id="ruleMix">○ ผสมตัวอักษร + ตัวเลข/สัญลักษณ์ (แนะนำเพื่อความปลอดภัยสูง)</div>
+          <div class="pw-rule-item" id="ruleMatch">○ ยืนยันรหัสผ่านตรงกันทั้ง 2 ช่อง (บังคับ)</div>
+        </div>
+
+        <div id="resetPwError" class="login-error"></div>
+
+        <div class="pw-result-box" id="resetPwResultBox">
+          <strong style="font-family:'Prompt',sans-serif; display:block; margin-bottom:6px;">✓ เปลี่ยนรหัสผ่านสมาชิกเรียบร้อยแล้ว!</strong>
+          <div id="resetPwSummaryText" style="white-space:pre-line; font-family:ui-monospace,Menlo,monospace; font-size:0.82rem; margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-primary btn-xs" id="copyNewCredsBtn">📋 คัดลอกข้อมูลล็อกอินส่งให้สมาชิก</button>
+        </div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn btn-outline" id="cancelMemberPwBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+          <button type="submit" class="btn btn-primary" id="saveResetPwBtn" style="padding:10px 22px;">🔐 ยืนยันบันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Hidden Product & Pricing Manager Modal -->
   <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-label="เพิ่มและแก้ไขสินค้า">
@@ -1570,6 +1919,10 @@
       renderSalesAnalytics();
       renderLeaderboard(latestData.leaderboard);
       renderOrders(latestData.orders);
+      updateMemberManagerBadge();
+      if (document.getElementById('memberManagerModal').classList.contains('open')) {
+        renderMembersTable();
+      }
     }
 
     // --- Daily & Monthly Sales Summary + Bar Chart + Sales Report Printer ---
@@ -2464,11 +2817,436 @@
 
     function goDashboardHome() {
       closeProductModal();
+      closeMemberModal();
       currentFilter = 'all';
-      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p.dataset.filter === 'all'));
+      document.querySelectorAll('#orderFilters .filter-pill').forEach((p) => p.classList.toggle('active', p.dataset.filter === 'all'));
       loadReport();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    // --- Admin Member Management Modal Logic (Search, Filter, Add, Edit KYC/Bank, Reset & Validate Password) ---
+    const memberManagerModal = document.getElementById('memberManagerModal');
+    const memberEditModal = document.getElementById('memberEditModal');
+    const memberPasswordModal = document.getElementById('memberPasswordModal');
+    const memberSearchInput = document.getElementById('memberSearchInput');
+    const addMemberDrawer = document.getElementById('adminCreateMemberForm');
+    let currentMemberKycFilter = 'all';
+    let lastResetCredsText = '';
+
+    function generateStrongPassword() {
+      const words = ['Syn', 'Chlo', 'Mint', 'Vip', 'Well'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const num = String(Math.floor(1000 + Math.random() * 9000));
+      return `${w}@${num}`;
+    }
+
+    function updateMemberManagerBadge() {
+      const count = (latestData && Array.isArray(latestData.members)) ? latestData.members.length : 0;
+      const btn = document.getElementById('openMemberModalBtn');
+      if (btn) btn.textContent = count > 0 ? `👥 จัดการสมาชิก (${count})` : '👥 จัดการสมาชิก';
+    }
+
+    function openMemberModal() {
+      memberManagerModal.classList.add('open');
+      renderMembersTable();
+    }
+
+    function closeMemberModal() {
+      memberManagerModal.classList.remove('open');
+      memberEditModal.classList.remove('open');
+      memberPasswordModal.classList.remove('open');
+    }
+
+    function renderMembersTable() {
+      const members = (latestData && Array.isArray(latestData.members)) ? latestData.members : [];
+      document.getElementById('mStatTotal').textContent = `${members.length} คน`;
+      document.getElementById('mStatVerified').textContent = `${members.filter((m) => m.kyc_status === 'verified').length} คน`;
+      document.getElementById('mStatPending').textContent = `${members.filter((m) => m.kyc_status === 'pending').length} คน`;
+      document.getElementById('mStatBank').textContent = `${members.filter((m) => m.bank_name && m.bank_account_number).length} คน`;
+
+      const q = (memberSearchInput.value || '').trim().toLowerCase();
+      const filtered = members.filter((m) => {
+        if (currentMemberKycFilter !== 'all' && (m.kyc_status || 'unverified') !== currentMemberKycFilter) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = [
+          m.name, m.phone_display, m.phone_digits, m.referral_code,
+          m.kyc_full_name, m.bank_name, m.bank_account_number, m.bank_account_name, m.promptpay
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      document.getElementById('memberResultHint').textContent = `แสดง ${filtered.length} จากสมาชิกทั้งหมด ${members.length} คน`;
+      const tbody = document.getElementById('membersTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">ไม่พบข้อมูลสมาชิกที่ตรงกับคำค้นหาหรือตัวกรอง</td></tr>';
+        return;
+      }
+
+      const kycBadgeMap = {
+        verified: ['✓ ผ่าน KYC', 'b-delivered'],
+        pending: ['⏳ รอตรวจ KYC', 'b-pending'],
+        rejected: ['✕ ไม่ผ่าน KYC', 'b-cancelled'],
+        unverified: ['ยังไม่ยืนยัน', 'b-none']
+      };
+
+      tbody.innerHTML = filtered.map((m) => {
+        const [kLabel, kCls] = kycBadgeMap[m.kyc_status || 'unverified'] || kycBadgeMap.unverified;
+        return `
+          <tr>
+            <td>
+              <strong>${esc(m.name)}</strong>
+              <div style="font-size:0.8rem; color:var(--ink-700);">📞 ${esc(m.phone_display)}</div>
+              <div style="font-size:0.72rem; color:var(--ink-500);">อัปเดตล่าสุด: ${esc(m.updated_at || '-')}</div>
+            </td>
+            <td>
+              <span class="code-tag">${esc(m.referral_code)}</span>
+              <div style="font-size:0.74rem; color:var(--ink-500); margin-top:4px;">คลิกลิงก์: ${Number(m.refClicks || 0)} ครั้ง</div>
+            </td>
+            <td>
+              <span class="badge ${kCls}">${kLabel}</span>
+              ${m.kyc_full_name ? `<div style="font-size:0.76rem; color:var(--ink-700); margin-top:4px;"><strong>${esc(m.kyc_full_name)}</strong></div>` : ''}
+              ${m.kyc_id_masked ? `<div style="font-size:0.73rem; color:var(--ink-500);">บัตร: ${esc(m.kyc_id_masked)}</div>` : ''}
+              ${m.kyc_doc_name ? `<div style="font-size:0.73rem; color:var(--green-800);">📎 ${esc(m.kyc_doc_name)}</div>` : ''}
+            </td>
+            <td>
+              ${m.bank_name
+                ? `<strong style="font-size:0.8rem;">${esc(m.bank_name)}</strong>
+                   <div style="font-size:0.76rem; color:var(--ink-700);">${esc(m.bank_account_number || '-')}</div>
+                   <div style="font-size:0.74rem; color:var(--ink-500);">${esc(m.bank_account_name || '')}</div>`
+                : '<span style="font-size:0.76rem; color:var(--ink-500);">ยังไม่ผูกบัญชี</span>'}
+              ${m.promptpay ? `<div style="font-size:0.72rem; color:var(--blue-600);">PromptPay: ${esc(m.promptpay)}</div>` : ''}
+            </td>
+            <td>
+              <div style="font-size:0.78rem;">ซื้อเอง: <strong>${Number(m.myOrdersCount || 0)} ออเดอร์</strong> (${Number(m.myTotalBottles || 0)} ขวด)</div>
+              <div style="font-size:0.78rem; color:var(--green-800);">ค่าคอมรวม: <strong>${fmtBaht(m.totalEarnedBaht || 0)}</strong></div>
+              <div style="font-size:0.72rem; color:var(--ink-500);">โอนแล้ว ${fmtBaht(m.paidBaht || 0)} • พร้อมโอน ${fmtBaht(m.approvedBaht || 0)}</div>
+            </td>
+            <td>
+              <div class="actions-cell">
+                ${m.kyc_status !== 'verified'
+                  ? `<button type="button" class="btn btn-xs btn-approve" data-mem-quick-kyc="${esc(m.phone_digits)}" data-kyc-val="verified">✓ อนุมัติ KYC</button>`
+                  : ''}
+                <button type="button" class="btn btn-xs btn-print" data-mem-edit="${esc(m.phone_digits)}">✏️ แก้ไขข้อมูล</button>
+                <button type="button" class="btn btn-xs btn-key" data-mem-pw="${esc(m.phone_digits)}">🔑 รีเซ็ตรหัสผ่าน</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function patchAdminMember(phoneDigits, payload) {
+      if (useStaticDemo && window.SynergyDemoStore) {
+        return await window.SynergyDemoStore.adminUpdateMember(phoneDigits, payload);
+      }
+      const res = await fetch(`/api/admin/members/${encodeURIComponent(phoneDigits)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Open / close Member Manager Modal
+    document.getElementById('openMemberModalBtn').addEventListener('click', openMemberModal);
+    document.getElementById('closeMemberModalBtn').addEventListener('click', closeMemberModal);
+    document.getElementById('memberModalBackDashBtn').addEventListener('click', closeMemberModal);
+    document.getElementById('cancelMemberModalBtn').addEventListener('click', closeMemberModal);
+    memberManagerModal.addEventListener('click', (e) => {
+      if (e.target === memberManagerModal) closeMemberModal();
+    });
+
+    // Search & KYC filter events
+    memberSearchInput.addEventListener('input', renderMembersTable);
+    document.getElementById('memberKycFilters').addEventListener('click', (e) => {
+      const pill = e.target.closest('button[data-mkyc]');
+      if (!pill) return;
+      currentMemberKycFilter = pill.dataset.mkyc;
+      document.querySelectorAll('#memberKycFilters .filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+      renderMembersTable();
+    });
+
+    // Toggle & Submit Add New Member Form
+    document.getElementById('toggleAddMemberBtn').addEventListener('click', () => {
+      addMemberDrawer.classList.toggle('open');
+      if (addMemberDrawer.classList.contains('open')) {
+        document.getElementById('newMemName').focus();
+      }
+    });
+    document.getElementById('closeAddMemberDrawerBtn').addEventListener('click', () => {
+      addMemberDrawer.classList.remove('open');
+    });
+    document.getElementById('genNewMemPwBtn').addEventListener('click', () => {
+      document.getElementById('newMemPassword').value = generateStrongPassword();
+    });
+
+    addMemberDrawer.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('newMemError');
+      errEl.classList.remove('show');
+      const payload = {
+        name: document.getElementById('newMemName').value.trim(),
+        phone: document.getElementById('newMemPhone').value.trim(),
+        password: document.getElementById('newMemPassword').value,
+        kycStatus: document.getElementById('newMemKycStatus').value
+      };
+      let res = null;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        res = await window.SynergyDemoStore.adminCreateMember(payload);
+      } else {
+        const r = await fetch('/api/admin/members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        res = await r.json();
+      }
+      if (res && res.ok) {
+        addMemberDrawer.reset();
+        addMemberDrawer.classList.remove('open');
+        showToast(`เพิ่มสมาชิก ${res.name} (${res.referralCode}) เรียบร้อยแล้ว ✓`);
+        await loadReport();
+        renderMembersTable();
+      } else {
+        errEl.textContent = (res && res.error) || 'ไม่สามารถเพิ่มสมาชิกได้ กรุณาตรวจสอบข้อมูล';
+        errEl.classList.add('show');
+      }
+    });
+
+    // Member Row Actions (Quick KYC, Edit, Reset Password)
+    document.getElementById('membersTableBody').addEventListener('click', async (e) => {
+      const quickKycBtn = e.target.closest('button[data-mem-quick-kyc]');
+      if (quickKycBtn) {
+        const digits = quickKycBtn.dataset.memQuickKyc;
+        const val = quickKycBtn.dataset.kycVal;
+        const res = await patchAdminMember(digits, { kycStatus: val });
+        if (res && res.ok) {
+          showToast('อนุมัติยืนยันตัวตน KYC ให้สมาชิกเรียบร้อยแล้ว ✓');
+          await loadReport();
+          renderMembersTable();
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('button[data-mem-edit]');
+      if (editBtn && latestData) {
+        const m = (latestData.members || []).find((x) => x.phone_digits === editBtn.dataset.memEdit);
+        if (m) openMemberEditModal(m);
+        return;
+      }
+
+      const pwBtn = e.target.closest('button[data-mem-pw]');
+      if (pwBtn && latestData) {
+        const m = (latestData.members || []).find((x) => x.phone_digits === pwBtn.dataset.memPw);
+        if (m) openMemberPasswordModal(m);
+      }
+    });
+
+    // Edit Member Sub-Modal
+    function openMemberEditModal(m) {
+      document.getElementById('editMemPhoneDigits').value = m.phone_digits;
+      document.getElementById('memberEditTitle').textContent = `✏️ แก้ไขข้อมูลสมาชิก • ${m.name}`;
+      document.getElementById('editMemBanner').innerHTML = `
+        <strong>${esc(m.name)}</strong> • เบอร์โทร: ${esc(m.phone_display)} • รหัสแนะนำ: <strong>${esc(m.referral_code)}</strong>
+        ${m.kyc_id_masked ? `<br/>เลขบัตรประชาชน (Masked): ${esc(m.kyc_id_masked)}` : ''}
+      `;
+      document.getElementById('editMemName').value = m.name || '';
+      document.getElementById('editMemKycStatus').value = m.kyc_status || 'unverified';
+      document.getElementById('editMemKycFullName').value = m.kyc_full_name || '';
+      document.getElementById('editMemBankName').value = m.bank_name || '';
+      document.getElementById('editMemBankAccNum').value = m.bank_account_number || '';
+      document.getElementById('editMemBankAccName').value = m.bank_account_name || '';
+      document.getElementById('editMemPromptpay').value = m.promptpay || '';
+      memberEditModal.classList.add('open');
+    }
+
+    function closeMemberEditModal() {
+      memberEditModal.classList.remove('open');
+    }
+
+    document.getElementById('closeMemberEditBtn').addEventListener('click', closeMemberEditModal);
+    document.getElementById('cancelMemberEditBtn').addEventListener('click', closeMemberEditModal);
+    memberEditModal.addEventListener('click', (e) => {
+      if (e.target === memberEditModal) closeMemberEditModal();
+    });
+
+    document.getElementById('memberEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const digits = document.getElementById('editMemPhoneDigits').value;
+      const payload = {
+        name: document.getElementById('editMemName').value.trim(),
+        kycStatus: document.getElementById('editMemKycStatus').value,
+        kycFullName: document.getElementById('editMemKycFullName').value.trim(),
+        bankName: document.getElementById('editMemBankName').value,
+        bankAccountNumber: document.getElementById('editMemBankAccNum').value.trim(),
+        bankAccountName: document.getElementById('editMemBankAccName').value.trim(),
+        promptpay: document.getElementById('editMemPromptpay').value.trim()
+      };
+      const res = await patchAdminMember(digits, payload);
+      if (res && res.ok) {
+        closeMemberEditModal();
+        showToast('บันทึกข้อมูลสมาชิกและ KYC เรียบร้อยแล้ว ✓');
+        await loadReport();
+        renderMembersTable();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถบันทึกข้อมูลสมาชิกได้');
+      }
+    });
+
+    // Reset & Validate Password Sub-Modal
+    const resetPwInput = document.getElementById('resetPwInput');
+    const resetPwConfirm = document.getElementById('resetPwConfirm');
+    const resetPwError = document.getElementById('resetPwError');
+    const resetPwResultBox = document.getElementById('resetPwResultBox');
+
+    function evaluateResetPassword() {
+      const pw = resetPwInput.value || '';
+      const cf = resetPwConfirm.value || '';
+      const lenOk = pw.length >= 6;
+      const noSpaceOk = pw.length > 0 && !/\s/.test(pw);
+      const mixOk = /[A-Za-z]/.test(pw) && /\d/.test(pw);
+      const specialOk = /[^A-Za-z0-9\s]/.test(pw);
+      const matchOk = pw.length > 0 && pw === cf;
+
+      function setRule(id, ok, text) {
+        const el = document.getElementById(id);
+        el.classList.toggle('pass', ok);
+        el.classList.toggle('fail', !ok && pw.length > 0);
+        el.textContent = `${ok ? '✓' : '○'} ${text}`;
+      }
+      setRule('ruleLen', lenOk, 'ความยาวอย่างน้อย 6 ตัวอักษร (บังคับ)');
+      setRule('ruleNoSpace', noSpaceOk, 'ไม่มีช่องว่างเว้นวรรค (บังคับ)');
+      setRule('ruleMix', mixOk, 'ผสมตัวอักษร + ตัวเลข/สัญลักษณ์ (แนะนำเพื่อความปลอดภัยสูง)');
+      setRule('ruleMatch', matchOk, 'ยืนยันรหัสผ่านตรงกันทั้ง 2 ช่อง (บังคับ)');
+
+      const fill = document.getElementById('pwStrengthFill');
+      const lbl = document.getElementById('pwStrengthLabel');
+      if (!pw.length) {
+        fill.style.width = '0%';
+        lbl.className = 'badge b-none';
+        lbl.textContent = 'รอตรวจสอบ';
+      } else if (!lenOk || !noSpaceOk) {
+        fill.style.width = '25%';
+        fill.style.background = '#c53939';
+        lbl.className = 'badge b-cancelled';
+        lbl.textContent = 'ยังไม่ผ่านเกณฑ์';
+      } else if (pw.length >= 8 && mixOk && specialOk) {
+        fill.style.width = '100%';
+        fill.style.background = '#197445';
+        lbl.className = 'badge b-delivered';
+        lbl.textContent = 'แข็งแกร่งมาก ✓';
+      } else if (mixOk) {
+        fill.style.width = '72%';
+        fill.style.background = '#2fb06a';
+        lbl.className = 'badge b-delivered';
+        lbl.textContent = 'ปลอดภัยดี ✓';
+      } else {
+        fill.style.width = '50%';
+        fill.style.background = '#d4a03a';
+        lbl.className = 'badge b-pending';
+        lbl.textContent = 'ปานกลาง (ผ่านเกณฑ์)';
+      }
+
+      return { valid: lenOk && noSpaceOk && matchOk, lenOk, noSpaceOk, matchOk };
+    }
+
+    function openMemberPasswordModal(m) {
+      document.getElementById('pwMemPhoneDigits').value = m.phone_digits;
+      document.getElementById('pwMemBanner').innerHTML = `
+        <strong>${esc(m.name)}</strong> • เบอร์เข้าสู่ระบบ: <strong>${esc(m.phone_display)}</strong> • รหัสแนะนำ: ${esc(m.referral_code)}
+      `;
+      resetPwInput.value = '';
+      resetPwConfirm.value = '';
+      resetPwInput.type = 'password';
+      resetPwConfirm.type = 'password';
+      resetPwError.classList.remove('show');
+      resetPwResultBox.classList.remove('show');
+      lastResetCredsText = '';
+      evaluateResetPassword();
+      memberPasswordModal.classList.add('open');
+      resetPwInput.focus();
+    }
+
+    function closeMemberPasswordModal() {
+      memberPasswordModal.classList.remove('open');
+    }
+
+    resetPwInput.addEventListener('input', evaluateResetPassword);
+    resetPwConfirm.addEventListener('input', evaluateResetPassword);
+    document.getElementById('toggleResetPwBtn').addEventListener('click', () => {
+      const next = resetPwInput.type === 'password' ? 'text' : 'password';
+      resetPwInput.type = next;
+      resetPwConfirm.type = next;
+    });
+    document.getElementById('genResetPwBtn').addEventListener('click', () => {
+      const gen = generateStrongPassword();
+      resetPwInput.value = gen;
+      resetPwConfirm.value = gen;
+      resetPwInput.type = 'text';
+      resetPwConfirm.type = 'text';
+      evaluateResetPassword();
+    });
+    document.getElementById('closeMemberPwBtn').addEventListener('click', closeMemberPasswordModal);
+    document.getElementById('cancelMemberPwBtn').addEventListener('click', closeMemberPasswordModal);
+    memberPasswordModal.addEventListener('click', (e) => {
+      if (e.target === memberPasswordModal) closeMemberPasswordModal();
+    });
+
+    document.getElementById('memberPwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      resetPwError.classList.remove('show');
+      const check = evaluateResetPassword();
+      if (!check.lenOk) {
+        resetPwError.textContent = 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษรครับ';
+        resetPwError.classList.add('show');
+        return;
+      }
+      if (!check.noSpaceOk) {
+        resetPwError.textContent = 'รหัสผ่านต้องไม่มีช่องว่างเว้นวรรคครับ';
+        resetPwError.classList.add('show');
+        return;
+      }
+      if (!check.matchOk) {
+        resetPwError.textContent = 'ช่องยืนยันรหัสผ่านไม่ตรงกัน กรุณาตรวจสอบอีกครั้งครับ';
+        resetPwError.classList.add('show');
+        return;
+      }
+
+      const digits = document.getElementById('pwMemPhoneDigits').value;
+      const newPassword = resetPwInput.value;
+      const res = await patchAdminMember(digits, { newPassword });
+      if (res && res.ok) {
+        const m = (latestData && latestData.members || []).find((x) => x.phone_digits === digits);
+        const portalUrl = new URL('member.html', window.location.href).toString();
+        lastResetCredsText = [
+          `แจ้งรีเซ็ตรหัสผ่านเข้าสู่ระบบสมาชิก Synergy Chlorophyll Plus`,
+          `ชื่อสมาชิก: ${m ? m.name : '-'}`,
+          `เบอร์โทรเข้าสู่ระบบ: ${m ? m.phone_display : digits}`,
+          `รหัสผ่านใหม่: ${newPassword}`,
+          `เข้าสู่ระบบได้ที่: ${portalUrl}`
+        ].join('\n');
+        document.getElementById('resetPwSummaryText').textContent = lastResetCredsText;
+        resetPwResultBox.classList.add('show');
+        showToast('บันทึกรหัสผ่านใหม่และยกเลิก Session เก่าเรียบร้อยแล้ว ✓');
+        await loadReport();
+        renderMembersTable();
+      } else {
+        resetPwError.textContent = (res && res.error) || 'ไม่สามารถเปลี่ยนรหัสผ่านได้';
+        resetPwError.classList.add('show');
+      }
+    });
+
+    document.getElementById('copyNewCredsBtn').addEventListener('click', async () => {
+      if (!lastResetCredsText) return;
+      try {
+        await navigator.clipboard.writeText(lastResetCredsText);
+        showToast('คัดลอกข้อมูลรหัสผ่านใหม่สำหรับส่งให้สมาชิกแล้ว ✓');
+      } catch {
+        showToast('กรุณาคัดลอกข้อความจากกล่องสีเขียวด้านบนครับ');
+      }
+    });
 
     document.getElementById('dashboardHomeBtn').addEventListener('click', goDashboardHome);
     document.getElementById('adminHomeBrand').addEventListener('click', (e) => {
@@ -2483,7 +3261,12 @@
       if (e.target === productModal) closeProductModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && productModal.classList.contains('open')) closeProductModal();
+      if (e.key === 'Escape') {
+        if (memberPasswordModal.classList.contains('open')) closeMemberPasswordModal();
+        else if (memberEditModal.classList.contains('open')) closeMemberEditModal();
+        else if (memberManagerModal.classList.contains('open')) closeMemberModal();
+        else if (productModal.classList.contains('open')) closeProductModal();
+      }
     });
 
     function syncEditableFromDom() {
@@ -2678,6 +3461,7 @@
 
     function lockDashboard() {
       closeProductModal();
+      closeMemberModal();
       adminApp.classList.remove('unlocked');
       loginGate.classList.remove('hidden');
       document.getElementById('loginPassword').value = '';
