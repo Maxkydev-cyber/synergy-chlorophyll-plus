@@ -99,6 +99,7 @@
     .btn-approve { background: var(--green-100); color: var(--green-900); }
     .btn-ship { background: #fff3d6; color: #7e5207; border: 1px solid rgba(184, 135, 40, 0.35); }
     .btn-print { background: #eef2ff; color: #3730a3; border: 1px solid rgba(55, 48, 163, 0.25); }
+    .btn-receipt { background: #ecfdf5; color: #065f46; border: 1px solid rgba(6, 95, 70, 0.28); }
     .btn-paid { background: var(--blue-100); color: var(--blue-600); }
     .btn-cancel { background: var(--red-100); color: var(--red-600); }
 
@@ -424,6 +425,261 @@
     }
 
     #printOnlyArea { display: none; }
+
+    /* Daily & Monthly Sales Revenue Summary + Bar Chart */
+    .rev-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px 22px 0;
+    }
+    .rev-card {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .rev-card.grand {
+      background: linear-gradient(135deg, #0b3c23, #176b3e);
+      color: #fff;
+      border-color: transparent;
+    }
+    .rev-card small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-500);
+      margin-bottom: 4px;
+    }
+    .rev-card.grand small { color: #bfe8cf; }
+    .rev-card strong {
+      display: block;
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--green-950);
+      line-height: 1.2;
+    }
+    .rev-card.grand strong { color: #ffe396; }
+    .rev-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-500);
+      margin-top: 4px;
+    }
+    .rev-card.grand span { color: #d5f0e0; }
+
+    .sales-chart-box {
+      padding: 18px 22px 6px;
+    }
+    .chart-bars {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(72px, 1fr);
+      gap: 12px;
+      align-items: end;
+      height: 190px;
+      padding: 28px 14px 10px;
+      background: #fafcfa;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow-x: auto;
+    }
+    .chart-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 6px;
+    }
+    .chart-bar-val {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--green-900);
+      white-space: nowrap;
+    }
+    .chart-bar-track {
+      width: 100%;
+      max-width: 48px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: #e9f3ec;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      width: 100%;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, var(--green-500), var(--green-800));
+      min-height: 4px;
+      transition: height 0.35s ease;
+    }
+    .chart-bar-fill.zero {
+      background: #d2dfd7;
+      min-height: 4px;
+    }
+    .chart-bar-lbl {
+      font-size: 0.74rem;
+      color: var(--ink-500);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tfoot td {
+      background: var(--green-50);
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      color: var(--green-950);
+      border-top: 2px solid var(--green-700);
+    }
+
+    /* Official Receipt / Tax Invoice Print Sheet */
+    .doc-mode-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .doc-mode-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-700);
+      cursor: pointer;
+    }
+    .doc-mode-btn.active {
+      background: var(--green-900);
+      color: #fff;
+      border-color: var(--green-900);
+    }
+    .doc-preview-wrap {
+      background: #eef2ef;
+      padding: 18px;
+      border-radius: 14px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .doc-sheet {
+      background: #ffffff;
+      border: 1.5px solid #1f2937;
+      border-radius: 10px;
+      padding: 26px 28px;
+      color: #111827;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .doc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid #0d4227;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .doc-company h3 {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.15rem;
+      color: #0d4227;
+      margin-bottom: 4px;
+    }
+    .doc-title-box {
+      text-align: right;
+    }
+    .doc-title-badge {
+      display: inline-block;
+      background: #0d4227;
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .doc-meta-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      background: #f8faf8;
+      border: 1px solid #d7e3dc;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0;
+      margin-bottom: 14px;
+    }
+    .doc-table th, .doc-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+    }
+    .doc-table th {
+      background: #eef6f1;
+      color: #0d4227;
+      text-align: center;
+    }
+    .doc-totals-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+    .doc-bahttext {
+      background: #f3faf5;
+      border: 1px dashed #197445;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      color: #082919;
+      text-align: center;
+    }
+    .doc-sum-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 0;
+    }
+    .doc-sum-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .doc-sum-table tr.grand-row td {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #0d4227;
+      border-top: 2px solid #0d4227;
+      border-bottom: 3px double #0d4227;
+    }
+    .doc-signs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #374151;
+    }
+    .doc-sign-line {
+      border-bottom: 1px solid #64748b;
+      height: 36px;
+      margin-bottom: 6px;
+    }
+    @media (max-width: 820px) {
+      .rev-grid, .doc-meta-grid, .doc-totals-row { grid-template-columns: 1fr; }
+    }
+
     @media print {
       body > *:not(#printOnlyArea) { display: none !important; }
       #printOnlyArea {
@@ -435,6 +691,10 @@
         border-radius: 0;
         margin-bottom: 14mm;
         page-break-after: auto;
+      }
+      #printOnlyArea .doc-sheet {
+        border: none;
+        padding: 4mm 6mm;
       }
     }
 
@@ -841,6 +1101,69 @@
       </div>
     </section>
 
+    <!-- Daily & Monthly Sales Revenue Summary Panel -->
+    <section class="panel" id="salesAnalyticsPanel">
+      <div class="panel-head">
+        <div>
+          <h2>📈 รายงานสรุปยอดขายรายวัน / รายเดือน & ตัวเลขรวม</h2>
+          <small>คำนวณจากราคาขายจริงต่อแพ็กเกจ หักคูปองส่วนลดและแสดงยอดค่าแนะนำครบถ้วน (ไม่รวมออเดอร์ที่ยกเลิก)</small>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <div class="filter-pills" id="salesPeriodTabs">
+            <button type="button" class="filter-pill active" data-sales-period="daily">📅 รายวัน (Daily)</button>
+            <button type="button" class="filter-pill" data-sales-period="monthly">🗓️ รายเดือน (Monthly)</button>
+          </div>
+          <button type="button" class="btn btn-xs btn-print" id="printSalesReportBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์รายงานยอดขาย</button>
+        </div>
+      </div>
+
+      <!-- 3 Executive Sales Cards -->
+      <div class="rev-grid">
+        <div class="rev-card">
+          <small id="revTodayLabel">📅 ยอดขายสุทธิวันนี้</small>
+          <strong id="revTodayVal">฿0</strong>
+          <span id="revTodaySub">0 ออเดอร์ • 0 ขวด</span>
+        </div>
+        <div class="rev-card">
+          <small id="revMonthLabel">🗓️ ยอดขายสุทธิเดือนนี้</small>
+          <strong id="revMonthVal">฿0</strong>
+          <span id="revMonthSub">0 ออเดอร์ • 0 ขวด</span>
+        </div>
+        <div class="rev-card grand">
+          <small>💰 ยอดขายสุทธิรวมทั้งหมด (Grand Total)</small>
+          <strong id="revTotalVal">฿0</strong>
+          <span id="revTotalSub">ยอดก่อนส่วนลด ฿0 • คูปอง -฿0 • หลังค่าแนะนำ ฿0</span>
+        </div>
+      </div>
+
+      <!-- Visual Bar Chart -->
+      <div class="sales-chart-box">
+        <div class="chart-bars" id="salesChartBars" aria-label="กราฟแท่งสรุปยอดขาย"></div>
+      </div>
+
+      <!-- Daily / Monthly Summary Table with Grand Total -->
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th id="salesPeriodColHead">วันที่</th>
+              <th>ออเดอร์</th>
+              <th>จำนวนขวด</th>
+              <th>ยอดขายก่อนส่วนลด</th>
+              <th>ส่วนลดคูปอง</th>
+              <th>ยอดขายสุทธิ</th>
+              <th>ค่าแนะนำ</th>
+              <th>สุทธิหลังค่าแนะนำ</th>
+            </tr>
+          </thead>
+          <tbody id="salesSummaryBody">
+            <tr><td colspan="8" class="empty-state">กำลังโหลดรายงานยอดขาย...</td></tr>
+          </tbody>
+          <tfoot id="salesSummaryFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
     <!-- Referrer Leaderboard -->
     <section class="panel">
       <div class="panel-head">
@@ -1072,6 +1395,58 @@
     </div>
   </div>
 
+  <!-- Receipt & Tax Invoice Modal (ใบเสร็จรับเงิน / ใบกำกับภาษี) -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-label="พิมพ์ใบเสร็จรับเงินและใบกำกับภาษี">
+    <div class="modal-sheet" style="max-width: 820px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="receiptModalTitle">🧾 พิมพ์ใบเสร็จรับเงิน / ใบกำกับภาษี</h2>
+          <small>สลับได้ทั้งแบบใบเสร็จรับเงินทั่วไป และใบกำกับภาษีเต็มรูป (แยก VAT 7%) พร้อมตัวอักษรภาษาไทยอัตโนมัติ</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeReceiptModalBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <div class="settings-body">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="doc-mode-tabs" id="docModeTabs">
+            <button type="button" class="doc-mode-btn active" data-doc-mode="receipt">🧾 ใบเสร็จรับเงิน (Receipt)</button>
+            <button type="button" class="doc-mode-btn" data-doc-mode="tax_invoice">🏛️ ใบเสร็จ / ใบกำกับภาษี (VAT 7%)</button>
+          </div>
+          <small style="color:var(--ink-500);">ข้อมูลบริษัทผู้ออกเอกสารจำไว้ให้อัตโนมัติ</small>
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="coNameInput">ชื่อบริษัท / ร้านค้าผู้ออกเอกสาร</label>
+            <input id="coNameInput" type="text" placeholder="บริษัท ซินเนอร์จี เฮลท์แคร์ จำกัด" />
+          </div>
+          <div class="f-group">
+            <label for="coTaxIdInput">เลขประจำตัวผู้เสียภาษีผู้ขาย (13 หลัก)</label>
+            <input id="coTaxIdInput" type="text" placeholder="0-1055-xxxxx-xx-x (สำนักงานใหญ่)" />
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="coAddrInput">ที่อยู่ / เบอร์โทรผู้ออกเอกสาร</label>
+            <input id="coAddrInput" type="text" placeholder="99/1 ถ.พระราม 9 ห้วยขวาง กรุงเทพฯ 10310 โทร 089-999-8888" />
+          </div>
+          <div class="f-group" id="buyerTaxGroup">
+            <label for="buyerTaxIdInput">เลขประจำตัวผู้เสียภาษีลูกค้า / สาขา (กรณีออกใบกำกับภาษี)</label>
+            <input id="buyerTaxIdInput" type="text" placeholder="เช่น 0-1055-66001-23-4 (สำนักงานใหญ่) หรือเว้นว่าง" />
+          </div>
+        </div>
+
+        <div class="doc-preview-wrap" id="receiptPreviewWrap"></div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn btn-outline" id="cancelReceiptModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">← กลับหน้าหลัก Dashboard</button>
+          <button type="button" class="btn btn-primary" id="triggerPrintReceiptBtn" style="padding:10px 22px;">🖨️ สั่งพิมพ์ใบเสร็จ / ใบกำกับภาษี (Print / PDF)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   </div> <!-- /#adminApp -->
 
   <!-- Clean Print-Only Container -->
@@ -1192,9 +1567,174 @@
       document.getElementById('pipeApproved').textContent = fmtBaht(s.approvedCommissionBaht);
       document.getElementById('pipePaid').textContent = fmtBaht(s.paidCommissionBaht);
 
+      renderSalesAnalytics();
       renderLeaderboard(latestData.leaderboard);
       renderOrders(latestData.orders);
     }
+
+    // --- Daily & Monthly Sales Summary + Bar Chart + Sales Report Printer ---
+    let currentSalesPeriod = 'daily';
+    const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+    function formatThaiPeriod(period, mode) {
+      if (!period) return '-';
+      const parts = period.split('-');
+      if (mode === 'monthly' && parts.length >= 2) {
+        const y = Number(parts[0]) + 543;
+        const m = THAI_MONTHS[Number(parts[1]) - 1] || parts[1];
+        return `${m} ${y}`;
+      }
+      if (parts.length === 3) {
+        const y = Number(parts[0]) + 543;
+        const m = THAI_MONTHS[Number(parts[1]) - 1] || parts[1];
+        return `${Number(parts[2])} ${m} ${String(y).slice(-2)}`;
+      }
+      return period;
+    }
+
+    function renderSalesAnalytics() {
+      if (!latestData) return;
+      const s = latestData.summary || {};
+      const today = s.todaySales || { orders: 0, bottles: 0, netBaht: 0 };
+      const month = s.monthSales || { orders: 0, bottles: 0, netBaht: 0 };
+      const totalGross = s.totalGrossSalesBaht || 0;
+      const totalNet = s.totalNetSalesBaht || 0;
+      const totalDisc = s.totalCouponDiscountBaht || 0;
+      const totalComm = (s.pendingCommissionBaht || 0) + (s.approvedCommissionBaht || 0) + (s.paidCommissionBaht || 0);
+      const netAfterComm = Math.max(0, totalNet - totalComm);
+
+      document.getElementById('revTodayLabel').textContent = `📅 ยอดขายสุทธิวันนี้ (${formatThaiPeriod(s.todayDate, 'daily')})`;
+      document.getElementById('revTodayVal').textContent = fmtBaht(today.netBaht);
+      document.getElementById('revTodaySub').textContent = `${today.orders} ออเดอร์ • ${today.bottles} ขวด`;
+
+      document.getElementById('revMonthLabel').textContent = `🗓️ ยอดขายสุทธิเดือนนี้ (${formatThaiPeriod(s.currentMonth, 'monthly')})`;
+      document.getElementById('revMonthVal').textContent = fmtBaht(month.netBaht);
+      document.getElementById('revMonthSub').textContent = `${month.orders} ออเดอร์ • ${month.bottles} ขวด`;
+
+      document.getElementById('revTotalVal').textContent = fmtBaht(totalNet);
+      document.getElementById('revTotalSub').textContent = `ยอดก่อนส่วนลด ${fmtBaht(totalGross)} • คูปอง -${fmtBaht(totalDisc)} • หลังค่าแนะนำ ${fmtBaht(netAfterComm)}`;
+
+      const breakdown = latestData.salesBreakdown || { daily: [], monthly: [] };
+      const rows = currentSalesPeriod === 'monthly' ? (breakdown.monthly || []) : (breakdown.daily || []);
+      document.getElementById('salesPeriodColHead').textContent = currentSalesPeriod === 'monthly' ? 'เดือน' : 'วันที่';
+
+      // Build 7-day or 6-month chart series (chronological left -> right)
+      const byPeriod = {};
+      rows.forEach((r) => { byPeriod[r.period] = r; });
+      const chartSeries = [];
+      const baseDate = s.todayDate ? new Date(`${s.todayDate}T12:00:00`) : new Date();
+      if (currentSalesPeriod === 'daily') {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(baseDate);
+          d.setDate(d.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          chartSeries.push({
+            label: formatThaiPeriod(key, 'daily'),
+            netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
+            orders: byPeriod[key] ? byPeriod[key].orders : 0
+          });
+        }
+      } else {
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          chartSeries.push({
+            label: formatThaiPeriod(key, 'monthly'),
+            netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
+            orders: byPeriod[key] ? byPeriod[key].orders : 0
+          });
+        }
+      }
+
+      const maxVal = Math.max(1, ...chartSeries.map((c) => c.netBaht));
+      document.getElementById('salesChartBars').innerHTML = chartSeries.map((c) => {
+        const pct = c.netBaht > 0 ? Math.max(12, Math.round((c.netBaht / maxVal) * 100)) : 4;
+        return `
+          <div class="chart-bar-col" title="${esc(c.label)}: ${fmtBaht(c.netBaht)} (${c.orders} ออเดอร์)">
+            <div class="chart-bar-val">${c.netBaht > 0 ? fmtBaht(c.netBaht) : '฿0'}</div>
+            <div class="chart-bar-track">
+              <div class="chart-bar-fill ${c.netBaht === 0 ? 'zero' : ''}" style="height:${pct}%;"></div>
+            </div>
+            <div class="chart-bar-lbl">${esc(c.label)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tbody = document.getElementById('salesSummaryBody');
+      const tfoot = document.getElementById('salesSummaryFoot');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีข้อมูลยอดขายในช่วงเวลานี้</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let sumOrders = 0, sumBottles = 0, sumGross = 0, sumDisc = 0, sumNet = 0, sumComm = 0;
+      tbody.innerHTML = rows.map((r) => {
+        sumOrders += r.orders;
+        sumBottles += r.bottles;
+        sumGross += r.grossBaht;
+        sumDisc += r.discountBaht;
+        sumNet += r.netBaht;
+        sumComm += r.commissionBaht;
+        const afterComm = Math.max(0, r.netBaht - r.commissionBaht);
+        return `
+          <tr>
+            <td><strong>${esc(formatThaiPeriod(r.period, currentSalesPeriod))}</strong> <span style="color:var(--ink-500); font-size:0.76rem;">(${esc(r.period)})</span></td>
+            <td>${r.orders} ออเดอร์</td>
+            <td>${r.bottles} ขวด</td>
+            <td>${fmtBaht(r.grossBaht)}</td>
+            <td style="color:var(--gold-600);">-${fmtBaht(r.discountBaht)}</td>
+            <td><strong style="color:var(--green-800);">${fmtBaht(r.netBaht)}</strong></td>
+            <td style="color:var(--blue-600);">${fmtBaht(r.commissionBaht)}</td>
+            <td><strong>${fmtBaht(afterComm)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td>รวมทั้งหมด (Grand Total)</td>
+          <td>${sumOrders} ออเดอร์</td>
+          <td>${sumBottles} ขวด</td>
+          <td>${fmtBaht(sumGross)}</td>
+          <td>-${fmtBaht(sumDisc)}</td>
+          <td>${fmtBaht(sumNet)}</td>
+          <td>${fmtBaht(sumComm)}</td>
+          <td>${fmtBaht(Math.max(0, sumNet - sumComm))}</td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('salesPeriodTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sales-period]');
+      if (!btn) return;
+      currentSalesPeriod = btn.dataset.salesPeriod;
+      document.querySelectorAll('#salesPeriodTabs .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderSalesAnalytics();
+    });
+
+    document.getElementById('printSalesReportBtn').addEventListener('click', () => {
+      if (!latestData) return;
+      const modeLabel = currentSalesPeriod === 'monthly' ? 'รายเดือน (Monthly)' : 'รายวัน (Daily)';
+      const tableHtml = document.querySelector('#salesAnalyticsPanel table').outerHTML;
+      const s = latestData.summary || {};
+      printOnlyArea.innerHTML = `
+        <div class="doc-sheet">
+          <div class="doc-head">
+            <div class="doc-company">
+              <h3>🌿 รายงานสรุปยอดขาย ${modeLabel}</h3>
+              <div>Synergy Chlorophyll Plus • ข้อมูล ณ วันที่ ${esc(s.todayDate || '')}</div>
+            </div>
+            <div class="doc-title-box">
+              <div class="doc-title-badge">SALES SUMMARY REPORT</div>
+              <div>ยอดขายสุทธิรวม: <strong>${fmtBaht(s.totalNetSalesBaht || 0)}</strong></div>
+            </div>
+          </div>
+          ${tableHtml}
+        </div>
+      `;
+      window.print();
+    });
 
     function renderLeaderboard(list) {
       const tbody = document.getElementById('leaderboardBody');
@@ -1273,7 +1813,8 @@
             <div class="actions-cell">
               ${o.order_status !== 'cancelled'
                 ? `<button type="button" class="btn btn-xs btn-ship" data-open-ship="${esc(o.order_id)}">🚚 ${o.tracking_number ? 'แก้ไขการจัดส่ง' : 'อัปเดตการจัดส่ง'}</button>
-                   <button type="button" class="btn btn-xs btn-print" data-print-label="${esc(o.order_id)}">🖨️ พิมพ์ใบปะหน้า</button>`
+                   <button type="button" class="btn btn-xs btn-print" data-print-label="${esc(o.order_id)}">🖨️ พิมพ์ใบปะหน้า</button>
+                   <button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ/ใบกำกับภาษี</button>`
                 : ''}
               ${(o.order_status === 'pending' || o.order_status === 'shipped')
                 ? `<button type="button" class="btn btn-xs btn-approve" data-order="${esc(o.order_id)}" data-action="approve_delivery">✓ ส่งสำเร็จ</button>`
@@ -1551,7 +2092,250 @@
       openPrintLabelModal(filtered);
     });
 
+    // --- Official Receipt & Tax Invoice Modal Logic (ใบเสร็จรับเงิน / ใบกำกับภาษี VAT 7%) ---
+    const receiptModal = document.getElementById('receiptModal');
+    const receiptPreviewWrap = document.getElementById('receiptPreviewWrap');
+    const coNameInput = document.getElementById('coNameInput');
+    const coTaxIdInput = document.getElementById('coTaxIdInput');
+    const coAddrInput = document.getElementById('coAddrInput');
+    const buyerTaxIdInput = document.getElementById('buyerTaxIdInput');
+    const COMPANY_STORAGE_KEY = 'synergy_chlo_company_info_v1';
+    let currentReceiptOrder = null;
+    let currentDocMode = 'receipt'; // 'receipt' | 'tax_invoice'
+
+    function toThaiBahtText(amount) {
+      const num = Math.round(Number(amount || 0) * 100) / 100;
+      if (num === 0) return 'ศูนย์บาทถ้วน';
+      const digits = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+      const positions = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+      function readInt(nStr) {
+        let out = '';
+        const len = nStr.length;
+        for (let i = 0; i < len; i++) {
+          const d = Number(nStr[i]);
+          const pos = len - i - 1;
+          if (d === 0) continue;
+          if (pos === 1 && d === 1) out += 'สิบ';
+          else if (pos === 1 && d === 2) out += 'ยี่สิบ';
+          else if (pos === 0 && d === 1 && len > 1) out += 'เอ็ด';
+          else out += digits[d] + positions[pos];
+        }
+        return out;
+      }
+      const [intPart, decPart = '00'] = num.toFixed(2).split('.');
+      let res = (Number(intPart) > 0 ? readInt(intPart) + 'บาท' : '');
+      if (Number(decPart) === 0) res += 'ถ้วน';
+      else res += readInt(decPart) + 'สตางค์';
+      return res;
+    }
+
+    function loadCompanyInfo() {
+      try {
+        const raw = localStorage.getItem(COMPANY_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          coNameInput.value = p.name || 'บริษัท ซินเนอร์จี เฮลท์แคร์ (ประเทศไทย) จำกัด';
+          coTaxIdInput.value = p.taxId || '0-1055-68001-23-4 (สำนักงานใหญ่)';
+          coAddrInput.value = p.addr || '99/1 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพฯ 10310 โทร 089-999-8888';
+          return;
+        }
+      } catch { /* ignore */ }
+      coNameInput.value = 'บริษัท ซินเนอร์จี เฮลท์แคร์ (ประเทศไทย) จำกัด';
+      coTaxIdInput.value = '0-1055-68001-23-4 (สำนักงานใหญ่)';
+      coAddrInput.value = '99/1 ถ.พระราม 9 แขวงห้วยขวาง เขตห้วยขวาง กรุงเทพฯ 10310 โทร 089-999-8888';
+    }
+
+    function saveCompanyInfo() {
+      try {
+        localStorage.setItem(COMPANY_STORAGE_KEY, JSON.stringify({
+          name: coNameInput.value.trim(),
+          taxId: coTaxIdInput.value.trim(),
+          addr: coAddrInput.value.trim()
+        }));
+      } catch { /* ignore */ }
+    }
+
+    function buildReceiptHtml(o) {
+      const isTax = currentDocMode === 'tax_invoice';
+      const coName = coNameInput.value.trim() || 'Synergy Chlorophyll Plus Official';
+      const coTax = coTaxIdInput.value.trim();
+      const coAddr = coAddrInput.value.trim();
+      const buyerTax = buyerTaxIdInput.value.trim();
+
+      const gross = Number(o.gross_baht || (o.bottles * 1200));
+      const disc = Number(o.coupon_discount_baht || 0);
+      const grandTotal = Math.max(0, gross - disc);
+      const beforeVat = Math.round((grandTotal / 1.07) * 100) / 100;
+      const vatAmount = Math.round((grandTotal - beforeVat) * 100) / 100;
+
+      const docNo = (isTax ? 'INV-' : 'RC-') + String(o.order_id || '').replace(/^ORD-/, '');
+      const docTitleTh = isTax ? 'ใบเสร็จรับเงิน / ใบกำกับภาษี' : 'ใบเสร็จรับเงิน';
+      const docTitleEn = isTax ? 'RECEIPT / TAX INVOICE' : 'OFFICIAL RECEIPT';
+      const issueDate = String(o.created_at || '').slice(0, 10) || '-';
+
+      const fmt2 = (v) => Number(v || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      return `
+        <article class="doc-sheet">
+          <div class="doc-head">
+            <div class="doc-company">
+              <h3>${esc(coName)}</h3>
+              <div>${esc(coAddr)}</div>
+              ${coTax ? `<div><strong>เลขประจำตัวผู้เสียภาษี:</strong> ${esc(coTax)}</div>` : ''}
+            </div>
+            <div class="doc-title-box">
+              <div class="doc-title-badge">${docTitleTh}</div>
+              <div style="font-size:0.78rem; color:#4b5563; font-weight:700; letter-spacing:0.04em;">${docTitleEn}</div>
+              <div style="margin-top:4px;"><strong>เลขที่เอกสาร:</strong> ${esc(docNo)}</div>
+              <div><strong>วันที่:</strong> ${esc(issueDate)} • <strong>อ้างอิง:</strong> ${esc(o.order_id)}</div>
+            </div>
+          </div>
+
+          <div class="doc-meta-grid">
+            <div>
+              <strong>ลูกค้า (Customer):</strong> ${esc(o.customer_name)}<br/>
+              <strong>ที่อยู่:</strong> ${esc(o.customer_address)}<br/>
+              <strong>โทรศัพท์:</strong> ${esc(o.customer_phone)}
+              ${buyerTax ? `<br/><strong>เลขประจำตัวผู้เสียภาษีลูกค้า:</strong> ${esc(buyerTax)}` : ''}
+            </div>
+            <div>
+              <strong>วิธีชำระเงิน:</strong> ${esc(o.payment_method)}<br/>
+              <strong>สถานะออเดอร์:</strong> ${esc(o.order_status)}<br/>
+              ${o.referral_code ? `<strong>รหัสคูปองแนะนำ:</strong> ${esc(o.referral_code)}` : '<strong>ประเภทการสั่งซื้อ:</strong> สั่งซื้อตรง'}
+            </div>
+          </div>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width:48px;">ลำดับ</th>
+                <th>รายการสินค้า (Description)</th>
+                <th style="width:90px;">จำนวน</th>
+                <th style="width:120px;">จำนวนเงิน (บาท)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align:center;">1</td>
+                <td>
+                  <strong>${esc(o.product || 'Synergy Chlorophyll Plus')}</strong><br/>
+                  <span style="color:#4b5563;">${esc(o.package_name)}</span>
+                </td>
+                <td style="text-align:center;">${o.bottles} ขวด</td>
+                <td style="text-align:right;">${fmt2(gross)}</td>
+              </tr>
+              ${disc > 0 ? `
+                <tr>
+                  <td style="text-align:center;">2</td>
+                  <td>ส่วนลดคูปองแนะนำเพื่อน (${esc(o.referral_code || '')})</td>
+                  <td style="text-align:center;">1 สิทธิ์</td>
+                  <td style="text-align:right; color:#b45309;">-${fmt2(disc)}</td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+
+          <div class="doc-totals-row">
+            <div class="doc-bahttext">
+              ( ${toThaiBahtText(grandTotal)} )
+            </div>
+            <table class="doc-sum-table">
+              <tbody>
+                <tr>
+                  <td>รวมเป็นเงิน</td>
+                  <td style="text-align:right;">${fmt2(gross)}</td>
+                </tr>
+                <tr>
+                  <td>หักส่วนลดคูปอง</td>
+                  <td style="text-align:right;">-${fmt2(disc)}</td>
+                </tr>
+                ${isTax ? `
+                  <tr>
+                    <td>มูลค่าสินค้าก่อนภาษี (Subtotal)</td>
+                    <td style="text-align:right;">${fmt2(beforeVat)}</td>
+                  </tr>
+                  <tr>
+                    <td>ภาษีมูลค่าเพิ่ม 7% (VAT 7%)</td>
+                    <td style="text-align:right;">${fmt2(vatAmount)}</td>
+                  </tr>
+                ` : ''}
+                <tr class="grand-row">
+                  <td>จำนวนเงินสุทธิ</td>
+                  <td style="text-align:right;">฿${fmt2(grandTotal)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="doc-signs">
+            <div>
+              <div class="doc-sign-line"></div>
+              <div>ผู้รับเงิน / พนักงานขาย</div>
+              <div>วันที่ ${esc(issueDate)}</div>
+            </div>
+            <div>
+              <div class="doc-sign-line"></div>
+              <div>ผู้มีอำนาจลงนาม / ประทับตราบริษัท</div>
+              <div>${esc(coName)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderReceiptPreview() {
+      if (!currentReceiptOrder) return;
+      const html = buildReceiptHtml(currentReceiptOrder);
+      receiptPreviewWrap.innerHTML = html;
+      printOnlyArea.innerHTML = html;
+    }
+
+    function openReceiptModal(orderId) {
+      if (!latestData) return;
+      const o = latestData.orders.find((item) => item.order_id === orderId);
+      if (!o) return;
+      loadCompanyInfo();
+      currentReceiptOrder = o;
+      buyerTaxIdInput.value = '';
+      document.getElementById('receiptModalTitle').textContent = `🧾 ใบเสร็จ / ใบกำกับภาษี • ${o.order_id}`;
+      renderReceiptPreview();
+      receiptModal.classList.add('open');
+    }
+
+    function closeReceiptModal() {
+      receiptModal.classList.remove('open');
+    }
+
+    document.getElementById('docModeTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-doc-mode]');
+      if (!btn) return;
+      currentDocMode = btn.dataset.docMode;
+      document.querySelectorAll('#docModeTabs .doc-mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderReceiptPreview();
+    });
+
+    [coNameInput, coTaxIdInput, coAddrInput, buyerTaxIdInput].forEach((inp) => {
+      inp.addEventListener('input', () => { saveCompanyInfo(); renderReceiptPreview(); });
+    });
+
+    document.getElementById('closeReceiptModalBtn').addEventListener('click', closeReceiptModal);
+    document.getElementById('cancelReceiptModalBtn').addEventListener('click', closeReceiptModal);
+    receiptModal.addEventListener('click', (e) => {
+      if (e.target === receiptModal) closeReceiptModal();
+    });
+
+    document.getElementById('triggerPrintReceiptBtn').addEventListener('click', () => {
+      saveCompanyInfo();
+      renderReceiptPreview();
+      window.print();
+    });
+
     document.getElementById('ordersBody').addEventListener('click', async (e) => {
+      const receiptBtn = e.target.closest('button[data-print-receipt]');
+      if (receiptBtn) {
+        openReceiptModal(receiptBtn.dataset.printReceipt);
+        return;
+      }
       const printBtn = e.target.closest('button[data-print-label]');
       if (printBtn && latestData) {
         const o = latestData.orders.find((item) => item.order_id === printBtn.dataset.printLabel);
