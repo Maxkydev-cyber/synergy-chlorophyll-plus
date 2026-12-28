@@ -6,6 +6,46 @@
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v1';
   const SETTINGS_KEY = 'synergy_chlo_settings_v1';
+  const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
+  const AUTH_SALT = 'synergy-pabop-2026';
+  const ADMIN_USER = 'admin';
+  const ADMIN_HASH = '2c782164809b38da35a95992f19d9d77c0190f9e0daa6600a44f3daf40e03eb1';
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function login(username, password) {
+    const u = String(username || '').trim();
+    const p = String(password || '');
+    if (u !== ADMIN_USER) return { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' };
+    const hash = await sha256Hex(`${AUTH_SALT}:${p}`);
+    if (hash !== ADMIN_HASH) return { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' };
+    try {
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: u, loggedInAt: Date.now() }));
+    } catch { /* ignore */ }
+    return { ok: true, authenticated: true, username: u };
+  }
+
+  function logout() {
+    try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch { /* ignore */ }
+    return { ok: true, authenticated: false };
+  }
+
+  function getAuth() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username === ADMIN_USER) {
+          return { ok: true, authenticated: true, username: parsed.username };
+        }
+      }
+    } catch { /* ignore */ }
+    return { ok: true, authenticated: false, username: null };
+  }
   const DEFAULT_SETTINGS = {
     productName: 'Synergy Chlorophyll Plus',
     productSubtitle: 'คลอโรฟิลล์ พลัส ตราซินเนอร์จี (730 มล.)',
@@ -330,5 +370,5 @@ window.SynergyDemoStore = (function () {
     URL.revokeObjectURL(url);
   }
 
-  return { upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, getSettings, saveSettings, resetSettings };
+  return { upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, getSettings, saveSettings, resetSettings, login, logout, getAuth };
 })();
