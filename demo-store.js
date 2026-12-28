@@ -486,13 +486,32 @@ window.SynergyDemoStore = (function () {
       };
     });
 
+    const enrichedMembers = (db.members || []).map((m) => {
+      const mOrders = orders.filter((o) => normPhone(o.customer_phone) === m.phone_digits && o.order_status !== 'cancelled');
+      const refEntry = refMap[m.referral_code];
+      const safe = { ...m };
+      delete safe.password_hash;
+      return {
+        ...safe,
+        myOrdersCount: mOrders.length,
+        myTotalBottles: mOrders.reduce((s, o) => s + (Number(o.bottles) || 0), 0),
+        refClicks: refEntry ? refEntry.clicks : 0,
+        refOrdersCount: refEntry ? refEntry.orders : 0,
+        pendingBaht: refEntry ? refEntry.pendingBaht : 0,
+        approvedBaht: refEntry ? refEntry.approvedBaht : 0,
+        paidBaht: refEntry ? refEntry.paidBaht : 0,
+        totalEarnedBaht: refEntry ? refEntry.totalEarnedBaht : 0,
+        hasPassword: true
+      };
+    });
+
     return {
       ok: true,
       mode: 'static_demo',
       summary,
       salesBreakdown: { daily: dailySales, monthly: monthlySales },
       leaderboard,
-      members: db.members || [],
+      members: enrichedMembers,
       orders,
       recentClicks: clicks.slice(0, 20)
     };
@@ -566,6 +585,101 @@ window.SynergyDemoStore = (function () {
     m.updated_at = nowStr();
     save(db);
     return { ok: true, kycStatus: m.kyc_status, kycIdMasked: m.kyc_id_masked };
+  }
+
+  function validateAdminPassword(pw) {
+    const s = String(pw || '');
+    if (s.length < 6) return 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษรครับ';
+    if (/\s/.test(s)) return 'รหัสผ่านต้องไม่มีช่องว่างครับ';
+    return null;
+  }
+
+  async function adminCreateMember(payload) {
+    const cleanName = String(payload.name || '').trim();
+    const phone = String(payload.phone || '').trim();
+    const digits = normPhone(phone);
+    if (!cleanName || digits.length < 9) {
+      return { ok: false, error: 'กรุณากรอกชื่อและเบอร์โทรศัพท์ให้ถูกต้อง (อย่างน้อย 9-10 หลัก)' };
+    }
+    const pwErr = validateAdminPassword(payload.password);
+    if (pwErr) return { ok: false, error: pwErr };
+
+    const db = load();
+    db.members = db.members || [];
+    if (db.members.find((x) => x.phone_digits === digits)) {
+      return { ok: false, error: 'เบอร์โทรนี้มีบัญชีสมาชิกอยู่ในระบบแล้วครับ' };
+    }
+    const existingRef = (db.referrers || []).find((r) => r.contact_digits === digits);
+    const refCode = existingRef ? existingRef.code : `CHLO-${digits.slice(-4)}`;
+    const hash = await sha256Hex(`${AUTH_SALT}:${payload.password}`);
+    const ts = nowStr();
+    if (!existingRef) {
+      db.referrers.unshift({ code: refCode, name: cleanName, contact: phone, contact_digits: digits, created_at: ts });
+    }
+    const kycStatus = ['verified', 'pending', 'rejected', 'unverified'].includes(payload.kycStatus) ? payload.kycStatus : 'unverified';
+    db.members.unshift({
+      phone_digits: digits,
+      phone_display: phone,
+      name: cleanName,
+      password_hash: hash,
+      referral_code: refCode,
+      kyc_status: kycStatus,
+      kyc_full_name: String(payload.kycFullName || '').trim(),
+      kyc_id_masked: '',
+      kyc_dob: '',
+      kyc_doc_name: '',
+      bank_name: String(payload.bankName || '').trim(),
+      bank_account_name: String(payload.bankAccountName || '').trim(),
+      bank_account_number: String(payload.bankAccountNumber || '').trim(),
+      promptpay: String(payload.promptpay || phone).trim(),
+      created_at: ts,
+      updated_at: ts
+    });
+    save(db);
+    return { ok: true, phoneDigits: digits, referralCode: refCode, name: cleanName };
+  }
+
+  async function adminUpdateMember(phoneDigits, payload) {
+    const db = load();
+    const digits = normPhone(phoneDigits);
+    const m = (db.members || []).find((x) => x.phone_digits === digits);
+    if (!m) return { ok: false, error: 'ไม่พบข้อมูลสมาชิก' };
+
+    if ('name' in payload) {
+      const n = String(payload.name || '').trim();
+      if (!n) return { ok: false, error: 'ชื่อสมาชิกต้องไม่เป็นค่าว่าง' };
+      m.name = n;
+      const refRow = (db.referrers || []).find((r) => r.code === m.referral_code);
+      if (refRow) refRow.name = n;
+    }
+    if ('kycStatus' in payload) {
+      if (!['verified', 'pending', 'rejected', 'unverified'].includes(payload.kycStatus)) {
+        return { ok: false, error: 'Invalid KYC status' };
+      }
+      m.kyc_status = payload.kycStatus;
+    }
+    if ('kycFullName' in payload) m.kyc_full_name = String(payload.kycFullName || '').trim();
+    if ('kycDob' in payload) m.kyc_dob = String(payload.kycDob || '').trim();
+    if ('bankName' in payload) m.bank_name = String(payload.bankName || '').trim();
+    if ('bankAccountName' in payload) m.bank_account_name = String(payload.bankAccountName || '').trim();
+    if ('bankAccountNumber' in payload) m.bank_account_number = String(payload.bankAccountNumber || '').trim();
+    if ('promptpay' in payload) m.promptpay = String(payload.promptpay || '').trim();
+
+    let passwordReset = false;
+    if ('newPassword' in payload && payload.newPassword !== undefined && payload.newPassword !== null) {
+      const pwErr = validateAdminPassword(payload.newPassword);
+      if (pwErr) return { ok: false, error: pwErr };
+      m.password_hash = await sha256Hex(`${AUTH_SALT}:${payload.newPassword}`);
+      passwordReset = true;
+      try {
+        if (sessionStorage.getItem(MEMBER_SESSION_KEY) === digits) {
+          sessionStorage.removeItem(MEMBER_SESSION_KEY);
+        }
+      } catch { /* ignore */ }
+    }
+    m.updated_at = nowStr();
+    save(db);
+    return { ok: true, phoneDigits: m.phone_digits, kycStatus: m.kyc_status, passwordReset };
   }
 
   function adminUpdateMemberKyc(phoneDigits, kycStatus) {
@@ -679,6 +793,6 @@ window.SynergyDemoStore = (function () {
   return {
     upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv,
     getSettings, saveSettings, resetSettings, login, logout, getAuth,
-    memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, getMemberMe
+    memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, adminCreateMember, adminUpdateMember, getMemberMe
   };
 })();
