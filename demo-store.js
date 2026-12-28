@@ -856,6 +856,72 @@ window.SynergyDemoStore = (function () {
     URL.revokeObjectURL(url);
   }
 
+  function adminBulkImportProducts(items, stockMode = 'replace') {
+    if (!Array.isArray(items) || !items.length) {
+      return { ok: false, error: 'ไม่มีรายการสินค้าสำหรับนำเข้า' };
+    }
+    const st = getSettings();
+    const cats = Array.isArray(st.categories) ? [...st.categories] : [...DEFAULT_SETTINGS.categories];
+    const pkgs = Array.isArray(st.packages) ? st.packages.map((p) => ({ ...p })) : [];
+    const bySku = {};
+    pkgs.forEach((p) => {
+      const k = String(p.sku || '').trim().toUpperCase();
+      if (k) bySku[k] = p;
+    });
+
+    let created = 0, updated = 0, skipped = 0;
+    items.forEach((raw, idx) => {
+      if (!raw || typeof raw !== 'object') { skipped += 1; return; }
+      const name = String(raw.name || '').trim();
+      let sku = String(raw.sku || '').trim().toUpperCase();
+      if (!name && !sku) { skipped += 1; return; }
+      if (!sku) sku = `SYN-IMP-${String(Date.now()).slice(-4)}-${String(idx + 1).padStart(2, '0')}`;
+
+      const cat = String(raw.category || cats[0] || 'สินค้าทั่วไป').trim();
+      if (cat && !cats.includes(cat)) cats.push(cat);
+
+      const price = Math.max(0, Math.round(Number(raw.price) || 0));
+      const comparePrice = Math.max(0, Math.round(Number(raw.comparePrice) || 0));
+      const stockIn = Math.max(0, Math.round(Number(raw.stock ?? 20) || 0));
+      const minStock = Math.max(0, Math.round(Number(raw.minStock ?? 10) || 0));
+      const bottles = Math.max(1, Math.round(Number(raw.bottles) || 1));
+      const unitLabel = String(raw.unitLabel || `${bottles} ชิ้น/กล่อง`).trim();
+      const sub = String(raw.sub || '').trim();
+      const badge = String(raw.badge || '').trim();
+      const image = String(raw.image || '').trim() || '300788_0.jpg';
+      const status = raw.status === 'hidden' ? 'hidden' : 'active';
+
+      if (bySku[sku]) {
+        const t = bySku[sku];
+        if (name) t.name = name;
+        if (cat) t.category = cat;
+        if (price > 0) t.price = price;
+        if (comparePrice > 0) t.comparePrice = comparePrice;
+        t.stock = stockMode === 'add' ? Math.max(0, Number(t.stock) || 0) + stockIn : stockIn;
+        t.minStock = minStock;
+        if (raw.unitLabel) t.unitLabel = unitLabel;
+        if (sub) t.sub = sub;
+        if (badge) t.badge = badge;
+        if (raw.image) t.image = image;
+        t.status = status;
+        updated += 1;
+      } else {
+        const nextItem = {
+          id: `prod-imp-${Date.now()}-${idx + 1}`,
+          sku, category: cat, bottles, unitLabel,
+          name: name || `สินค้า ${sku}`,
+          sub, price, comparePrice, stock: stockIn, minStock, status, badge, image
+        };
+        pkgs.push(nextItem);
+        bySku[sku] = nextItem;
+        created += 1;
+      }
+    });
+
+    const saved = saveSettings({ ...st, categories: cats, packages: pkgs });
+    return { ok: true, created, updated, skipped, totalProducts: pkgs.length, settings: saved.settings };
+  }
+
   function adminUpdateStock(prodId, payload) {
     const st = getSettings();
     const target = (st.packages || []).find((p) => String(p.id) === String(prodId));
@@ -883,7 +949,7 @@ window.SynergyDemoStore = (function () {
   }
 
   return {
-    upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, payAllApprovedForReferrer, adminUpdateStock,
+    upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, payAllApprovedForReferrer, adminUpdateStock, adminBulkImportProducts,
     getSettings, saveSettings, resetSettings, login, logout, getAuth,
     memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, adminCreateMember, adminUpdateMember, getMemberMe
   };
