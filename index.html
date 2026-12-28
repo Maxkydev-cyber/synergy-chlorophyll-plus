@@ -235,6 +235,42 @@
       gap: 8px;
     }
 
+    .mobile-menu-btn {
+      display: none;
+      background: var(--green-50);
+      color: var(--green-900);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mobile-nav-drawer {
+      display: none;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px 16px;
+      gap: 8px;
+    }
+    .mobile-nav-drawer.open {
+      display: grid;
+    }
+    .mobile-nav-drawer a {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--green-950);
+      background: var(--green-50);
+    }
+    .mobile-nav-drawer a:hover {
+      background: var(--green-100);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -2059,6 +2095,12 @@
         display: none;
       }
 
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
       .float-badge.top-right,
       .float-badge.bottom-left {
         position: static;
@@ -2166,11 +2208,21 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-cta-group">
-        <a href="admin.html" class="btn btn-secondary btn-sm" title="กลับหน้าหลัก Dashboard หลังบ้าน">📊 หลังบ้าน</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer">☰ เมนู</button>
+        <a href="admin.html" class="btn btn-secondary btn-sm" title="เข้าสู่ระบบหลังบ้าน (เฉพาะแอดมิน)">📊 หลังบ้าน</a>
         <a href="#referral" class="btn btn-gold btn-sm">แชร์รับค่าแนะนำ</a>
         <a href="#order" class="btn btn-primary btn-sm">สั่งซื้อเลย</a>
       </div>
     </div>
+    <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="เมนูมือถือ">
+      <a href="#referral">🎁 แนะนำเพื่อนรับรายได้</a>
+      <a href="#problem">🩺 เช็กสมดุลร่างกาย</a>
+      <a href="#benefits">🌿 7 คุณประโยชน์</a>
+      <a href="#ingredients">🧪 ส่วนประกอบ & อย.</a>
+      <a href="#faq">❓ คำถามที่พบบ่อย (FAQ)</a>
+      <a href="#order">🛒 เลือกแพ็กเกจสั่งซื้อ</a>
+      <a href="admin.html">🔐 เข้าสู่ระบบหลังบ้าน (Admin)</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -3789,6 +3841,22 @@
         st = window.SynergyDemoStore.getSettings();
       }
       if (st) applyProductSettings(st);
+    }
+
+    // --- Mobile / Tablet Drawer Menu Toggle ---
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+    if (mobileMenuBtn && mobileNavDrawer) {
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileNavDrawer.classList.toggle('open');
+        mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+      mobileNavDrawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => {
+          mobileNavDrawer.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
     }
 
     // --- Init ---
