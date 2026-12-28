@@ -1178,7 +1178,7 @@
             <tr>
               <th>รหัสแนะนำ</th>
               <th>ผู้แนะนำ</th>
-              <th>ช่องทางติดต่อ/โอนเงิน</th>
+              <th>สถานะ KYC & บัญชีรับโอน</th>
               <th>คลิกลิงก์</th>
               <th>ออเดอร์สำเร็จ</th>
               <th>จำนวนขวด</th>
@@ -1742,14 +1742,29 @@
         tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ยังไม่มีข้อมูลผู้แนะนำ ลองสร้างลิงก์จากหน้าเซลล์เพจได้เลยครับ</td></tr>';
         return;
       }
-      tbody.innerHTML = list.map((r) => `
+      const kycMap = {
+        verified: ['✓ KYC ผ่าน', 'b-delivered'],
+        pending: ['⏳ รอตรวจ KYC', 'b-pending'],
+        rejected: ['✕ ไม่ผ่าน KYC', 'b-cancelled'],
+        unverified: ['ยังไม่ยืนยัน KYC', 'b-none']
+      };
+      tbody.innerHTML = list.map((r) => {
+        const [kLbl, kCls] = kycMap[r.kycStatus || 'unverified'] || kycMap.unverified;
+        return `
         <tr>
           <td><span class="code-tag">${esc(r.code)}</span></td>
           <td>
             <strong>${esc(r.name)}</strong>
+            <div style="font-size:0.75rem; color:var(--ink-500);">${esc(r.contact)}</div>
             ${r.blockedAttempts ? `<div style="font-size:0.74rem; color:var(--red-600);">กันแนะนำตัวเอง ${r.blockedAttempts} ครั้ง</div>` : ''}
           </td>
-          <td>${esc(r.contact)}</td>
+          <td>
+            <span class="badge ${kCls}">${kLbl}</span>
+            ${r.bankName ? `<div style="font-size:0.75rem; color:var(--ink-700); margin-top:4px;"><strong>${esc(r.bankName)}</strong><br/>${esc(r.bankAccountNumber)} (${esc(r.bankAccountName || r.name)})</div>` : '<div style="font-size:0.74rem; color:var(--ink-500); margin-top:3px;">ยังไม่ผูกบัญชีธนาคาร</div>'}
+            ${r.memberPhoneDigits && r.kycStatus === 'pending'
+              ? `<button type="button" class="btn btn-xs btn-approve" style="margin-top:5px;" data-approve-kyc="${esc(r.memberPhoneDigits)}">✓ อนุมัติ KYC</button>`
+              : ''}
+          </td>
           <td>${r.clicks}</td>
           <td><strong>${r.orders}</strong></td>
           <td>${r.bottles} ขวด</td>
@@ -1758,8 +1773,32 @@
           <td style="color:var(--blue-600); font-weight:700;">${fmtBaht(r.paidBaht)}</td>
           <td><strong>${fmtBaht(r.totalEarnedBaht)}</strong></td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
+
+    document.getElementById('leaderboardBody').addEventListener('click', async (e) => {
+      const kycBtn = e.target.closest('button[data-approve-kyc]');
+      if (!kycBtn) return;
+      const phoneDigits = kycBtn.dataset.approveKyc;
+      let ok = false;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const res = window.SynergyDemoStore.adminUpdateMemberKyc(phoneDigits, 'verified');
+        ok = Boolean(res && res.ok);
+      } else {
+        const res = await fetch(`/api/admin/members/${encodeURIComponent(phoneDigits)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kycStatus: 'verified' })
+        });
+        const data = await res.json();
+        ok = Boolean(res.ok && data.ok);
+      }
+      if (ok) {
+        showToast('อนุมัติการยืนยันตัวตน KYC ให้สมาชิกเรียบร้อยแล้ว ✓');
+        loadReport();
+      }
+    });
 
     function renderOrders(orders) {
       const tbody = document.getElementById('ordersBody');
