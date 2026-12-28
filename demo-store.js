@@ -13,9 +13,9 @@ window.SynergyDemoStore = (function () {
     discountPerBottle: 100,
     commissionPerBottle: 100,
     packages: [
-      { bottles: 1, name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0 },
-      { bottles: 2, name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0 },
-      { bottles: 3, name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0 }
+      { id: 'pkg-1', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0, badge: '', image: '' },
+      { id: 'pkg-2', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0, badge: 'ขายดีแนะนำ', image: '' },
+      { id: 'pkg-3', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0, badge: '', image: '' }
     ]
   };
 
@@ -27,7 +27,7 @@ window.SynergyDemoStore = (function () {
         return {
           ...DEFAULT_SETTINGS,
           ...parsed,
-          packages: (Array.isArray(parsed.packages) && parsed.packages.length === 3)
+          packages: (Array.isArray(parsed.packages) && parsed.packages.length >= 1)
             ? parsed.packages
             : DEFAULT_SETTINGS.packages
         };
@@ -37,11 +37,24 @@ window.SynergyDemoStore = (function () {
   }
 
   function saveSettings(next) {
+    const cleanPkgs = (Array.isArray(next.packages) && next.packages.length >= 1)
+      ? next.packages.map((p, idx) => ({
+          id: p.id || `pkg-${idx + 1}-${Date.now()}`,
+          bottles: Math.max(1, Number(p.bottles) || 1),
+          unitLabel: p.unitLabel || `${Math.max(1, Number(p.bottles) || 1)} ขวด`,
+          name: String(p.name || 'สินค้าใหม่').trim(),
+          sub: String(p.sub || '').trim(),
+          price: Math.max(0, Number(p.price) || 0),
+          badge: String(p.badge || '').trim(),
+          image: String(p.image || '').trim()
+        }))
+      : getSettings().packages;
     const merged = {
       ...getSettings(),
       ...next,
       discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
-      commissionPerBottle: Math.max(0, Number(next.commissionPerBottle ?? 100) || 0)
+      commissionPerBottle: Math.max(0, Number(next.commissionPerBottle ?? 100) || 0),
+      packages: cleanPkgs
     };
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
     return { ok: true, settings: merged };
