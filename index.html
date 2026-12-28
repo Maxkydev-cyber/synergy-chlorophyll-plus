@@ -3873,6 +3873,7 @@
       let resolvedRefName = activeReferral ? activeReferral.owner : null;
 
       const payload = {
+        productId: selectedProductId || '',
         product: selectedProductName || REFERRAL_CONFIG.shopName,
         package: pkg,
         bottles,
