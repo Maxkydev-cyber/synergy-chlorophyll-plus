@@ -2270,7 +2270,7 @@
         <a href="#problem">เช็กสมดุลร่างกาย</a>
         <a href="#benefits">7 ประโยชน์</a>
         <a href="#ingredients">ส่วนประกอบ</a>
-        <a href="#faq">FAQ</a>
+        <a href="member.html" style="color:var(--green-800); font-weight:700;">👤 สมาชิก / เช็กพัสดุ</a>
       </nav>
       <div class="nav-cta-group">
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer">☰ เมนู</button>
@@ -2279,6 +2279,7 @@
       </div>
     </div>
     <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="เมนูมือถือ">
+      <a href="member.html" style="background:var(--green-900); color:#fff;">👤 เข้าสู่ระบบสมาชิก (เช็กพัสดุ • ค่าคอม • KYC)</a>
       <a href="#referral">🎁 แนะนำเพื่อนรับรายได้</a>
       <a href="#problem">🩺 เช็กสมดุลร่างกาย</a>
       <a href="#benefits">🌿 7 คุณประโยชน์</a>
@@ -3114,8 +3115,9 @@
         🎉 <strong>อยากได้ค่าแนะนำคืนบ้างไหม?</strong> กดปุ่มด้านล่างเพื่อสร้างลิงก์แนะนำจากชื่อของคุณแล้วส่งต่อให้เพื่อนรับส่วนลดได้เลย!
       </div>
       <div class="confirm-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="copyOrderBtn">คัดลอกสรุปออเดอร์</button>
-        <button type="button" class="btn btn-gold btn-sm" id="createMyRefFromOrderBtn">สร้างลิงก์ชวนเพื่อนของฉัน →</button>
+        <button type="button" class="btn btn-primary btn-sm" id="goMemberPortalBtn">👤 ดูสถานะออเดอร์ & หน้าสมาชิก →</button>
+        <button type="button" class="btn btn-gold btn-sm" id="createMyRefFromOrderBtn">สร้างลิงก์ชวนเพื่อน</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="copyOrderBtn">คัดลอกสรุป</button>
         <button type="button" class="btn btn-secondary btn-sm" id="doneConfirmBtn">ปิด</button>
       </div>
     </div>
@@ -3761,6 +3763,14 @@
       } catch {
         copyOrderBtn.textContent = 'กรุณาคัดลอกข้อความด้านบน';
       }
+    });
+
+    document.getElementById('goMemberPortalBtn').addEventListener('click', () => {
+      const target = new URL('member.html', window.location.href);
+      if (lastCustomerInfo.phone) target.searchParams.set('phone', lastCustomerInfo.phone);
+      if (lastCustomerInfo.name) target.searchParams.set('name', lastCustomerInfo.name);
+      target.searchParams.set('mode', 'register');
+      window.location.href = target.toString();
     });
 
     // Viral Loop: After buying, immediately create buyer's own referral link!
