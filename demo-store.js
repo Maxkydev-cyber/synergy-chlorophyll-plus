@@ -260,14 +260,6 @@ window.SynergyDemoStore = (function () {
       });
     }
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true, code: cleanCode, name, contact };
   }
 
@@ -281,14 +273,6 @@ window.SynergyDemoStore = (function () {
       created_at: nowStr()
     });
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true };
   }
 
@@ -389,14 +373,6 @@ window.SynergyDemoStore = (function () {
       if (row.referrer_commission_baht > 0) row.commission_status = 'cancelled';
     }
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return {
       ok: true,
       orderId,
@@ -674,14 +650,6 @@ window.SynergyDemoStore = (function () {
     }
     m.updated_at = nowStr();
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true, kycStatus: m.kyc_status, kycIdMasked: m.kyc_id_masked };
   }
 
@@ -734,14 +702,6 @@ window.SynergyDemoStore = (function () {
       updated_at: ts
     });
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true, phoneDigits: digits, referralCode: refCode, name: cleanName };
   }
 
@@ -785,14 +745,6 @@ window.SynergyDemoStore = (function () {
     }
     m.updated_at = nowStr();
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true, phoneDigits: m.phone_digits, kycStatus: m.kyc_status, passwordReset };
   }
 
@@ -803,14 +755,6 @@ window.SynergyDemoStore = (function () {
     m.kyc_status = kycStatus;
     m.updated_at = nowStr();
     save(db);
-    // Deduct 1 stock unit from matched catalog item
-    if (st && Array.isArray(st.packages)) {
-      const targetPkg = st.packages.find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
-      if (targetPkg && Number(targetPkg.stock ?? 50) > 0) {
-        targetPkg.stock = Number(targetPkg.stock ?? 50) - 1;
-        saveSettings(st);
-      }
-    }
     return { ok: true, phoneDigits: m.phone_digits, kycStatus };
   }
 
