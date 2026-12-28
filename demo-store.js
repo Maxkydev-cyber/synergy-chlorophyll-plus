@@ -143,8 +143,8 @@ window.SynergyDemoStore = (function () {
         { order_id: 'ORD-669302', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดดูแลต่อเนื่อง (ยอดนิยม) — 2 ขวด (1,460 มล.)', bottles: 2, customer_name: 'คุณนัท ทดสอบซื้อเอง', customer_phone: '089-123-4567', customer_address: '55/1 ลาดพร้าว กรุงเทพฯ 10230', payment_method: 'เก็บเงินปลายทาง (COD)', note: '', referral_code: 'CHLO-4567', referrer_name: 'คุณนัท', coupon_discount_baht: 0, referrer_commission_baht: 0, self_referral_blocked: 1, order_status: 'pending', commission_status: 'blocked_self_ref', created_at: '2026-12-28 16:26:10' },
         { order_id: 'ORD-665691', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดเริ่มต้นดูแลสุขภาพ — 1 ขวด (730 มล.)', bottles: 1, customer_name: 'คุณกิตติ ตรงไปตรงมา', customer_phone: '085-999-0011', customer_address: '9/1 บางนา กรุงเทพฯ 10260', payment_method: 'โอนชำระผ่านธนาคาร / พร้อมเพย์', note: '', referral_code: null, referrer_name: null, coupon_discount_baht: 0, referrer_commission_baht: 0, self_referral_blocked: 0, order_status: 'pending', commission_status: 'none', created_at: '2026-12-28 16:25:00' },
         { order_id: 'ORD-648941', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดเริ่มต้นดูแลสุขภาพ — 1 ขวด (730 มล.)', bottles: 1, customer_name: 'คุณเมย์ ใสใส', customer_phone: '090-333-4455', customer_address: '45/2 พระราม 9 ห้วยขวาง กรุงเทพฯ 10310', payment_method: 'เก็บเงินปลายทาง (COD)', note: '', referral_code: 'CHLO-8899', referrer_name: 'คุณแพรว', coupon_discount_baht: 100, referrer_commission_baht: 100, self_referral_blocked: 0, order_status: 'pending', commission_status: 'pending', created_at: '2026-12-28 16:24:12' },
-        { order_id: 'ORD-644842', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดครอบครัวสุขภาพดี — 3 ขวด (2,190 มล.)', bottles: 3, customer_name: 'คุณต้น พลังบวก', customer_phone: '086-777-1122', customer_address: '88/9 นิมมานเหมินท์ เมือง เชียงใหม่ 50200', payment_method: 'โอนชำระผ่านธนาคาร / พร้อมเพย์', note: 'ซื้อทานทั้งบ้าน', referral_code: 'CHLO-4567', referrer_name: 'คุณนัท', coupon_discount_baht: 300, referrer_commission_baht: 300, self_referral_blocked: 0, order_status: 'delivered', commission_status: 'paid', created_at: '2026-12-28 16:23:18' },
-        { order_id: 'ORD-626190', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดดูแลต่อเนื่อง (ยอดนิยม) — 2 ขวด (1,460 มล.)', bottles: 2, customer_name: 'คุณบีม สุขใจ', customer_phone: '081-234-5678', customer_address: '123/4 สุขุมวิท 55 วัฒนา กรุงเทพฯ 10110', payment_method: 'เก็บเงินปลายทาง (COD)', note: 'ส่งช่วงบ่าย', referral_code: 'CHLO-4567', referrer_name: 'คุณนัท', coupon_discount_baht: 200, referrer_commission_baht: 200, self_referral_blocked: 0, order_status: 'delivered', commission_status: 'approved', created_at: '2026-12-28 16:22:08' }
+        { order_id: 'ORD-644842', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดครอบครัวสุขภาพดี — 3 ขวด (2,190 มล.)', bottles: 3, customer_name: 'คุณต้น พลังบวก', customer_phone: '086-777-1122', customer_address: '88/9 นิมมานเหมินท์ เมือง เชียงใหม่ 50200', payment_method: 'โอนชำระผ่านธนาคาร / พร้อมเพย์', note: 'ซื้อทานทั้งบ้าน', referral_code: 'CHLO-4567', referrer_name: 'คุณนัท', coupon_discount_baht: 300, referrer_commission_baht: 300, self_referral_blocked: 0, order_status: 'delivered', commission_status: 'paid', shipping_carrier: 'Flash Express', tracking_number: 'TH0148293011A', tracking_url: 'https://www.flashexpress.co.th/fle/tracking?se=TH0148293011A', created_at: '2026-12-28 16:23:18' },
+        { order_id: 'ORD-626190', product: 'Synergy Chlorophyll Plus', package_name: 'ชุดดูแลต่อเนื่อง (ยอดนิยม) — 2 ขวด (1,460 มล.)', bottles: 2, customer_name: 'คุณบีม สุขใจ', customer_phone: '081-234-5678', customer_address: '123/4 สุขุมวิท 55 วัฒนา กรุงเทพฯ 10110', payment_method: 'เก็บเงินปลายทาง (COD)', note: 'ส่งช่วงบ่าย', referral_code: 'CHLO-4567', referrer_name: 'คุณนัท', coupon_discount_baht: 200, referrer_commission_baht: 200, self_referral_blocked: 0, order_status: 'delivered', commission_status: 'approved', shipping_carrier: 'J&T Express', tracking_number: '828910442211', tracking_url: 'https://www.jtexpress.co.th/service/track?bills=828910442211', created_at: '2026-12-28 16:22:08' }
       ]
     };
   }
@@ -241,6 +241,9 @@ window.SynergyDemoStore = (function () {
       self_referral_blocked: blocked,
       order_status: 'pending',
       commission_status: commStatus,
+      shipping_carrier: '',
+      tracking_number: '',
+      tracking_url: '',
       created_at: createdAt
     });
     save(db);
@@ -258,11 +261,23 @@ window.SynergyDemoStore = (function () {
     };
   }
 
-  function updateOrder(orderId, action) {
+  function updateOrder(orderId, action, extra = {}) {
     const db = load();
     const row = db.orders.find((o) => o.order_id === orderId);
     if (!row) return { ok: false, error: 'ไม่พบออเดอร์' };
-    if (action === 'approve_delivery') {
+    if (action === 'update_shipping') {
+      row.shipping_carrier = String(extra.shippingCarrier || '').trim();
+      row.tracking_number = String(extra.trackingNumber || '').trim();
+      row.tracking_url = String(extra.trackingUrl || '').trim();
+      if (['pending', 'shipped', 'delivered'].includes(extra.orderStatus)) {
+        row.order_status = extra.orderStatus;
+      } else {
+        row.order_status = 'shipped';
+      }
+      if (row.order_status === 'delivered' && row.referrer_commission_baht > 0 && row.commission_status !== 'paid') {
+        row.commission_status = 'approved';
+      }
+    } else if (action === 'approve_delivery') {
       row.order_status = 'delivered';
       if (row.referrer_commission_baht > 0 && row.commission_status !== 'paid') row.commission_status = 'approved';
     } else if (action === 'mark_paid') {
@@ -273,7 +288,15 @@ window.SynergyDemoStore = (function () {
       if (row.referrer_commission_baht > 0) row.commission_status = 'cancelled';
     }
     save(db);
-    return { ok: true, orderId, orderStatus: row.order_status, commissionStatus: row.commission_status };
+    return {
+      ok: true,
+      orderId,
+      orderStatus: row.order_status,
+      commissionStatus: row.commission_status,
+      shippingCarrier: row.shipping_carrier || '',
+      trackingNumber: row.tracking_number || '',
+      trackingUrl: row.tracking_url || ''
+    };
   }
 
   function getReport() {
@@ -351,12 +374,13 @@ window.SynergyDemoStore = (function () {
 
   function exportCsv() {
     const db = load();
-    const header = ['order_id', 'created_at', 'customer_name', 'customer_phone', 'package_name', 'bottles', 'payment_method', 'referral_code', 'referrer_name', 'coupon_discount_baht', 'referrer_commission_baht', 'self_referral_blocked', 'order_status', 'commission_status'];
+    const header = ['order_id', 'created_at', 'customer_name', 'customer_phone', 'package_name', 'bottles', 'payment_method', 'referral_code', 'referrer_name', 'coupon_discount_baht', 'referrer_commission_baht', 'self_referral_blocked', 'order_status', 'commission_status', 'shipping_carrier', 'tracking_number', 'tracking_url'];
     const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = db.orders.map((r) => [
       r.order_id, r.created_at, r.customer_name, r.customer_phone, r.package_name, r.bottles,
       r.payment_method, r.referral_code || '', r.referrer_name || '', r.coupon_discount_baht,
-      r.referrer_commission_baht, r.self_referral_blocked, r.order_status, r.commission_status
+      r.referrer_commission_baht, r.self_referral_blocked, r.order_status, r.commission_status,
+      r.shipping_carrier || '', r.tracking_number || '', r.tracking_url || ''
     ].map(escCsv).join(','));
     const csv = '\ufeff' + [header.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
