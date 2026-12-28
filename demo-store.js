@@ -9,7 +9,7 @@ window.SynergyDemoStore = (function () {
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
   const ADMIN_USER = 'admin';
-  const ADMIN_HASH = '2c782164809b38da35a95992f19d9d77c0190f9e0daa6600a44f3daf40e03eb1';
+  const ADMIN_HASH = 'bc7c3e8c18782d241a3825fa7197ba92c597b619e150c354c0fc39e6b01935cc';
 
   async function sha256Hex(text) {
     const data = new TextEncoder().encode(text);
