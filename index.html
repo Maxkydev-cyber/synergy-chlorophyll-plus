@@ -3321,6 +3321,8 @@
     // --- State for Active Referral Attribution (Referee Side) ---
     let activeReferral = null; // { code: 'CHLO-XXXX', owner: 'คุณนัท', savedAt: timestamp }
     let selectedBottles = 2;
+    let selectedProductDiscount = null;
+    let selectedProductCommission = null;
 
     function trackReferralClickApi(code, owner, source = 'link') {
       if (!code) return;
@@ -3393,7 +3395,8 @@
         const cleanUrl = window.location.origin + window.location.pathname + window.location.hash;
         window.history.replaceState({}, '', cleanUrl);
       }
-      syncReferralUI();
+      if (liveProductSettings) renderStoreCatalogGrid();
+      else syncReferralUI();
     }
 
     function syncReferralUI() {
@@ -3405,39 +3408,44 @@
       const submitOrderBtn = document.getElementById('submitOrderBtn');
       const heroOrderBtn = document.getElementById('heroOrderBtn');
 
-      const totalDiscount = selectedBottles * REFERRAL_CONFIG.discountPerBottle;
-      const totalCommission = selectedBottles * REFERRAL_CONFIG.commissionPerBottle;
+      const totalDiscount = selectedProductDiscount !== null
+        ? selectedProductDiscount
+        : (selectedBottles * REFERRAL_CONFIG.discountPerBottle);
+      const totalCommission = selectedProductCommission !== null
+        ? selectedProductCommission
+        : (selectedBottles * REFERRAL_CONFIG.commissionPerBottle);
 
-      // Update package coupon preview tags
+      // Update package coupon preview tags (supports per-SKU discountBaht!)
       document.querySelectorAll('[data-coupon-preview]').forEach((el) => {
-        const b = Number(el.dataset.couponPreview) || 1;
-        const d = b * REFERRAL_CONFIG.discountPerBottle;
+        const d = el.dataset.prodDiscount !== undefined
+          ? Number(el.dataset.prodDiscount)
+          : ((Number(el.dataset.couponPreview) || 1) * REFERRAL_CONFIG.discountPerBottle);
         if (activeReferral) {
           el.classList.add('applied');
-          el.textContent = `✓ ใช้คูปอง ${activeReferral.code} แล้ว • ลดทันที ฿${d}`;
+          el.textContent = `✓ ใช้คูปอง ${activeReferral.code} แล้ว • ลดทันที ฿${d.toLocaleString('th-TH')}`;
         } else {
           el.classList.remove('applied');
-          el.textContent = `🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿${d}`;
+          el.textContent = `🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿${d.toLocaleString('th-TH')}`;
         }
       });
 
       if (activeReferral) {
         vipBanner.classList.add('active');
         vipCodePill.textContent = activeReferral.code;
-        vipBannerMessage.innerHTML = `🎉 คุณได้รับคูปองส่วนลดพิเศษจากคำแนะนำของ <strong>${escapeHtml(activeReferral.owner)}</strong> — ลดทันที <strong>฿${REFERRAL_CONFIG.discountPerBottle}/ขวด</strong> (ชุดนี้ลด ฿${totalDiscount})`;
+        vipBannerMessage.innerHTML = `🎉 คุณได้รับคูปองส่วนลดพิเศษจากคำแนะนำของ <strong>${escapeHtml(activeReferral.owner)}</strong> — สินค้าที่เลือกลดทันที <strong>฿${totalDiscount.toLocaleString('th-TH')}</strong>`;
         couponCodeInput.value = activeReferral.code;
 
         orderRefSummary.innerHTML = `
           <strong>✓ ใช้คูปองส่วนลด ${escapeHtml(activeReferral.code)} แล้ว!</strong>
-          <span>จากคำแนะนำของ ${escapeHtml(activeReferral.owner)} • <strong>รับส่วนลดทันที ฿${totalDiscount}</strong> (ผู้แนะนำจะได้รับค่าแนะนำ ฿${totalCommission} เมื่อออเดอร์สำเร็จ)</span>
+          <span>จากคำแนะนำของ ${escapeHtml(activeReferral.owner)} • <strong>รับส่วนลดทันที ฿${totalDiscount.toLocaleString('th-TH')}</strong> (ผู้แนะนำจะได้รับค่าแนะนำ ฿${totalCommission.toLocaleString('th-TH')} เมื่อออเดอร์สำเร็จ)</span>
         `;
-        submitOrderBtn.textContent = `ยืนยันสั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount}`;
-        heroOrderBtn.textContent = `สั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount} →`;
+        submitOrderBtn.textContent = `ยืนยันสั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount.toLocaleString('th-TH')}`;
+        heroOrderBtn.textContent = `สั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount.toLocaleString('th-TH')} →`;
       } else {
         vipBanner.classList.remove('active');
         orderRefSummary.innerHTML = `
           <strong>💡 ยังไม่ได้ใช้รหัสคูปองจากเพื่อน</strong>
-          <span>หากมีรหัสแนะนำจากเพื่อน สามารถกรอกในช่องคูปองด้านขวาเพื่อรับส่วนลดทันที <strong>฿${totalDiscount}</strong> ครับ</span>
+          <span>หากมีรหัสแนะนำจากเพื่อน สามารถกรอกในช่องคูปองด้านขวาเพื่อรับส่วนลดทันที <strong>฿${totalDiscount.toLocaleString('th-TH')}</strong> ครับ</span>
         `;
         submitOrderBtn.textContent = 'ยืนยันการสั่งซื้อ';
         heroOrderBtn.textContent = 'สั่งซื้อตอนนี้ / เลือกชุดสุดคุ้ม';
@@ -3817,6 +3825,8 @@
       }
 
       selectedBottles = Number(card.dataset.bottles) || 1;
+      selectedProductDiscount = card.dataset.prodDiscount !== undefined ? Number(card.dataset.prodDiscount) : null;
+      selectedProductCommission = card.dataset.prodCommission !== undefined ? Number(card.dataset.prodCommission) : null;
       selectedProductName = card.dataset.prodName || REFERRAL_CONFIG.shopName;
       selectedProductId = card.dataset.prodId || '';
       selectedPkgTitle.textContent = card.dataset.pkgTitle;
@@ -3867,8 +3877,10 @@
       lastCustomerInfo = { name, phone };
 
       let orderId = `ORD-${Date.now().toString().slice(-6)}`;
-      let discount = activeReferral ? bottles * REFERRAL_CONFIG.discountPerBottle : 0;
-      let commission = activeReferral ? bottles * REFERRAL_CONFIG.commissionPerBottle : 0;
+      const activeDisc = selectedProductDiscount !== null ? selectedProductDiscount : (bottles * REFERRAL_CONFIG.discountPerBottle);
+      const activeComm = selectedProductCommission !== null ? selectedProductCommission : (bottles * REFERRAL_CONFIG.commissionPerBottle);
+      let discount = activeReferral ? activeDisc : 0;
+      let commission = activeReferral ? activeComm : 0;
       let selfReferralBlocked = false;
       let resolvedRefName = activeReferral ? activeReferral.owner : null;
 
@@ -4097,7 +4109,9 @@
         const unitLabel = p.unitLabel || `${b} ชิ้น/ขวด`;
         const pkgTitle = `${p.name} — ${unitLabel}${price > 0 ? ` • ฿${price.toLocaleString('th-TH')}` : ''}`;
         const pkgMeta = `${pCat}${sku ? ` • รหัส ${sku}` : ''} • ${p.sub || unitLabel}`;
-        const disc = activeReferral ? b * REFERRAL_CONFIG.discountPerBottle : 0;
+        const itemDiscount = p.discountBaht !== undefined ? Math.max(0, Number(p.discountBaht)) : (b * REFERRAL_CONFIG.discountPerBottle);
+        const itemCommission = p.commissionBaht !== undefined ? Math.max(0, Number(p.commissionBaht)) : (b * REFERRAL_CONFIG.commissionPerBottle);
+        const disc = activeReferral ? itemDiscount : 0;
         const net = Math.max(0, price - disc);
 
         let priceHtml = '';
@@ -4112,7 +4126,7 @@
         const isPopular = Boolean(p.badge);
         const isSelected = !isOut && idx === defaultIdx;
         return `
-          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-img="${escapeHtml(imgUrl)}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
+          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-img="${escapeHtml(imgUrl)}" data-prod-discount="${itemDiscount}" data-prod-commission="${itemCommission}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
             ${p.badge ? `<span class="pkg-ribbon">${escapeHtml(p.badge)}</span>` : ''}
             <div class="pkg-img-wrap">
               <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" class="zoomable" loading="lazy" onerror="this.src='300788_0.jpg'" />
@@ -4127,13 +4141,13 @@
               <strong style="font-size:1.15rem;">${escapeHtml(unitLabel)}</strong>
             </div>
             ${priceHtml}
-            <div class="pkg-coupon-tag" data-coupon-preview="${b}">
-              🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿${b * REFERRAL_CONFIG.discountPerBottle}
+            <div class="pkg-coupon-tag" data-coupon-preview="${b}" data-prod-discount="${itemDiscount}">
+              🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿${itemDiscount.toLocaleString('th-TH')}
             </div>
             <ul class="pkg-perks">
               <li>สินค้าของแท้ รับประกันคุณภาพมาตรฐานสากล</li>
               <li>รองรับชำระเงินปลายทาง (COD) หรือโอนชำระ</li>
-              <li>แชร์ลิงก์ต่อรับค่าแนะนำ ฿${REFERRAL_CONFIG.commissionPerBottle}/หน่วย</li>
+              <li>แชร์ลิงก์ต่อรับค่าแนะนำ <strong>฿${itemCommission.toLocaleString('th-TH')}</strong> / ชิ้น</li>
             </ul>
             <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-secondary'} pkg-select-btn" ${isOut ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ''}>
               ${isOut ? 'สินค้าหมดชั่วคราว' : `เลือก${escapeHtml(p.name)}`}
