@@ -807,6 +807,42 @@
       padding: 9px 18px;
       font-size: 0.86rem;
     }
+    .btn-ai-magic {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      border: none;
+    }
+    .excel-dropzone {
+      border: 2px dashed var(--green-500);
+      background: linear-gradient(135deg, #f3faf5, #edf7ff);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .excel-dropzone.dragover {
+      background: #e1f5e9;
+      border-color: var(--green-800);
+    }
+    .import-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--green-50);
+      border: 1px solid var(--border);
+    }
+    .import-stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .btn-key {
       background: #fef3c7;
       color: #92400e;
@@ -1587,6 +1623,7 @@
           <small>ตัดสต็อกอัตโนมัติเมื่อมีคำสั่งซื้อ แจ้งเตือนทันทีเมื่อคงเหลือต่ำกว่าหรือเท่ากับขั้นต่ำ (ค่าเริ่มต้น 10 ชิ้น) และกดแก้ไขได้ทันที</small>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-xs btn-ai-magic" id="openExcelImportStockBtn" style="padding:7px 14px; font-size:0.8rem;">📥 นำเข้า Excel / AI สร้างสต็อก</button>
           <button type="button" class="btn btn-xs btn-print" id="printStockReportBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์รายงานสต็อก</button>
           <button type="button" class="btn btn-xs btn-receipt" id="exportStockCsvBtn" style="padding:7px 14px; font-size:0.8rem;">⬇️ Export สต็อก (.CSV)</button>
         </div>
@@ -2036,6 +2073,7 @@
             <select id="adminProdCatFilter" style="padding:8px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Noto Sans Thai',sans-serif; font-size:0.84rem; background:#fff;">
               <option value="all">ทุกหมวดหมู่</option>
             </select>
+            <button type="button" class="btn btn-ai-magic" id="openExcelImportProdBtn" style="padding:9px 15px; font-size:0.84rem;">📥 นำเข้า Excel / AI</button>
             <button type="button" class="btn btn-add-product" id="addPackageBtn">＋ สร้างสินค้าใหม่</button>
           </div>
         </div>
@@ -2054,6 +2092,96 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Excel (.xlsx/.csv) Bulk Inventory Import + AI Product Creator Modal -->
+  <div class="modal-backdrop" id="excelImportModal" role="dialog" aria-modal="true" aria-label="นำเข้าสินค้าและสต็อกจากไฟล์ Excel" style="z-index:180;">
+    <div class="modal-sheet" style="max-width: 1100px;">
+      <div class="modal-head">
+        <div>
+          <h2>📥 นำเข้าสินค้า & สต็อกจาก Excel (.xlsx / .csv) + ✨ AI ช่วยสร้างรายการ</h2>
+          <small>อัปโหลดไฟล์ SKU เพื่อให้ระบบสร้างสินค้าใหม่หรืออัปเดตสต็อกอัตโนมัติ • จับคู่หัวคอลัมน์ฉลาด + AI ช่วยจัดหมวดหมู่และแต่งคำโปรยก่อนบันทึก</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeExcelImportBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- Step 1: Template Download, File Dropzone & Demo Loader -->
+        <div class="excel-dropzone" id="excelDropzone">
+          <div style="font-size:2rem; line-height:1;">📊</div>
+          <strong style="font-family:'Prompt',sans-serif; font-size:1.02rem; color:var(--green-950);">
+            เลือกไฟล์ Excel (.xlsx / .xls) หรือ .CSV รายการสินค้า & SKU
+          </strong>
+          <small style="color:var(--ink-500); max-width:680px;">
+            รองรับหัวคอลัมน์ทั้งไทยและอังกฤษอัตโนมัติ (เช่น SKU / รหัสสินค้า, ชื่อสินค้า / Name, หมวดหมู่ / Category, ราคา / Price, สต็อก / Qty, ขั้นต่ำ / MinStock)
+          </small>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:4px;">
+            <label class="btn btn-primary" style="cursor:pointer;">
+              📂 เลือกไฟล์ Excel / CSV จากเครื่อง
+              <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-outline" id="downloadExcelTemplateBtn" style="color:var(--green-900); border-color:var(--green-600); background:#fff;">
+              📄 ดาวน์โหลดเทมเพลต Excel (.xlsx)
+            </button>
+            <button type="button" class="btn btn-ship" id="loadSampleExcelBtn">
+              🧪 โหลดข้อมูลตัวอย่าง 4 SKU ทดสอบทันที
+            </button>
+          </div>
+          <div id="excelFileInfoText" style="font-size:0.8rem; color:var(--green-800); font-weight:600;"></div>
+        </div>
+
+        <!-- Step 2: Stock Mode + AI Auto-Enrich Toolbar -->
+        <div class="import-summary-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <label style="font-family:'Prompt',sans-serif; font-size:0.82rem; font-weight:600; color:var(--green-950);">
+              วิธีอัปเดต SKU เดิม:
+            </label>
+            <select id="importStockMode" style="padding:7px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Noto Sans Thai',sans-serif; font-size:0.84rem; background:#fff;">
+              <option value="replace">🔄 แทนที่ยอดสต็อกใหม่ตามไฟล์ Excel</option>
+              <option value="add">➕ บวกเพิ่มเข้ากับยอดสต็อกเดิม (รับของเข้าคลัง)</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button type="button" class="btn btn-ai-magic btn-xs" id="aiEnrichImportBtn" style="padding:8px 16px; font-size:0.84rem;" disabled>
+              ✨ AI ช่วยจัดหมวดหมู่ สร้าง SKU & แต่งคำโปรยอัตโนมัติ
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Dry-Run Preview & Validation Summary -->
+        <div id="importPreviewSection" style="display:none; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <strong style="font-family:'Prompt',sans-serif; color:var(--green-950);">👀 ตารางตรวจสอบข้อมูลก่อนนำเข้า (Dry-Run Preview)</strong>
+            <div class="import-stat-pills" id="importStatPills"></div>
+          </div>
+
+          <div class="table-wrap" style="border:1px solid var(--border); border-radius:14px; max-height:42vh; overflow:auto;">
+            <table style="min-width:860px;">
+              <thead>
+                <tr>
+                  <th>สถานะนำเข้า</th>
+                  <th>รหัส SKU</th>
+                  <th>ชื่อสินค้า & คำโปรย</th>
+                  <th>หมวดหมู่ (Category)</th>
+                  <th>ราคาขาย / ปกติ</th>
+                  <th>สต็อก (เดิม → ใหม่)</th>
+                  <th>ขั้นต่ำ (Min)</th>
+                </tr>
+              </thead>
+              <tbody id="excelPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <small id="importFooterHint" style="color:var(--ink-500);">เลือกไฟล์ Excel/CSV หรือกด "โหลดข้อมูลตัวอย่าง" เพื่อเริ่มตรวจสอบก่อนบันทึกครับ</small>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="cancelExcelImportBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+            <button type="button" class="btn btn-primary" id="confirmExcelImportBtn" style="padding:10px 22px;" disabled>✅ ยืนยันนำเข้าสู่ระบบ Inventory</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2264,6 +2392,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="demo-store.js"></script>
   <script>
     let latestData = null;
@@ -2816,6 +2945,400 @@
       a.remove();
       URL.revokeObjectURL(url);
       showToast('ดาวน์โหลดรายงานสต็อกสินค้า (.CSV) แล้ว ✓');
+    });
+
+    // --- Excel (.xlsx/.csv) Bulk Inventory Import + AI Smart Product Creator ---
+    const excelImportModal = document.getElementById('excelImportModal');
+    const excelDropzone = document.getElementById('excelDropzone');
+    const excelFileInput = document.getElementById('excelFileInput');
+    const importStockModeEl = document.getElementById('importStockMode');
+    const aiEnrichImportBtn = document.getElementById('aiEnrichImportBtn');
+    const confirmExcelImportBtn = document.getElementById('confirmExcelImportBtn');
+    const importPreviewSection = document.getElementById('importPreviewSection');
+    let parsedImportRows = [];
+
+    function openExcelImportModal() {
+      parsedImportRows = [];
+      excelFileInput.value = '';
+      document.getElementById('excelFileInfoText').textContent = '';
+      importPreviewSection.style.display = 'none';
+      aiEnrichImportBtn.disabled = true;
+      confirmExcelImportBtn.disabled = true;
+      confirmExcelImportBtn.textContent = '✅ ยืนยันนำเข้าสู่ระบบ Inventory';
+      document.getElementById('importFooterHint').textContent = 'เลือกไฟล์ Excel/CSV หรือกด "โหลดข้อมูลตัวอย่าง" เพื่อเริ่มตรวจสอบก่อนบันทึกครับ';
+      excelImportModal.classList.add('open');
+    }
+
+    function closeExcelImportModal() {
+      excelImportModal.classList.remove('open');
+    }
+
+    document.getElementById('openExcelImportStockBtn').addEventListener('click', openExcelImportModal);
+    document.getElementById('openExcelImportProdBtn').addEventListener('click', () => {
+      closeProductModal();
+      openExcelImportModal();
+    });
+    document.getElementById('closeExcelImportBtn').addEventListener('click', closeExcelImportModal);
+    document.getElementById('cancelExcelImportBtn').addEventListener('click', closeExcelImportModal);
+    excelImportModal.addEventListener('click', (e) => {
+      if (e.target === excelImportModal) closeExcelImportModal();
+    });
+
+    // Smart Header Alias Mapper (Thai + English flexible column detection)
+    function mapRawExcelRow(raw) {
+      const normKey = (k) => String(k || '').trim().toLowerCase().replace(/[\s_\-().]+/g, '');
+      const bag = {};
+      Object.entries(raw || {}).forEach(([k, v]) => { bag[normKey(k)] = v; });
+      const pick = (aliases) => {
+        for (const a of aliases) {
+          const nk = normKey(a);
+          if (bag[nk] !== undefined && String(bag[nk]).trim() !== '') return String(bag[nk]).trim();
+        }
+        return '';
+      };
+      const numVal = (s, fallback = 0) => {
+        const cleaned = String(s ?? '').replace(/[^\d.-]/g, '');
+        if (!cleaned) return fallback;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? Math.max(0, Math.round(n)) : fallback;
+      };
+
+      const sku = pick(['sku', 'productcode', 'code', 'itemid', 'รหัสสินค้า', 'รหัสsku', 'รหัส']).toUpperCase();
+      const name = pick(['name', 'productname', 'title', 'itemname', 'product', 'ชื่อสินค้า', 'สินค้า', 'รายการสินค้า']);
+      const category = pick(['category', 'cat', 'group', 'type', 'หมวดหมู่', 'หมวดหมู่สินค้า', 'ประเภท']);
+      const priceRaw = pick(['price', 'saleprice', 'sellingprice', 'ราคาขาย', 'ราคา', 'ราคาบาท']);
+      const compareRaw = pick(['compareprice', 'originalprice', 'msrp', 'ราคาปกติ', 'ราคาเต็ม']);
+      const stockRaw = pick(['stock', 'qty', 'quantity', 'inventory', 'onhand', 'สต็อก', 'สต็อกคงเหลือ', 'คงเหลือ', 'จำนวน']);
+      const minRaw = pick(['minstock', 'minimumstock', 'reorderpoint', 'min', 'ขั้นต่ำ', 'สต็อกขั้นต่ำ', 'ขั้นต่ำแจ้งเตือน']);
+      const unitLabel = pick(['unitlabel', 'unit', 'size', 'pack', 'ขนาดบรรจุ', 'ปริมาณ', 'หน่วย']);
+      const sub = pick(['sub', 'description', 'desc', 'detail', 'รายละเอียด', 'คำอธิบาย', 'จุดเด่น']);
+      const badge = pick(['badge', 'tag', 'label', 'ป้ายกำกับ', 'แท็ก']);
+      const image = pick(['image', 'imageurl', 'photo', 'img', 'รูปภาพ', 'urlรูปภาพ', 'ลิงก์รูปภาพ']);
+      const bottlesRaw = pick(['bottles', 'units', 'communit', 'หน่วยคำนวณค่าคอม', 'จำนวนขวด']);
+      const statusRaw = pick(['status', 'สถานะ']).toLowerCase();
+
+      return {
+        sku,
+        name,
+        category,
+        price: numVal(priceRaw, 0),
+        comparePrice: numVal(compareRaw, 0),
+        stock: stockRaw !== '' ? numVal(stockRaw, 0) : 20,
+        minStock: minRaw !== '' ? numVal(minRaw, 10) : 10,
+        bottles: Math.max(1, numVal(bottlesRaw, 1)),
+        unitLabel,
+        sub,
+        badge,
+        image,
+        status: (statusRaw === 'hidden' || statusRaw === 'ซ่อน') ? 'hidden' : 'active',
+        aiEnriched: false
+      };
+    }
+
+    // Zero-dependency CSV parser fallback (handles quoted fields & Thai UTF-8 BOM)
+    function parseCsvFallback(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const parseLine = (line) => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === ',' && !inQ) {
+            out.push(cur); cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      };
+      const headers = parseLine(lines[0]).map((h) => h.trim());
+      return lines.slice(1).map((ln) => {
+        const vals = parseLine(ln);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
+        return obj;
+      });
+    }
+
+    function aiEnrichSingleRow(row, idx) {
+      const nameLower = `${row.name} ${row.sub} ${row.category}`.toLowerCase();
+      let cat = row.category;
+      let prefix = 'PRD';
+      let img = row.image;
+      let autoSub = row.sub;
+
+      if (!cat) {
+        if (/คลอโรฟิล|chlorophyll|ดีท็อก|detox|อัลฟัลฟ่า|บาร์เลย์/.test(nameLower)) {
+          cat = 'คลอโรฟิลล์ & ดีท็อกซ์';
+          prefix = 'CHL';
+          if (!img) img = '300788_0.jpg';
+          if (!autoSub) autoSub = 'สูตรเข้มข้นจากธรรมชาติ ช่วยปรับสมดุลร่างกาย สดชื่นดื่มง่ายทุกวัน';
+        } else if (/คอลลาเจน|collagen|ผิว|กลูต้า|gluta|เซรั่ม|ครีม|coq10|แอสตาแซนธิน/.test(nameLower)) {
+          cat = 'บำรุงผิว & สุขภาพองค์รวม';
+          prefix = 'SKN';
+          if (!img) img = 'prod-collagen.png';
+          if (!autoSub) autoSub = 'สารสกัดพรีเมียมช่วยบำรุงผิวพรรณให้กระจ่างใส ชุ่มชื้น และดูอ่อนเยาว์';
+        } else if (/โพรไบโอติก|probiotic|ไฟเบอร์|fiber|ลำไส้|ขับถ่าย|ดีท็อกซ์พุง/.test(nameLower)) {
+          cat = 'วิตามิน & อาหารเสริม';
+          prefix = 'BIO';
+          if (!img) img = 'prod-probiotic.png';
+          if (!autoSub) autoSub = 'เสริมจุลินทรีย์ดีและใยอาหารธรรมชาติ ช่วยปรับสมดุลลำไส้และระบบขับถ่าย';
+        } else if (/ชุด|เซต|set|ของขวัญ|gift|โปร|แพ็กคู่|combo|bundle/.test(nameLower)) {
+          cat = 'ชุดเซตสุดคุ้ม & ของขวัญ';
+          prefix = 'SET';
+          if (!img) img = '300786_0.jpg';
+          if (!autoSub) autoSub = 'ชุดเซตจัดเต็มสุดคุ้ม ประหยัดกว่าซื้อแยก พร้อมสิทธิ์คูปองส่วนลดแนะนำเพื่อน';
+        } else if (/วิตามิน|vitamin|omega|โอเมก้า|zinc|ซิงค์|แมกนีเซียม|โปรตีน|protein|proargi|แอล-อาร์จินีน/.test(nameLower)) {
+          cat = 'วิตามิน & อาหารเสริม';
+          prefix = 'VIT';
+          if (!img) img = 'prod-proargi.png';
+          if (!autoSub) autoSub = 'วิตามินและสารอาหารเข้มข้นมาตรฐานสากล เสริมพลังงานและภูมิคุ้มกันประจำวัน';
+        } else {
+          cat = 'วิตามิน & อาหารเสริม';
+          prefix = 'SYN';
+          if (!img) img = 'prod-proargi.png';
+          if (!autoSub) autoSub = 'ผลิตภัณฑ์ดูแลสุขภาพคัดสรรคุณภาพ มาตรฐาน GMP พร้อมส่งทั่วประเทศ';
+        }
+      } else {
+        if (!img) {
+          if (cat.includes('ผิว')) img = 'prod-collagen.png';
+          else if (cat.includes('วิตามิน')) img = 'prod-proargi.png';
+          else if (cat.includes('เซต') || cat.includes('ของขวัญ')) img = '300786_0.jpg';
+          else img = '300788_0.jpg';
+        }
+        if (!autoSub) autoSub = `สินค้าคุณภาพหมวด ${cat} ของแท้รับประกันมาตรฐาน พร้อมสิทธิ์คูปองแนะนำเพื่อน`;
+      }
+
+      const sku = row.sku || `SYN-${prefix}-${String(Date.now()).slice(-3)}${String(idx + 1).padStart(2, '0')}`;
+      const comparePrice = row.comparePrice > row.price
+        ? row.comparePrice
+        : (row.price > 0 ? Math.round((row.price * 1.2) / 10) * 10 : 0);
+      const unitLabel = row.unitLabel || (row.bottles > 1 ? `${row.bottles} ชิ้น / ชุดสุดคุ้ม` : '1 กล่อง / ขวด (มาตรฐาน)');
+      const badge = row.badge || (row.comparePrice > row.price || comparePrice > row.price ? 'สินค้าใหม่แนะนำ' : '');
+
+      return {
+        ...row,
+        sku,
+        category: cat,
+        comparePrice,
+        unitLabel,
+        sub: autoSub,
+        badge,
+        image: img || '300788_0.jpg',
+        minStock: row.minStock || 10,
+        aiEnriched: true
+      };
+    }
+
+    function renderExcelPreviewTable() {
+      const existingBySku = {};
+      ((latestData && latestData.products) || []).forEach((p) => {
+        const k = String(p.sku || '').trim().toUpperCase();
+        if (k) existingBySku[k] = p;
+      });
+
+      const mode = importStockModeEl.value;
+      let cntNew = 0, cntUpdate = 0, cntErr = 0;
+
+      const rowsHtml = parsedImportRows.map((r) => {
+        const valid = Boolean(r.name) && (r.price > 0 || Boolean(existingBySku[r.sku]));
+        const existing = r.sku ? existingBySku[r.sku] : null;
+        let statusHtml = '';
+        if (!valid) {
+          cntErr += 1;
+          statusHtml = '<span class="badge b-cancelled">⚠️ ข้อมูลไม่ครบ</span>';
+        } else if (existing) {
+          cntUpdate += 1;
+          statusHtml = '<span class="badge b-shipped">🔄 อัปเดต SKU เดิม</span>';
+        } else {
+          cntNew += 1;
+          statusHtml = `<span class="badge b-delivered">${r.aiEnriched ? '✨ สร้างใหม่ (AI)' : '＋ สร้างใหม่'}</span>`;
+        }
+
+        const oldStock = existing ? Number(existing.stock ?? 0) : null;
+        const nextStock = existing
+          ? (mode === 'add' ? oldStock + r.stock : r.stock)
+          : r.stock;
+
+        return `
+          <tr style="${!valid ? 'background:#fef2f2;' : ''}">
+            <td>${statusHtml}</td>
+            <td><span class="code-tag">${esc(r.sku || '(รอกด AI สร้าง)')}</span></td>
+            <td>
+              <strong>${esc(r.name || '— ไม่มีชื่อสินค้า —')}</strong>
+              ${r.sub ? `<div style="font-size:0.74rem; color:var(--ink-500);">${esc(r.sub)}</div>` : ''}
+            </td>
+            <td>${r.category ? `<span class="badge b-none">🏷️ ${esc(r.category)}</span>` : '<span style="color:var(--gold-600); font-size:0.76rem;">ยังไม่ระบุ (กดปุ่ม AI จัดให้)</span>'}</td>
+            <td>
+              <strong>${r.price > 0 ? fmtBaht(r.price) : (existing ? fmtBaht(existing.price) : '฿0')}</strong>
+              ${r.comparePrice > r.price ? `<div style="font-size:0.72rem; color:var(--ink-500); text-decoration:line-through;">${fmtBaht(r.comparePrice)}</div>` : ''}
+            </td>
+            <td>
+              ${existing
+                ? `<span style="color:var(--ink-500);">${oldStock}</span> → <strong style="color:var(--green-800);">${nextStock} ชิ้น</strong>`
+                : `<strong style="color:var(--green-800);">${nextStock} ชิ้น</strong>`}
+            </td>
+            <td><strong>${r.minStock} ชิ้น</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('excelPreviewBody').innerHTML = rowsHtml;
+      document.getElementById('importStatPills').innerHTML = `
+        <span class="badge b-delivered">＋ สินค้าใหม่: ${cntNew}</span>
+        <span class="badge b-shipped">🔄 อัปเดต SKU เดิม: ${cntUpdate}</span>
+        ${cntErr > 0 ? `<span class="badge b-cancelled">⚠️ ข้าม/ข้อมูลไม่ครบ: ${cntErr}</span>` : ''}
+      `;
+      importPreviewSection.style.display = 'grid';
+      aiEnrichImportBtn.disabled = parsedImportRows.length === 0;
+      const validTotal = cntNew + cntUpdate;
+      confirmExcelImportBtn.disabled = validTotal === 0;
+      confirmExcelImportBtn.textContent = `✅ ยืนยันนำเข้าสู่ระบบ Inventory (${validTotal} รายการ)`;
+      document.getElementById('importFooterHint').textContent = validTotal > 0
+        ? `พร้อมนำเข้า ${validTotal} รายการ (สร้างใหม่ ${cntNew}, อัปเดตสต็อกเดิม ${cntUpdate}) — ตรวจสอบตารางด้านบนแล้วกดยืนยันได้เลยครับ`
+        : 'กรุณาตรวจสอบข้อมูลให้มีชื่อสินค้าและราคาขายก่อนนำเข้า';
+    }
+
+    async function handleExcelFile(file) {
+      if (!file) return;
+      document.getElementById('excelFileInfoText').textContent = `กำลังอ่านไฟล์: ${file.name}...`;
+      try {
+        let rawObjects = [];
+        if (window.XLSX && !/\.csv$/i.test(file.name)) {
+          const buf = await file.arrayBuffer();
+          const wb = window.XLSX.read(buf, { type: 'array' });
+          const firstSheet = wb.SheetNames[0];
+          rawObjects = window.XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: '' });
+        } else if (window.XLSX && /\.csv$/i.test(file.name)) {
+          const text = await file.text();
+          rawObjects = parseCsvFallback(text);
+        } else {
+          const text = await file.text();
+          rawObjects = parseCsvFallback(text);
+        }
+
+        parsedImportRows = rawObjects.map(mapRawExcelRow).filter((r) => r.name || r.sku);
+        if (!parsedImportRows.length) {
+          document.getElementById('excelFileInfoText').textContent = '⚠️ ไม่พบแถวข้อมูลสินค้าในไฟล์นี้ กรุณาใช้ไฟล์เทมเพลตตัวอย่าง';
+          return;
+        }
+        document.getElementById('excelFileInfoText').textContent = `✓ อ่านไฟล์ "${file.name}" สำเร็จ (${parsedImportRows.length} แถว) — กดปุ่ม ✨ AI เพื่อจัดหมวดหมู่และแต่งคำโปรยเพิ่มเติมได้ทันที`;
+        renderExcelPreviewTable();
+      } catch (err) {
+        document.getElementById('excelFileInfoText').textContent = `✕ อ่านไฟล์ไม่สำเร็จ: ${err.message || 'รูปแบบไฟล์ไม่ถูกต้อง'}`;
+      }
+    }
+
+    excelFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleExcelFile(e.target.files[0]);
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) => {
+      excelDropzone.addEventListener(ev, (e) => { e.preventDefault(); excelDropzone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach((ev) => {
+      excelDropzone.addEventListener(ev, (e) => { e.preventDefault(); excelDropzone.classList.remove('dragover'); });
+    });
+    excelDropzone.addEventListener('drop', (e) => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleExcelFile(f);
+    });
+
+    importStockModeEl.addEventListener('change', () => {
+      if (parsedImportRows.length) renderExcelPreviewTable();
+    });
+
+    // Download Real Excel (.xlsx) Template
+    document.getElementById('downloadExcelTemplateBtn').addEventListener('click', () => {
+      const sampleRows = [
+        { SKU: 'SYN-SET-05', 'ชื่อสินค้า': 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', 'หมวดหมู่': 'ชุดเซตสุดคุ้ม & ของขวัญ', 'ราคาขาย': 5490, 'ราคาปกติ': 7250, 'สต็อกคงเหลือ': 25, 'ขั้นต่ำ': 10, 'ขนาดบรรจุ': '5 ขวด • 3,650 มล.', 'รายละเอียด': 'อัปเดตเติมสต็อกชุดโปรองค์กร', 'ป้ายกำกับ': 'สุดคุ้ม VIP', 'URL รูปภาพ': '300787_0.jpg' },
+        { SKU: '', 'ชื่อสินค้า': 'Synergy Omega-3 Fish Oil น้ำมันปลาบริสุทธิ์', 'หมวดหมู่': '', 'ราคาขาย': 1350, 'ราคาปกติ': 0, 'สต็อกคงเหลือ': 35, 'ขั้นต่ำ': 10, 'ขนาดบรรจุ': '60 ซอฟต์เจล', 'รายละเอียด': '', 'ป้ายกำกับ': '', 'URL รูปภาพ': '' },
+        { SKU: '', 'ชื่อสินค้า': 'Synergy Gluta Berry Plus กลูต้าผิวใส', 'หมวดหมู่': '', 'ราคาขาย': 990, 'ราคาปกติ': 0, 'สต็อกคงเหลือ': 40, 'ขั้นต่ำ': 10, 'ขนาดบรรจุ': '30 แคปซูล', 'รายละเอียด': '', 'ป้ายกำกับ': '', 'URL รูปภาพ': '' }
+      ];
+      if (window.XLSX) {
+        const ws = window.XLSX.utils.json_to_sheet(sampleRows);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, 'Inventory_SKU');
+        window.XLSX.writeFile(wb, 'synergy_inventory_template.xlsx');
+        showToast('ดาวน์โหลดเทมเพลต Excel (synergy_inventory_template.xlsx) แล้ว ✓');
+      } else {
+        const headers = Object.keys(sampleRows[0]);
+        const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = '\ufeff' + [headers.join(','), ...sampleRows.map((r) => headers.map((h) => escCsv(r[h])).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'synergy_inventory_template.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลดเทมเพลต CSV แล้ว ✓');
+      }
+    });
+
+    // 1-Click Sample Excel Loader for instant live test
+    document.getElementById('loadSampleExcelBtn').addEventListener('click', () => {
+      const sample = [
+        { SKU: 'SYN-SET-05', 'ชื่อสินค้า': 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', 'หมวดหมู่': 'ชุดเซตสุดคุ้ม & ของขวัญ', 'ราคาขาย': 5490, 'สต็อกคงเหลือ': 20, 'ขั้นต่ำ': 10 },
+        { SKU: '', 'ชื่อสินค้า': 'Synergy Omega-3 Fish Oil น้ำมันปลาบริสุทธิ์', 'หมวดหมู่': '', 'ราคาขาย': 1350, 'สต็อกคงเหลือ': 35, 'ขั้นต่ำ': 10 },
+        { SKU: '', 'ชื่อสินค้า': 'Synergy Gluta Berry Plus กลูต้าบำรุงผิวใส', 'หมวดหมู่': '', 'ราคาขาย': 990, 'สต็อกคงเหลือ': 40, 'ขั้นต่ำ': 10 },
+        { SKU: '', 'ชื่อสินค้า': 'Synergy Prebiotic Fiber ดีท็อกซ์ลำไส้ไฟเบอร์สูง', 'หมวดหมู่': '', 'ราคาขาย': 890, 'สต็อกคงเหลือ': 28, 'ขั้นต่ำ': 10 }
+      ];
+      parsedImportRows = sample.map(mapRawExcelRow);
+      document.getElementById('excelFileInfoText').textContent = '✓ โหลดข้อมูลตัวอย่าง 4 SKU เรียบร้อย (1 SKU เติมสต็อกเดิม + 3 สินค้าใหม่ที่ยังไม่มี SKU/หมวดหมู่ — ลองกดปุ่ม ✨ AI ด้านล่างได้เลย!)';
+      renderExcelPreviewTable();
+    });
+
+    // AI Smart Categorizer, SKU Generator & Thai Copywriter
+    aiEnrichImportBtn.addEventListener('click', () => {
+      if (!parsedImportRows.length) return;
+      parsedImportRows = parsedImportRows.map((row, idx) => aiEnrichSingleRow(row, idx));
+      renderExcelPreviewTable();
+      showToast(`✨ AI จัดหมวดหมู่ สร้าง SKU แต่งคำโปรย และเลือกภาพสินค้าครบทั้ง ${parsedImportRows.length} รายการแล้วครับ!`);
+    });
+
+    // Confirm Import to Backend SQLite & Demo Store
+    confirmExcelImportBtn.addEventListener('click', async () => {
+      if (!parsedImportRows.length) return;
+      const existingBySku = {};
+      ((latestData && latestData.products) || []).forEach((p) => {
+        const k = String(p.sku || '').trim().toUpperCase();
+        if (k) existingBySku[k] = p;
+      });
+      const validItems = parsedImportRows
+        .filter((r) => Boolean(r.name) && (r.price > 0 || Boolean(existingBySku[r.sku])))
+        .map((r, idx) => r.category && r.sku ? r : aiEnrichSingleRow(r, idx));
+      if (!validItems.length) return;
+
+      const stockMode = importStockModeEl.value;
+      let res = null;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.adminBulkImportProducts(validItems, stockMode);
+      } else {
+        const r = await fetch('/api/admin/import-products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: validItems, stockMode })
+        });
+        res = await r.json();
+        if (window.SynergyDemoStore) window.SynergyDemoStore.adminBulkImportProducts(validItems, stockMode);
+      }
+
+      if (res && res.ok) {
+        closeExcelImportModal();
+        showToast(`📥 นำเข้าสินค้าเรียบร้อย! สร้างใหม่ ${res.created} รายการ • อัปเดต SKU เดิม ${res.updated} รายการ (รวม ${res.totalProducts} สินค้า) ✓`);
+        await loadReport();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถนำเข้าข้อมูลสินค้าได้');
+      }
     });
 
     // --- Daily & Monthly Sales Summary + Bar Chart + Sales Report Printer ---
