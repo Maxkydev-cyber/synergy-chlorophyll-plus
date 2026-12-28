@@ -5,7 +5,7 @@
  */
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v4';
-  const SETTINGS_KEY = 'synergy_chlo_settings_v2';
+  const SETTINGS_KEY = 'synergy_chlo_settings_v3';
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
@@ -61,17 +61,23 @@ window.SynergyDemoStore = (function () {
     return { ok: true, authenticated: false, username: null };
   }
   const DEFAULT_SETTINGS = {
-    productName: 'Synergy Chlorophyll Plus',
-    productSubtitle: 'คลอโรฟิลล์ พลัส ตราซินเนอร์จี (730 มล.)',
+    productName: 'Synergy Health & Wellness Store',
+    productSubtitle: 'คลอโรฟิลล์ พลัส และผลิตภัณฑ์ดูแลสุขภาพมาตรฐาน USA',
     topBarNote: 'ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • อย. 10-3-03142-1-0023',
     discountPerBottle: 100,
     commissionPerBottle: 100,
+    categories: [
+      'คลอโรฟิลล์ & ดีท็อกซ์',
+      'ชุดเซตสุดคุ้ม & ของขวัญ',
+      'วิตามิน & อาหารเสริม',
+      'บำรุงผิว & สุขภาพองค์รวม'
+    ],
     packages: [
-      { id: 'pkg-1', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, badge: '', image: '' },
-      { id: 'pkg-2', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 2200, badge: 'ขายดีแนะนำ', image: '' },
-      { id: 'pkg-3', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 3000, badge: '', image: '' },
-      { id: 'pkg-4', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, badge: 'สุดคุ้ม VIP', image: '' },
-      { id: 'pkg-5', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชค', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่', price: 2390, badge: 'สินค้าใหม่', image: '' }
+      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, stock: 50, status: 'active', badge: '', image: '300788_0.jpg' },
+      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, stock: 35, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
+      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, stock: 25, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
+      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, stock: 18, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
+      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, stock: 22, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' }
     ]
   };
 
@@ -80,11 +86,29 @@ window.SynergyDemoStore = (function () {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        const cats = (Array.isArray(parsed.categories) && parsed.categories.length)
+          ? parsed.categories
+          : DEFAULT_SETTINGS.categories;
         return {
           ...DEFAULT_SETTINGS,
           ...parsed,
+          categories: cats,
           packages: (Array.isArray(parsed.packages) && parsed.packages.length >= 1)
-            ? parsed.packages
+            ? parsed.packages.map((p, idx) => ({
+                id: p.id || `pkg-${idx + 1}`,
+                sku: p.sku || `SYN-PRD-${String(idx + 1).padStart(2, '0')}`,
+                category: p.category || cats[0],
+                bottles: Math.max(1, Number(p.bottles) || 1),
+                unitLabel: p.unitLabel || `${Math.max(1, Number(p.bottles) || 1)} ชิ้น/ขวด`,
+                name: String(p.name || 'สินค้าใหม่').trim(),
+                sub: String(p.sub || '').trim(),
+                price: Math.max(0, Number(p.price) || 0),
+                comparePrice: Math.max(0, Number(p.comparePrice) || 0),
+                stock: Math.max(0, Number(p.stock ?? 50) || 0),
+                status: p.status === 'hidden' ? 'hidden' : 'active',
+                badge: String(p.badge || '').trim(),
+                image: String(p.image || '').trim() || '300788_0.jpg'
+              }))
             : DEFAULT_SETTINGS.packages
         };
       }
@@ -93,21 +117,35 @@ window.SynergyDemoStore = (function () {
   }
 
   function saveSettings(next) {
+    const cur = getSettings();
+    const cats = (Array.isArray(next.categories) && next.categories.length >= 1)
+      ? Array.from(new Set(next.categories.map((c) => String(c || '').trim()).filter(Boolean)))
+      : cur.categories;
     const cleanPkgs = (Array.isArray(next.packages) && next.packages.length >= 1)
-      ? next.packages.map((p, idx) => ({
-          id: p.id || `pkg-${idx + 1}-${Date.now()}`,
-          bottles: Math.max(1, Number(p.bottles) || 1),
-          unitLabel: p.unitLabel || `${Math.max(1, Number(p.bottles) || 1)} ขวด`,
-          name: String(p.name || 'สินค้าใหม่').trim(),
-          sub: String(p.sub || '').trim(),
-          price: Math.max(0, Number(p.price) || 0),
-          badge: String(p.badge || '').trim(),
-          image: String(p.image || '').trim()
-        }))
-      : getSettings().packages;
+      ? next.packages.map((p, idx) => {
+          const cat = String(p.category || cats[0] || 'ทั่วไป').trim();
+          if (cat && !cats.includes(cat)) cats.push(cat);
+          return {
+            id: p.id || `pkg-${idx + 1}-${Date.now()}`,
+            sku: String(p.sku || `SYN-PRD-${String(idx + 1).padStart(2, '0')}`).trim().toUpperCase(),
+            category: cat,
+            bottles: Math.max(1, Number(p.bottles) || 1),
+            unitLabel: p.unitLabel || `${Math.max(1, Number(p.bottles) || 1)} ชิ้น/ขวด`,
+            name: String(p.name || 'สินค้าใหม่').trim(),
+            sub: String(p.sub || '').trim(),
+            price: Math.max(0, Number(p.price) || 0),
+            comparePrice: Math.max(0, Number(p.comparePrice) || 0),
+            stock: Math.max(0, Number(p.stock ?? 50) || 0),
+            status: p.status === 'hidden' ? 'hidden' : 'active',
+            badge: String(p.badge || '').trim(),
+            image: String(p.image || '').trim() || '300788_0.jpg'
+          };
+        })
+      : cur.packages;
     const merged = {
-      ...getSettings(),
+      ...cur,
       ...next,
+      categories: cats,
       discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
       commissionPerBottle: Math.max(0, Number(next.commissionPerBottle ?? 100) || 0),
       packages: cleanPkgs
