@@ -97,6 +97,7 @@
     .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
     .btn-xs { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
     .btn-approve { background: var(--green-100); color: var(--green-900); }
+    .btn-ship { background: #fff3d6; color: #7e5207; border: 1px solid rgba(184, 135, 40, 0.35); }
     .btn-paid { background: var(--blue-100); color: var(--blue-600); }
     .btn-cancel { background: var(--red-100); color: var(--red-600); }
 
@@ -232,10 +233,76 @@
       white-space: nowrap;
     }
     .b-pending { background: var(--gold-100); color: #825c12; }
+    .b-shipped { background: #e8f1fc; color: #15539e; }
     .b-approved, .b-delivered { background: var(--green-100); color: var(--green-900); }
     .b-paid { background: var(--blue-100); color: var(--blue-600); }
     .b-blocked, .b-cancelled { background: var(--red-100); color: var(--red-600); }
     .b-none { background: #eef1ef; color: var(--ink-500); }
+
+    .tracking-mini {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--ink-700);
+    }
+    .tracking-mini strong {
+      color: var(--green-950);
+      display: block;
+    }
+    .tracking-mini-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .track-link {
+      color: var(--blue-600);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .track-copy-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--green-800);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .f-group select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.88rem;
+      color: var(--ink-900);
+      outline: none;
+    }
+    .f-group select:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(47, 176, 106, 0.16);
+    }
+    .ship-order-banner {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      color: var(--ink-700);
+    }
+    .ship-order-banner strong {
+      color: var(--green-950);
+      font-family: 'Prompt', sans-serif;
+    }
 
     .code-tag {
       font-family: 'Prompt', monospace;
@@ -767,6 +834,71 @@
     </div>
   </div>
 
+  <!-- Shipping & Tracking Update Modal -->
+  <div class="modal-backdrop" id="shippingModal" role="dialog" aria-modal="true" aria-label="อัปเดตข้อมูลการจัดส่งและเลขพัสดุ">
+    <div class="modal-sheet" style="max-width: 640px;">
+      <div class="modal-head">
+        <div>
+          <h2>🚚 อัปเดตการจัดส่ง & เลขพัสดุ (Tracking)</h2>
+          <small>กรอกขนส่งและเลขพัสดุ ระบบสร้างลิงก์เช็กสถานะอัตโนมัติ พร้อมปุ่มคัดลอกส่งให้ลูกค้า</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeShippingModalBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <form id="shippingUpdateForm" class="settings-body">
+        <input type="hidden" id="shipOrderId" />
+
+        <div class="ship-order-banner" id="shipOrderInfo"></div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="shipCarrierSelect">บริษัทขนส่ง *</label>
+            <select id="shipCarrierSelect" required>
+              <option value="Flash Express">Flash Express</option>
+              <option value="J&T Express">J&T Express</option>
+              <option value="KEX / Kerry Express">KEX / Kerry Express</option>
+              <option value="ไปรษณีย์ไทย (EMS)">ไปรษณีย์ไทย (EMS)</option>
+              <option value="SPX Express">SPX Express</option>
+              <option value="Ninja Van">Ninja Van</option>
+              <option value="อื่นๆ">อื่นๆ (ระบุชื่อขนส่งเอง)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label for="shipStatusSelect">สถานะการจัดส่ง</label>
+            <select id="shipStatusSelect">
+              <option value="shipped">🚚 กำลังจัดส่ง (Shipped)</option>
+              <option value="delivered">✓ จัดส่งสำเร็จ (Delivered — อนุมัติค่าแนะนำ)</option>
+              <option value="pending">⏳ รอยืนยัน/เตรียมจัดส่ง</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="f-group" id="customCarrierGroup" style="display:none;">
+          <label for="shipCustomCarrier">ระบุชื่อบริษัทขนส่ง</label>
+          <input id="shipCustomCarrier" type="text" placeholder="เช่น Best Express / DHL / Lalamove" />
+        </div>
+
+        <div class="f-group">
+          <label for="shipTrackingInput">เลขพัสดุ (Tracking Number) *</label>
+          <input id="shipTrackingInput" type="text" placeholder="เช่น TH0123456789A" required />
+        </div>
+
+        <div class="f-group">
+          <label for="shipUrlInput">ลิงก์เช็กสถานะการจัดส่ง (สร้างให้อัตโนมัติตามขนส่ง — แก้ไขเองได้)</label>
+          <input id="shipUrlInput" type="url" placeholder="https://..." />
+        </div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn btn-outline" id="cancelShippingModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">← กลับหน้าหลัก Dashboard</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-add-product" id="saveAndCopyShipBtn">📋 บันทึก & คัดลอกแจ้งลูกค้า</button>
+            <button type="submit" class="btn btn-primary" style="padding:10px 20px;">💾 บันทึกการจัดส่ง</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   </div> <!-- /#adminApp -->
 
   <div class="toast" id="toast"></div>
@@ -798,11 +930,37 @@
     function orderStatusBadge(status) {
       const map = {
         pending: ['รอยืนยัน/จัดส่ง', 'b-pending'],
+        shipped: ['🚚 กำลังจัดส่ง', 'b-shipped'],
         delivered: ['จัดส่งสำเร็จ', 'b-delivered'],
         cancelled: ['ยกเลิก', 'b-cancelled']
       };
       const [label, cls] = map[status] || [status, 'b-none'];
       return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function buildCarrierTrackUrl(carrier, tracking) {
+      const code = encodeURIComponent(String(tracking || '').trim());
+      if (!code) return '';
+      const map = {
+        'Flash Express': `https://www.flashexpress.co.th/fle/tracking?se=${code}`,
+        'J&T Express': `https://www.jtexpress.co.th/service/track?bills=${code}`,
+        'KEX / Kerry Express': `https://th.kex-express.com/th/track/?track=${code}`,
+        'ไปรษณีย์ไทย (EMS)': `https://track.thailandpost.co.th/?trackNumber=${code}`,
+        'SPX Express': `https://spx.co.th/track?${code}`,
+        'Ninja Van': `https://www.ninjavan.co/th-th/tracking?id=${code}`
+      };
+      return map[carrier] || '';
+    }
+
+    function buildCustomerTrackingMsg(o) {
+      return [
+        `แจ้งเลขพัสดุจัดส่งสินค้า Synergy Chlorophyll Plus`,
+        `เลขที่ออเดอร์: ${o.order_id}`,
+        `คุณ: ${o.customer_name}`,
+        `ขนส่ง: ${o.shipping_carrier || '-'}`,
+        `เลขพัสดุ (Tracking): ${o.tracking_number || '-'}`,
+        o.tracking_url ? `เช็กสถานะการจัดส่งได้ที่: ${o.tracking_url}` : ''
+      ].filter(Boolean).join('\n');
     }
 
     function commStatusBadge(status) {
@@ -922,11 +1080,25 @@
           </td>
           <td><strong>${fmtBaht(o.coupon_discount_baht)}</strong></td>
           <td><strong>${fmtBaht(o.referrer_commission_baht)}</strong></td>
-          <td>${orderStatusBadge(o.order_status)}</td>
+          <td>
+            ${orderStatusBadge(o.order_status)}
+            ${o.tracking_number ? `
+              <div class="tracking-mini">
+                <strong>${esc(o.shipping_carrier || 'ขนส่ง')}: ${esc(o.tracking_number)}</strong>
+                <div class="tracking-mini-links">
+                  ${o.tracking_url ? `<a class="track-link" href="${esc(o.tracking_url)}" target="_blank" rel="noopener noreferrer">🔗 เช็กสถานะพัสดุ →</a>` : ''}
+                  <button type="button" class="track-copy-btn" data-copy-track="${esc(o.order_id)}">📋 คัดลอกแจ้งลูกค้า</button>
+                </div>
+              </div>
+            ` : ''}
+          </td>
           <td>${commStatusBadge(o.commission_status)}</td>
           <td>
             <div class="actions-cell">
-              ${o.order_status === 'pending'
+              ${o.order_status !== 'cancelled'
+                ? `<button type="button" class="btn btn-xs btn-ship" data-open-ship="${esc(o.order_id)}">🚚 ${o.tracking_number ? 'แก้ไขการจัดส่ง' : 'อัปเดตการจัดส่ง'}</button>`
+                : ''}
+              ${(o.order_status === 'pending' || o.order_status === 'shipped')
                 ? `<button type="button" class="btn btn-xs btn-approve" data-order="${esc(o.order_id)}" data-action="approve_delivery">✓ ส่งสำเร็จ</button>`
                 : ''}
               ${o.referrer_commission_baht > 0 && (o.commission_status === 'pending' || o.commission_status === 'approved')
@@ -941,7 +1113,154 @@
       `).join('');
     }
 
+    // --- Shipping & Tracking Update Modal Logic ---
+    const shippingModal = document.getElementById('shippingModal');
+    const shipCarrierSelect = document.getElementById('shipCarrierSelect');
+    const customCarrierGroup = document.getElementById('customCarrierGroup');
+    const shipCustomCarrier = document.getElementById('shipCustomCarrier');
+    const shipTrackingInput = document.getElementById('shipTrackingInput');
+    const shipUrlInput = document.getElementById('shipUrlInput');
+    const shipStatusSelect = document.getElementById('shipStatusSelect');
+    let shipUrlManualOverride = false;
+
+    function openShippingModal(orderId) {
+      if (!latestData) return;
+      const o = latestData.orders.find((item) => item.order_id === orderId);
+      if (!o) return;
+      document.getElementById('shipOrderId').value = o.order_id;
+      document.getElementById('shipOrderInfo').innerHTML = `
+        <strong>ออเดอร์ ${esc(o.order_id)}</strong> • ${esc(o.customer_name)} (${esc(o.customer_phone)})<br/>
+        <span>ที่อยู่จัดส่ง: ${esc(o.customer_address)} • ${o.bottles} ขวด (${esc(o.payment_method)})</span>
+      `;
+      const knownCarriers = ['Flash Express', 'J&T Express', 'KEX / Kerry Express', 'ไปรษณีย์ไทย (EMS)', 'SPX Express', 'Ninja Van'];
+      if (o.shipping_carrier && knownCarriers.includes(o.shipping_carrier)) {
+        shipCarrierSelect.value = o.shipping_carrier;
+        customCarrierGroup.style.display = 'none';
+        shipCustomCarrier.value = '';
+      } else if (o.shipping_carrier) {
+        shipCarrierSelect.value = 'อื่นๆ';
+        customCarrierGroup.style.display = 'block';
+        shipCustomCarrier.value = o.shipping_carrier;
+      } else {
+        shipCarrierSelect.value = 'Flash Express';
+        customCarrierGroup.style.display = 'none';
+        shipCustomCarrier.value = '';
+      }
+      shipTrackingInput.value = o.tracking_number || '';
+      shipUrlInput.value = o.tracking_url || buildCarrierTrackUrl(shipCarrierSelect.value, shipTrackingInput.value);
+      shipStatusSelect.value = o.order_status === 'delivered' ? 'delivered' : 'shipped';
+      shipUrlManualOverride = Boolean(o.tracking_url);
+      shippingModal.classList.add('open');
+      shipTrackingInput.focus();
+    }
+
+    function closeShippingModal() {
+      shippingModal.classList.remove('open');
+    }
+
+    function refreshAutoTrackingUrl() {
+      if (shipUrlManualOverride && shipUrlInput.value.trim()) return;
+      const autoUrl = buildCarrierTrackUrl(shipCarrierSelect.value, shipTrackingInput.value);
+      if (autoUrl) shipUrlInput.value = autoUrl;
+    }
+
+    shipCarrierSelect.addEventListener('change', () => {
+      customCarrierGroup.style.display = shipCarrierSelect.value === 'อื่นๆ' ? 'block' : 'none';
+      shipUrlManualOverride = false;
+      refreshAutoTrackingUrl();
+    });
+    shipTrackingInput.addEventListener('input', refreshAutoTrackingUrl);
+    shipUrlInput.addEventListener('input', () => {
+      shipUrlManualOverride = Boolean(shipUrlInput.value.trim());
+    });
+
+    document.getElementById('closeShippingModalBtn').addEventListener('click', closeShippingModal);
+    document.getElementById('cancelShippingModalBtn').addEventListener('click', closeShippingModal);
+    shippingModal.addEventListener('click', (e) => {
+      if (e.target === shippingModal) closeShippingModal();
+    });
+
+    async function saveShippingForm(alsoCopy = false) {
+      const orderId = document.getElementById('shipOrderId').value;
+      const carrier = shipCarrierSelect.value === 'อื่นๆ'
+        ? (shipCustomCarrier.value.trim() || 'ขนส่งเอกชน')
+        : shipCarrierSelect.value;
+      const tracking = shipTrackingInput.value.trim();
+      const trackingUrl = shipUrlInput.value.trim() || buildCarrierTrackUrl(carrier, tracking);
+      const orderStatus = shipStatusSelect.value;
+
+      if (!tracking) {
+        showToast('กรุณากรอกเลขพัสดุ (Tracking Number) ก่อนบันทึกครับ');
+        shipTrackingInput.focus();
+        return;
+      }
+
+      const payload = {
+        action: 'update_shipping',
+        shippingCarrier: carrier,
+        trackingNumber: tracking,
+        trackingUrl,
+        orderStatus
+      };
+
+      let ok = false;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const res = window.SynergyDemoStore.updateOrder(orderId, 'update_shipping', payload);
+        ok = Boolean(res && res.ok);
+      } else {
+        const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        ok = Boolean(res.ok && data.ok);
+      }
+
+      if (ok) {
+        closeShippingModal();
+        await loadReport();
+        if (alsoCopy && latestData) {
+          const updated = latestData.orders.find((o) => o.order_id === orderId);
+          if (updated) {
+            try {
+              await navigator.clipboard.writeText(buildCustomerTrackingMsg(updated));
+              showToast(`บันทึกเลขพัสดุ ${tracking} และคัดลอกข้อความแจ้งลูกค้าแล้ว ✓`);
+              return;
+            } catch { /* fallback */ }
+          }
+        }
+        showToast(`อัปเดตข้อมูลจัดส่งออเดอร์ ${orderId} เรียบร้อยแล้ว ✓`);
+      }
+    }
+
+    document.getElementById('shippingUpdateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveShippingForm(false);
+    });
+    document.getElementById('saveAndCopyShipBtn').addEventListener('click', () => {
+      saveShippingForm(true);
+    });
+
     document.getElementById('ordersBody').addEventListener('click', async (e) => {
+      const openShipBtn = e.target.closest('button[data-open-ship]');
+      if (openShipBtn) {
+        openShippingModal(openShipBtn.dataset.openShip);
+        return;
+      }
+      const copyTrackBtn = e.target.closest('button[data-copy-track]');
+      if (copyTrackBtn && latestData) {
+        const o = latestData.orders.find((item) => item.order_id === copyTrackBtn.dataset.copyTrack);
+        if (o) {
+          try {
+            await navigator.clipboard.writeText(buildCustomerTrackingMsg(o));
+            showToast(`คัดลอกเลขพัสดุและลิงก์ติดตามของ ${o.customer_name} แล้ว ✓`);
+          } catch {
+            showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+          }
+        }
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const orderId = btn.dataset.order;
