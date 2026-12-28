@@ -259,6 +259,69 @@
       color: var(--ink-500);
     }
 
+    /* Product & Pricing Editor Form */
+    .settings-body {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+    .settings-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .settings-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .pkg-edit-card {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .pkg-edit-card h3 {
+      font-size: 0.94rem;
+      color: var(--green-900);
+    }
+    .f-group label {
+      display: block;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-700);
+      margin-bottom: 5px;
+    }
+    .f-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink-900);
+      outline: none;
+    }
+    .f-group input:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(47, 176, 106, 0.16);
+    }
+    .settings-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 6px;
+    }
+    @media (max-width: 860px) {
+      .settings-grid-3, .settings-grid-2 { grid-template-columns: 1fr; }
+    }
+
     .toast {
       position: fixed;
       right: 20px;
@@ -295,6 +358,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <a href="#product-settings" class="btn btn-outline">⚙️ แก้ไขสินค้า/ราคา</a>
         <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรชข้อมูล</button>
         <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
         <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
@@ -304,6 +368,98 @@
   </header>
 
   <main class="container">
+    <!-- Product, Pricing & Commission Editor Panel -->
+    <section class="panel" id="product-settings">
+      <div class="panel-head" style="background: linear-gradient(90deg, #f3faf5, #fffdf5);">
+        <div>
+          <h2>⚙️ แก้ไขข้อมูลสินค้า ราคา และอัตราค่าแนะนำ (Product & Pricing Editor)</h2>
+          <small>แก้ชื่อสินค้า ราคาขายชุด 1/2/3 ขวด ส่วนลดคูปองเพื่อน และค่าแนะนำผ่านหน้านี้แล้วกดบันทึก หน้าเซลล์เพจจะอัปเดตตามทันทีครับ</small>
+        </div>
+        <a href="index.html" target="_blank" class="btn btn-approve">👀 เปิดดูหน้าบ้าน</a>
+      </div>
+      <form id="productSettingsForm" class="settings-body">
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="stProductName">ชื่อสินค้าหลัก</label>
+            <input id="stProductName" type="text" required />
+          </div>
+          <div class="f-group">
+            <label for="stTopBarNote">ข้อความแถบประกาศด้านบนสุด</label>
+            <input id="stTopBarNote" type="text" required />
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / ขวด)</label>
+            <input id="stDiscount" type="number" min="0" step="10" required />
+          </div>
+          <div class="f-group">
+            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / ขวด)</label>
+            <input id="stCommission" type="number" min="0" step="10" required />
+          </div>
+        </div>
+
+        <div class="settings-grid-3">
+          <div class="pkg-edit-card">
+            <h3>📦 แพ็กเกจ 1 ขวด (730 มล.)</h3>
+            <div class="f-group">
+              <label for="pkg1Name">ชื่อชุด</label>
+              <input id="pkg1Name" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg1Sub">คำโปรยย่อย</label>
+              <input id="pkg1Sub" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg1Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
+              <input id="pkg1Price" type="number" min="0" step="10" />
+            </div>
+          </div>
+
+          <div class="pkg-edit-card" style="border-color: var(--green-500); background: #edf9f2;">
+            <h3>⭐ แพ็กเกจ 2 ขวด (ยอดนิยม)</h3>
+            <div class="f-group">
+              <label for="pkg2Name">ชื่อชุด</label>
+              <input id="pkg2Name" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg2Sub">คำโปรยย่อย</label>
+              <input id="pkg2Sub" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg2Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
+              <input id="pkg2Price" type="number" min="0" step="10" />
+            </div>
+          </div>
+
+          <div class="pkg-edit-card">
+            <h3>👨‍👩‍👧 แพ็กเกจ 3 ขวด (ชุดครอบครัว)</h3>
+            <div class="f-group">
+              <label for="pkg3Name">ชื่อชุด</label>
+              <input id="pkg3Name" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg3Sub">คำโปรยย่อย</label>
+              <input id="pkg3Sub" type="text" required />
+            </div>
+            <div class="f-group">
+              <label for="pkg3Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
+              <input id="pkg3Price" type="number" min="0" step="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <small id="settingsModeHint" style="color:var(--ink-500);">กำลังตรวจสอบโหมดการบันทึก...</small>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-cancel" id="resetSettingsBtn">รีเซ็ตค่าเริ่มต้น</button>
+            <button type="submit" class="btn btn-primary" style="padding:11px 22px;">💾 บันทึกและอัปเดตหน้าบ้านทันที</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
     <!-- KPI Row -->
     <section class="kpi-grid" aria-label="สรุปตัวเลขหลัก">
       <div class="kpi-card highlight">
@@ -631,10 +787,103 @@
 
     document.getElementById('refreshBtn').addEventListener('click', () => {
       loadReport();
+      loadSettingsForm();
       showToast('รีเฟรชรายงานล่าสุดแล้ว');
     });
 
+    async function loadSettingsForm() {
+      let st = null;
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            st = data.settings;
+            document.getElementById('settingsModeHint').textContent = '✓ เชื่อมต่อฐานข้อมูลหลังบ้าน (SQLite) — บันทึกแล้วหน้าบ้านอัปเดตทันที';
+          }
+        }
+      } catch { /* fallback */ }
+
+      if (!st && window.SynergyDemoStore) {
+        st = window.SynergyDemoStore.getSettings();
+        document.getElementById('settingsModeHint').textContent = '✓ โหมด Static Demo (GitHub Pages) — บันทึกแล้วทดลองเปิดหน้าบ้านในเบราว์เซอร์นี้ได้เลย';
+      }
+      if (!st) return;
+
+      document.getElementById('stProductName').value = st.productName || '';
+      document.getElementById('stTopBarNote').value = st.topBarNote || '';
+      document.getElementById('stDiscount').value = st.discountPerBottle ?? 100;
+      document.getElementById('stCommission').value = st.commissionPerBottle ?? 100;
+      const pkgs = st.packages || [];
+      [1, 2, 3].forEach((n, idx) => {
+        const p = pkgs[idx] || {};
+        document.getElementById(`pkg${n}Name`).value = p.name || '';
+        document.getElementById(`pkg${n}Sub`).value = p.sub || '';
+        document.getElementById(`pkg${n}Price`).value = p.price || 0;
+      });
+    }
+
+    document.getElementById('productSettingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        productName: document.getElementById('stProductName').value.trim(),
+        topBarNote: document.getElementById('stTopBarNote').value.trim(),
+        discountPerBottle: Number(document.getElementById('stDiscount').value) || 0,
+        commissionPerBottle: Number(document.getElementById('stCommission').value) || 0,
+        packages: [1, 2, 3].map((n) => ({
+          bottles: n,
+          name: document.getElementById(`pkg${n}Name`).value.trim(),
+          sub: document.getElementById(`pkg${n}Sub`).value.trim(),
+          price: Number(document.getElementById(`pkg${n}Price`).value) || 0
+        }))
+      };
+
+      let saved = false;
+      if (!useStaticDemo) {
+        try {
+          const res = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) saved = true;
+        } catch { saved = false; }
+      }
+      if (window.SynergyDemoStore) {
+        window.SynergyDemoStore.saveSettings(payload);
+        saved = true;
+      }
+      if (saved) {
+        showToast('บันทึกข้อมูลสินค้าและราคาเรียบร้อย! เปิดหน้าบ้านเพื่อดูผลได้เลยครับ');
+      }
+    });
+
+    document.getElementById('resetSettingsBtn').addEventListener('click', async () => {
+      const defaults = {
+        productName: 'Synergy Chlorophyll Plus',
+        topBarNote: 'ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • อย. 10-3-03142-1-0023',
+        discountPerBottle: 100,
+        commissionPerBottle: 100,
+        packages: [
+          { bottles: 1, name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0 },
+          { bottles: 2, name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0 },
+          { bottles: 3, name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0 }
+        ]
+      };
+      if (!useStaticDemo) {
+        await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(defaults)
+        }).catch(() => {});
+      }
+      if (window.SynergyDemoStore) window.SynergyDemoStore.resetSettings();
+      await loadSettingsForm();
+      showToast('รีเซ็ตข้อมูลสินค้ากลับเป็นค่าเริ่มต้นแล้ว');
+    });
+
     loadReport();
+    loadSettingsForm();
   </script>
 </body>
 </html>
