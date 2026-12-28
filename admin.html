@@ -439,19 +439,20 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="title-wrap">
+      <a href="admin.html" class="title-wrap" id="adminHomeBrand" title="กลับหน้าหลัก Dashboard">
         <div class="logo-box">📊</div>
         <div>
           <h1>รายงานหลังบ้าน • Synergy Referral & Affiliate</h1>
           <small>ติดตามยอดออเดอร์ คลิกลิงก์ คูปองส่วนลด การป้องกัน Self-Referral และสถานะจ่ายค่าแนะนำแบบเรียลไทม์</small>
         </div>
-      </div>
+      </a>
       <div class="top-actions">
+        <button type="button" class="btn btn-primary" id="dashboardHomeBtn">🏠 หน้าหลัก Dashboard</button>
         <button type="button" class="btn btn-add-product" id="openProductModalBtn">📦 เพิ่ม/แก้ไขสินค้า</button>
-        <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรชข้อมูล</button>
         <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
         <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
-        <a href="index.html" class="btn btn-primary">← กลับหน้าเซลล์เพจ</a>
+        <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรช</button>
+        <a href="index.html" class="btn btn-outline">🌐 ไปหน้าเซลล์เพจ</a>
       </div>
     </div>
   </header>
@@ -624,7 +625,7 @@
           <small id="settingsModeHint" style="color:var(--ink-500);">กำลังตรวจสอบโหมดการบันทึก...</small>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button type="button" class="btn btn-cancel" id="resetSettingsBtn">รีเซ็ตค่าเริ่มต้น</button>
-            <button type="button" class="btn btn-outline" id="cancelProductModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+            <button type="button" class="btn btn-outline" id="cancelProductModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">← กลับหน้าหลัก Dashboard</button>
             <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกและอัปเดตหน้าบ้านทันที</button>
           </div>
         </div>
@@ -864,6 +865,19 @@
       }
     }
 
+    function goDashboardHome() {
+      closeProductModal();
+      currentFilter = 'all';
+      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p.dataset.filter === 'all'));
+      loadReport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('dashboardHomeBtn').addEventListener('click', goDashboardHome);
+    document.getElementById('adminHomeBrand').addEventListener('click', (e) => {
+      e.preventDefault();
+      goDashboardHome();
+    });
     document.getElementById('openProductModalBtn').addEventListener('click', openProductModal);
     document.getElementById('closeProductModalBtn').addEventListener('click', closeProductModal);
     document.getElementById('cancelProductModalBtn').addEventListener('click', closeProductModal);
