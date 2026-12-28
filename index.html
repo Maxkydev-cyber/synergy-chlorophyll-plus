@@ -240,11 +240,12 @@
       background: var(--green-50);
       color: var(--green-900);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
+      border-radius: 999px;
+      padding: 8px 13px;
       font-family: 'Prompt', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
     }
 
@@ -283,6 +284,7 @@
       font-size: 0.96rem;
       border: none;
       cursor: pointer;
+      white-space: nowrap;
       transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
@@ -2160,6 +2162,43 @@
         display: none;
       }
 
+      .navbar-inner {
+        height: 62px;
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 0.96rem;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 1rem;
+      }
+
+      .brand span small {
+        font-size: 0.68rem;
+      }
+
+      .nav-cta-group {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .nav-cta-group .btn-sm {
+        padding: 8px 14px;
+        font-size: 0.82rem;
+      }
+
+      .mobile-menu-btn {
+        padding: 7px 11px;
+        font-size: 0.8rem;
+      }
+
       .mobile-sticky {
         display: block;
       }
@@ -2209,7 +2248,6 @@
       </nav>
       <div class="nav-cta-group">
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer">☰ เมนู</button>
-        <a href="admin.html" class="btn btn-secondary btn-sm" title="เข้าสู่ระบบหลังบ้าน (เฉพาะแอดมิน)">📊 หลังบ้าน</a>
         <a href="#referral" class="btn btn-gold btn-sm">แชร์รับค่าแนะนำ</a>
         <a href="#order" class="btn btn-primary btn-sm">สั่งซื้อเลย</a>
       </div>
@@ -2221,7 +2259,6 @@
       <a href="#ingredients">🧪 ส่วนประกอบ & อย.</a>
       <a href="#faq">❓ คำถามที่พบบ่อย (FAQ)</a>
       <a href="#order">🛒 เลือกแพ็กเกจสั่งซื้อ</a>
-      <a href="admin.html">🔐 เข้าสู่ระบบหลังบ้าน (Admin)</a>
     </nav>
   </header>
 
@@ -3013,8 +3050,8 @@
       <div class="footer-bottom">
         <span>© Synergy Chlorophyll Plus Sales & Referral Page</span>
         <span>
-          <a href="infographics.html" style="color:#ffe394; text-decoration:underline; font-weight:600; margin-right:16px;">🎨 ดู/ดาวน์โหลดอินโฟกราฟิก</a>
-          <a href="admin.html" style="color:var(--mint-accent); text-decoration:underline; font-weight:600;">📊 เปิดหน้าดูรายงานหลังบ้าน (Admin Dashboard)</a>
+          <a href="infographics.html" style="color:#88b39b; text-decoration:underline; margin-right:14px;">สื่ออินโฟกราฟิก</a>
+          <a href="admin.html" style="color:#6c947e; text-decoration:none; font-size:0.76rem;" title="เข้าสู่ระบบหลังบ้าน (สำหรับผู้ดูแลระบบ)">🔒 สำหรับผู้ดูแลระบบ</a>
         </span>
       </div>
     </div>
