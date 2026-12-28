@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายงานหลังบ้าน | Synergy Chlorophyll Plus Affiliate & Referral Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-950: #082919;
+      --green-900: #0d4227;
+      --green-800: #135a36;
+      --green-700: #197445;
+      --green-500: #2fb06a;
+      --green-100: #e7f6ed;
+      --green-50: #f3faf5;
+      --gold-600: #b88728;
+      --gold-100: #fbf3e1;
+      --red-600: #c53939;
+      --red-100: #fdeeee;
+      --blue-600: #1d63b8;
+      --blue-100: #e8f1fc;
+      --cream: #f6f9f6;
+      --white: #ffffff;
+      --ink-900: #13221a;
+      --ink-700: #33463b;
+      --ink-500: #5a6f63;
+      --border: #dce8e0;
+      --shadow-sm: 0 4px 14px rgba(13, 66, 39, 0.06);
+      --radius-md: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: var(--cream);
+      color: var(--ink-900);
+      line-height: 1.6;
+    }
+    h1, h2, h3, .font-heading { font-family: 'Prompt', 'Noto Sans Thai', sans-serif; margin: 0; }
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      background: var(--green-950);
+      color: #fff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(8, 41, 25, 0.16);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .title-wrap h1 { font-size: 1.12rem; }
+    .title-wrap small { display: block; color: #9ecbb2; font-size: 0.78rem; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--green-500); color: #052213; }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-xs { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-approve { background: var(--green-100); color: var(--green-900); }
+    .btn-paid { background: var(--blue-100); color: var(--blue-600); }
+    .btn-cancel { background: var(--red-100); color: var(--red-600); }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-card.highlight {
+      background: linear-gradient(135deg, var(--green-900), var(--green-700));
+      color: #fff;
+      border-color: transparent;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--ink-500); margin-bottom: 6px; }
+    .kpi-card.highlight .kpi-label { color: #c7e7d4; }
+    .kpi-value {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--green-950);
+      line-height: 1.2;
+    }
+    .kpi-card.highlight .kpi-value { color: #fff; }
+    .kpi-sub { font-size: 0.78rem; color: var(--ink-500); margin-top: 6px; }
+    .kpi-card.highlight .kpi-sub { color: #9be8bc; }
+
+    /* Commission Pipeline Bar */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .pipe-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .pipe-card strong { font-family: 'Prompt', sans-serif; font-size: 1.35rem; }
+    .pipe-pending strong { color: var(--gold-600); }
+    .pipe-approved strong { color: var(--green-700); }
+    .pipe-paid strong { color: var(--blue-600); }
+
+    /* Panels */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-head h2 { font-size: 1.12rem; color: var(--green-950); }
+    .panel-head small { color: var(--ink-500); font-size: 0.82rem; }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--green-800);
+      color: #fff;
+      border-color: var(--green-800);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 780px;
+    }
+    th {
+      background: var(--green-50);
+      color: var(--green-900);
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fbfdfb; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .b-pending { background: var(--gold-100); color: #825c12; }
+    .b-approved, .b-delivered { background: var(--green-100); color: var(--green-900); }
+    .b-paid { background: var(--blue-100); color: var(--blue-600); }
+    .b-blocked, .b-cancelled { background: var(--red-100); color: var(--red-600); }
+    .b-none { background: #eef1ef; color: var(--ink-500); }
+
+    .code-tag {
+      font-family: 'Prompt', monospace;
+      font-weight: 700;
+      color: var(--green-900);
+      background: var(--green-100);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-500);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--green-950);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipeline-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-wrap">
+        <div class="logo-box">📊</div>
+        <div>
+          <h1>รายงานหลังบ้าน • Synergy Referral & Affiliate</h1>
+          <small>ติดตามยอดออเดอร์ คลิกลิงก์ คูปองส่วนลด การป้องกัน Self-Referral และสถานะจ่ายค่าแนะนำแบบเรียลไทม์</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรชข้อมูล</button>
+        <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
+        <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
+        <a href="index.html" class="btn btn-primary">← กลับหน้าเซลล์เพจ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="kpi-grid" aria-label="สรุปตัวเลขหลัก">
+      <div class="kpi-card highlight">
+        <div class="kpi-label">ออเดอร์ทั้งหมด (ขวดรวม)</div>
+        <div class="kpi-value" id="kpiOrders">-</div>
+        <div class="kpi-sub" id="kpiOrdersSplit">จากลิงก์แนะนำ - | ตรง -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ยอดคลิกลิงก์แนะนำ & อัตราปิดการขาย</div>
+        <div class="kpi-value" id="kpiClicks">-</div>
+        <div class="kpi-sub" id="kpiConv">Conversion Rate: -%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ส่วนลดคูปองที่มอบให้เพื่อนรวม</div>
+        <div class="kpi-value" id="kpiDiscounts">-</div>
+        <div class="kpi-sub">หักอัตโนมัติเฉพาะออเดอร์ผ่านลิงก์แนะนำ</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">การป้องกันแนะนำตัวเอง (Self-Referral)</div>
+        <div class="kpi-value" id="kpiBlocked">-</div>
+        <div class="kpi-sub" id="kpiReferrers">ผู้แนะนำที่ลงทะเบียนทั้งหมด: - คน</div>
+      </div>
+    </section>
+
+    <!-- Commission Payout Pipeline -->
+    <section class="pipeline-grid" aria-label="สถานะค่าแนะนำ">
+      <div class="pipe-card pipe-pending">
+        <div>
+          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำรออนุมัติ (รอจัดส่งสำเร็จ)</div>
+          <small style="color:var(--ink-500);">จะอนุมัติเมื่อแอดมินกดยืนยันจัดส่ง</small>
+        </div>
+        <strong id="pipePending">฿0</strong>
+      </div>
+      <div class="pipe-card pipe-approved">
+        <div>
+          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำอนุมัติแล้ว (พร้อมโอน)</div>
+          <small style="color:var(--ink-500);">จัดส่งสำเร็จ รอโอนให้ผู้แนะนำ</small>
+        </div>
+        <strong id="pipeApproved">฿0</strong>
+      </div>
+      <div class="pipe-card pipe-paid">
+        <div>
+          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำโอนจ่ายเรียบร้อยแล้ว</div>
+          <small style="color:var(--ink-500);">ปิดรอบจ่ายค่าแนะนำแล้ว</small>
+        </div>
+        <strong id="pipePaid">฿0</strong>
+      </div>
+    </section>
+
+    <!-- Referrer Leaderboard -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>🏆 ตารางสรุปยอดผู้แนะนำ (Referrer Leaderboard & Payouts)</h2>
+          <small>แสดงจำนวนคลิก ออเดอร์ ขวดที่ขายได้ และยอดค่าแนะนำแยกตามรหัสผู้แนะนำ</small>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสแนะนำ</th>
+              <th>ผู้แนะนำ</th>
+              <th>ช่องทางติดต่อ/โอนเงิน</th>
+              <th>คลิกลิงก์</th>
+              <th>ออเดอร์สำเร็จ</th>
+              <th>จำนวนขวด</th>
+              <th>รออนุมัติ</th>
+              <th>พร้อมโอน</th>
+              <th>โอนแล้ว</th>
+              <th>ยอดสะสมรวม</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody">
+            <tr><td colspan="10" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Orders & Attribution Management -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>📦 รายการสั่งซื้อทั้งหมดและการอนุมัติค่าแนะนำ (Orders & Attribution Log)</h2>
+          <small>กดอนุมัติจัดส่งหรือบันทึกการโอนค่าแนะนำได้ทันทีจากตารางนี้</small>
+        </div>
+        <div class="filter-pills" id="orderFilters">
+          <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-filter="referral">ผ่านลิงก์แนะนำ</button>
+          <button type="button" class="filter-pill" data-filter="organic">ซื้อตรง</button>
+          <button type="button" class="filter-pill" data-filter="blocked">กันแนะนำตัวเอง</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เลขที่ออเดอร์ / เวลา</th>
+              <th>ลูกค้า & การชำระเงิน</th>
+              <th>แพ็กเกจ</th>
+              <th>รหัสแนะนำ / คูปอง</th>
+              <th>ส่วนลดเพื่อน</th>
+              <th>ค่าแนะนำ</th>
+              <th>สถานะออเดอร์</th>
+              <th>สถานะค่าแนะนำ</th>
+              <th>จัดการหลังบ้าน</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="9" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="demo-store.js"></script>
+  <script>
+    let latestData = null;
+    let currentFilter = 'all';
+    let useStaticDemo = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function fmtBaht(n) {
+      return '฿' + Number(n || 0).toLocaleString('th-TH');
+    }
+
+    function orderStatusBadge(status) {
+      const map = {
+        pending: ['รอยืนยัน/จัดส่ง', 'b-pending'],
+        delivered: ['จัดส่งสำเร็จ', 'b-delivered'],
+        cancelled: ['ยกเลิก', 'b-cancelled']
+      };
+      const [label, cls] = map[status] || [status, 'b-none'];
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function commStatusBadge(status) {
+      const map = {
+        pending: ['รออนุมัติ', 'b-pending'],
+        approved: ['อนุมัติแล้ว (พร้อมโอน)', 'b-approved'],
+        paid: ['โอนค่าแนะนำแล้ว', 'b-paid'],
+        blocked_self_ref: ['บล็อก (แนะนำตัวเอง)', 'b-blocked'],
+        cancelled: ['ยกเลิก', 'b-cancelled'],
+        none: ['ไม่มีผู้แนะนำ', 'b-none']
+      };
+      const [label, cls] = map[status] || [status, 'b-none'];
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    async function loadReport() {
+      try {
+        const res = await fetch('/api/report', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) {
+            useStaticDemo = false;
+            latestData = data;
+            renderAll();
+            return;
+          }
+        }
+      } catch {
+        // Fallback to static demo store
+      }
+      if (window.SynergyDemoStore) {
+        useStaticDemo = true;
+        latestData = window.SynergyDemoStore.getReport();
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const s = latestData.summary;
+      document.getElementById('kpiOrders').textContent = `${s.totalOrders} ออเดอร์ (${s.totalBottles} ขวด)`;
+      document.getElementById('kpiOrdersSplit').textContent = `ผ่านลิงก์แนะนำ ${s.referralOrders} | ซื้อตรง ${s.organicOrders}`;
+      document.getElementById('kpiClicks').textContent = `${s.totalClicks} คลิก`;
+      document.getElementById('kpiConv').textContent = `Conversion Rate: ${s.conversionRate}%`;
+      document.getElementById('kpiDiscounts').textContent = fmtBaht(s.totalCouponDiscountBaht);
+      document.getElementById('kpiBlocked').textContent = `${s.blockedSelfReferrals} ครั้ง`;
+      document.getElementById('kpiReferrers').textContent = `ผู้แนะนำที่ลงทะเบียนทั้งหมด: ${s.totalReferrers} คน`;
+
+      document.getElementById('pipePending').textContent = fmtBaht(s.pendingCommissionBaht);
+      document.getElementById('pipeApproved').textContent = fmtBaht(s.approvedCommissionBaht);
+      document.getElementById('pipePaid').textContent = fmtBaht(s.paidCommissionBaht);
+
+      renderLeaderboard(latestData.leaderboard);
+      renderOrders(latestData.orders);
+    }
+
+    function renderLeaderboard(list) {
+      const tbody = document.getElementById('leaderboardBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ยังไม่มีข้อมูลผู้แนะนำ ลองสร้างลิงก์จากหน้าเซลล์เพจได้เลยครับ</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((r) => `
+        <tr>
+          <td><span class="code-tag">${esc(r.code)}</span></td>
+          <td>
+            <strong>${esc(r.name)}</strong>
+            ${r.blockedAttempts ? `<div style="font-size:0.74rem; color:var(--red-600);">กันแนะนำตัวเอง ${r.blockedAttempts} ครั้ง</div>` : ''}
+          </td>
+          <td>${esc(r.contact)}</td>
+          <td>${r.clicks}</td>
+          <td><strong>${r.orders}</strong></td>
+          <td>${r.bottles} ขวด</td>
+          <td style="color:var(--gold-600); font-weight:600;">${fmtBaht(r.pendingBaht)}</td>
+          <td style="color:var(--green-700); font-weight:700;">${fmtBaht(r.approvedBaht)}</td>
+          <td style="color:var(--blue-600); font-weight:700;">${fmtBaht(r.paidBaht)}</td>
+          <td><strong>${fmtBaht(r.totalEarnedBaht)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderOrders(orders) {
+      const tbody = document.getElementById('ordersBody');
+      const filtered = orders.filter((o) => {
+        if (currentFilter === 'referral') return Boolean(o.referral_code) && !o.self_referral_blocked;
+        if (currentFilter === 'organic') return !o.referral_code;
+        if (currentFilter === 'blocked') return Boolean(o.self_referral_blocked);
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ไม่มีรายการสั่งซื้อในตัวกรองนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((o) => `
+        <tr>
+          <td>
+            <strong>${esc(o.order_id)}</strong>
+            <div style="font-size:0.75rem; color:var(--ink-500);">${esc(o.created_at)}</div>
+          </td>
+          <td>
+            <strong>${esc(o.customer_name)}</strong> (${esc(o.customer_phone)})
+            <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.payment_method)} • ${esc(o.customer_address)}</div>
+          </td>
+          <td>
+            <strong>${o.bottles} ขวด</strong>
+            <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.package_name)}</div>
+          </td>
+          <td>
+            ${o.referral_code
+              ? `<span class="code-tag">${esc(o.referral_code)}</span><div style="font-size:0.76rem; color:var(--ink-500);">โดย ${esc(o.referrer_name || '-')}</div>`
+              : '<span style="color:var(--ink-500);">ซื้อตรง (ไม่มีโค้ด)</span>'}
+          </td>
+          <td><strong>${fmtBaht(o.coupon_discount_baht)}</strong></td>
+          <td><strong>${fmtBaht(o.referrer_commission_baht)}</strong></td>
+          <td>${orderStatusBadge(o.order_status)}</td>
+          <td>${commStatusBadge(o.commission_status)}</td>
+          <td>
+            <div class="actions-cell">
+              ${o.order_status === 'pending'
+                ? `<button type="button" class="btn btn-xs btn-approve" data-order="${esc(o.order_id)}" data-action="approve_delivery">✓ ส่งสำเร็จ</button>`
+                : ''}
+              ${o.referrer_commission_baht > 0 && (o.commission_status === 'pending' || o.commission_status === 'approved')
+                ? `<button type="button" class="btn btn-xs btn-paid" data-order="${esc(o.order_id)}" data-action="mark_paid">💸 โอนค่าแนะนำ</button>`
+                : ''}
+              ${o.order_status !== 'cancelled' && o.commission_status !== 'paid'
+                ? `<button type="button" class="btn btn-xs btn-cancel" data-order="${esc(o.order_id)}" data-action="cancel_order">ยกเลิก</button>`
+                : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('ordersBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const orderId = btn.dataset.order;
+      const action = btn.dataset.action;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const result = window.SynergyDemoStore.updateOrder(orderId, action);
+        if (result.ok) {
+          showToast(`อัปเดตออเดอร์ ${orderId} เรียบร้อยแล้ว (โหมดเดโม)`);
+          loadReport();
+        }
+        return;
+      }
+      const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      const result = await res.json();
+      if (result.ok) {
+        showToast(`อัปเดตออเดอร์ ${orderId} เรียบร้อยแล้ว`);
+        loadReport();
+      }
+    });
+
+    document.getElementById('exportCsvLink').addEventListener('click', (e) => {
+      if (useStaticDemo && window.SynergyDemoStore) {
+        e.preventDefault();
+        window.SynergyDemoStore.exportCsv();
+      }
+    });
+
+    document.getElementById('orderFilters').addEventListener('click', (e) => {
+      const pill = e.target.closest('.filter-pill');
+      if (!pill) return;
+      currentFilter = pill.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+      if (latestData) renderOrders(latestData.orders);
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', () => {
+      loadReport();
+      showToast('รีเฟรชรายงานล่าสุดแล้ว');
+    });
+
+    loadReport();
+  </script>
+</body>
+</html>
