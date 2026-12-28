@@ -4,12 +4,26 @@
  * on free static hosts (Netlify Drop, GitHub Pages, Vercel, Firebase Hosting).
  */
 window.SynergyDemoStore = (function () {
-  const KEY = 'synergy_chlo_static_db_v2';
+  const KEY = 'synergy_chlo_static_db_v3';
   const SETTINGS_KEY = 'synergy_chlo_settings_v2';
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
+  const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
   const ADMIN_USER = 'admin';
   const ADMIN_HASH = 'bc7c3e8c18782d241a3825fa7197ba92c597b619e150c354c0fc39e6b01935cc';
+  const DEMO_MEMBER_HASH = 'c129a1e223c5149850b8cb31ed1440a10daf0a97bff03a7ffcca93b898b56cf3';
+
+  function maskIdCard(raw) {
+    const d = String(raw || '').replace(/\D+/g, '');
+    if (d.length < 4) return '';
+    return `X-XXXX-XXXXX-${d.slice(-4, -2)}-${d.slice(-2)}`;
+  }
+
+  function maskFriendName(name) {
+    const parts = String(name || '').trim().split(/\s+/);
+    if (parts.length <= 1) return parts[0] || 'ลูกค้า';
+    return `${parts[0]} ${parts[1].slice(0, 1)}***`;
+  }
 
   async function sha256Hex(text) {
     const data = new TextEncoder().encode(text);
@@ -119,6 +133,12 @@ window.SynergyDemoStore = (function () {
 
   function seedData() {
     return {
+      members: [
+        { phone_digits: '0891234567', phone_display: '089-123-4567', name: 'คุณนัท', password_hash: DEMO_MEMBER_HASH, referral_code: 'CHLO-4567', kyc_status: 'verified', kyc_full_name: 'นายณัฐพล สุขเจริญ', kyc_id_masked: 'X-XXXX-XXXXX-45-67', kyc_dob: '1991-05-14', kyc_doc_name: 'id-card-nut.jpg', bank_name: 'ธนาคารกสิกรไทย (KBANK)', bank_account_name: 'นายณัฐพล สุขเจริญ', bank_account_number: '098-2-44567-1', promptpay: '089-123-4567', created_at: '2026-12-28 16:20:00', updated_at: '2026-12-28 19:00:00' },
+        { phone_digits: '0842223344', phone_display: '084-222-3344', name: 'คุณเจ', password_hash: DEMO_MEMBER_HASH, referral_code: 'CHLO-3344', kyc_status: 'pending', kyc_full_name: 'นายเจษฎา ใจดี', kyc_id_masked: 'X-XXXX-XXXXX-33-44', kyc_dob: '1994-08-22', kyc_doc_name: 'id-card-jay.jpg', bank_name: 'ธนาคารไทยพาณิชย์ (SCB)', bank_account_name: 'นายเจษฎา ใจดี', bank_account_number: '402-8-11223-4', promptpay: '084-222-3344', created_at: '2026-12-28 18:10:00', updated_at: '2026-12-28 19:10:00' },
+        { phone_digits: '0825558899', phone_display: '082-555-8899', name: 'คุณแพรว', password_hash: DEMO_MEMBER_HASH, referral_code: 'CHLO-8899', kyc_status: 'unverified', kyc_full_name: '', kyc_id_masked: '', kyc_dob: '', kyc_doc_name: '', bank_name: '', bank_account_name: '', bank_account_number: '', promptpay: '', created_at: '2026-12-28 16:21:00', updated_at: '2026-12-28 16:21:00' },
+        { phone_digits: '0916667788', phone_display: '091-666-7788', name: 'คุณฟ้า สดใส', password_hash: DEMO_MEMBER_HASH, referral_code: 'CHLO-7788', kyc_status: 'unverified', kyc_full_name: '', kyc_id_masked: '', kyc_dob: '', kyc_doc_name: '', bank_name: '', bank_account_name: '', bank_account_number: '', promptpay: '', created_at: '2026-12-28 18:11:45', updated_at: '2026-12-28 18:11:45' }
+      ],
       referrers: [
         { code: 'CHLO-4567', name: 'คุณนัท', contact: '089-123-4567', contact_digits: '0891234567', created_at: '2026-12-28 16:20:00' },
         { code: 'CHLO-3344', name: 'คุณเจ', contact: '084-222-3344', contact_digits: '0842223344', created_at: '2026-12-28 18:10:00' },
@@ -448,9 +468,23 @@ window.SynergyDemoStore = (function () {
       entry.totalEarnedBaht = entry.pendingBaht + entry.approvedBaht + entry.paidBaht;
     });
 
+    const memberByCode = {};
+    (db.members || []).forEach((m) => { memberByCode[m.referral_code] = m; });
+
     const leaderboard = Object.values(refMap).sort((a, b) =>
       (b.totalEarnedBaht - a.totalEarnedBaht) || (b.orders - a.orders) || (b.clicks - a.clicks)
-    );
+    ).map((item) => {
+      const m = memberByCode[item.code];
+      return {
+        ...item,
+        memberPhoneDigits: m ? m.phone_digits : '',
+        kycStatus: m ? m.kyc_status : 'unverified',
+        bankName: m ? m.bank_name : '',
+        bankAccountNumber: m ? m.bank_account_number : '',
+        bankAccountName: m ? m.bank_account_name : '',
+        promptpay: m ? m.promptpay : ''
+      };
+    });
 
     return {
       ok: true,
@@ -458,8 +492,165 @@ window.SynergyDemoStore = (function () {
       summary,
       salesBreakdown: { daily: dailySales, monthly: monthlySales },
       leaderboard,
+      members: db.members || [],
       orders,
       recentClicks: clicks.slice(0, 20)
+    };
+  }
+
+  // --- Member Portal Static Demo Methods ---
+  async function memberRegister(name, phone, password) {
+    const cleanName = String(name || '').trim();
+    const digits = normPhone(phone);
+    if (!cleanName || digits.length < 9 || String(password || '').length < 4) {
+      return { ok: false, error: 'กรุณากรอกชื่อ เบอร์โทรให้ถูกต้อง และรหัสผ่านอย่างน้อย 4 ตัวอักษร' };
+    }
+    const db = load();
+    db.members = db.members || [];
+    if (db.members.find((m) => m.phone_digits === digits)) {
+      return { ok: false, error: 'เบอร์โทรนี้สมัครสมาชิกไว้แล้ว กรุณาเข้าสู่ระบบครับ' };
+    }
+    const existingRef = (db.referrers || []).find((r) => r.contact_digits === digits);
+    const refCode = existingRef ? existingRef.code : `CHLO-${digits.slice(-4)}`;
+    const hash = await sha256Hex(`${AUTH_SALT}:${password}`);
+    const ts = nowStr();
+    if (!existingRef) {
+      db.referrers.unshift({ code: refCode, name: cleanName, contact: phone, contact_digits: digits, created_at: ts });
+    }
+    db.members.unshift({
+      phone_digits: digits, phone_display: phone, name: cleanName, password_hash: hash, referral_code: refCode,
+      kyc_status: 'unverified', kyc_full_name: '', kyc_id_masked: '', kyc_dob: '', kyc_doc_name: '',
+      bank_name: '', bank_account_name: '', bank_account_number: '', promptpay: '', created_at: ts, updated_at: ts
+    });
+    save(db);
+    try { sessionStorage.setItem(MEMBER_SESSION_KEY, digits); } catch { /* ignore */ }
+    return { ok: true, authenticated: true, phone, name: cleanName, referralCode: refCode };
+  }
+
+  async function memberLogin(phone, password) {
+    const digits = normPhone(phone);
+    if (!digits || !password) return { ok: false, error: 'กรุณากรอกเบอร์โทรศัพท์และรหัสผ่าน' };
+    const db = load();
+    const m = (db.members || []).find((x) => x.phone_digits === digits);
+    const hash = await sha256Hex(`${AUTH_SALT}:${password}`);
+    if (!m || m.password_hash !== hash) {
+      return { ok: false, error: 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง' };
+    }
+    try { sessionStorage.setItem(MEMBER_SESSION_KEY, digits); } catch { /* ignore */ }
+    return { ok: true, authenticated: true, phone: m.phone_display, name: m.name, referralCode: m.referral_code };
+  }
+
+  function memberLogout() {
+    try { sessionStorage.removeItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    return { ok: true, authenticated: false };
+  }
+
+  function memberSaveKycBank(payload) {
+    let digits = null;
+    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    if (!digits) return { ok: false, error: 'กรุณาเข้าสู่ระบบสมาชิกก่อนครับ' };
+    const db = load();
+    const m = (db.members || []).find((x) => x.phone_digits === digits);
+    if (!m) return { ok: false, error: 'ไม่พบข้อมูลสมาชิก' };
+    if (payload.kycFullName) m.kyc_full_name = String(payload.kycFullName).trim();
+    if (payload.kycIdCard) m.kyc_id_masked = maskIdCard(payload.kycIdCard);
+    if (payload.kycDob) m.kyc_dob = String(payload.kycDob).trim();
+    if (payload.kycDocName) m.kyc_doc_name = String(payload.kycDocName).trim();
+    m.bank_name = String(payload.bankName || '').trim();
+    m.bank_account_name = String(payload.bankAccountName || '').trim();
+    m.bank_account_number = String(payload.bankAccountNumber || '').trim();
+    m.promptpay = String(payload.promptpay || '').trim();
+    if (m.kyc_full_name && m.kyc_id_masked && (m.kyc_status === 'unverified' || m.kyc_status === 'rejected')) {
+      m.kyc_status = 'pending';
+    }
+    m.updated_at = nowStr();
+    save(db);
+    return { ok: true, kycStatus: m.kyc_status, kycIdMasked: m.kyc_id_masked };
+  }
+
+  function adminUpdateMemberKyc(phoneDigits, kycStatus) {
+    const db = load();
+    const m = (db.members || []).find((x) => x.phone_digits === normPhone(phoneDigits));
+    if (!m) return { ok: false, error: 'ไม่พบข้อมูลสมาชิก' };
+    m.kyc_status = kycStatus;
+    m.updated_at = nowStr();
+    save(db);
+    return { ok: true, phoneDigits: m.phone_digits, kycStatus };
+  }
+
+  function getMemberMe() {
+    let digits = null;
+    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    if (!digits) return { ok: true, authenticated: false };
+    const db = load();
+    const m = (db.members || []).find((x) => x.phone_digits === digits);
+    if (!m) return { ok: true, authenticated: false };
+
+    const st = getSettings();
+    const priceByBottles = {};
+    (st.packages || []).forEach((pkg) => {
+      const b = Number(pkg.bottles) || 1;
+      const pr = Number(pkg.price) || 0;
+      if (pr > 0 && !priceByBottles[b]) priceByBottles[b] = pr;
+    });
+    const defaultUnit = priceByBottles[1] || 1200;
+
+    const myOrders = [];
+    const commissions = [];
+    const commDaily = {};
+    (db.orders || []).forEach((o) => {
+      const b = Math.max(1, Number(o.bottles) || 1);
+      const gross = priceByBottles[b] || (b * defaultUnit);
+      const disc = Number(o.coupon_discount_baht) || 0;
+      const enriched = { ...o, gross_baht: gross, net_baht: Math.max(0, gross - disc) };
+      if (normPhone(o.customer_phone) === digits) myOrders.push(enriched);
+      if (o.referral_code === m.referral_code && !o.self_referral_blocked) {
+        const c = {
+          orderId: o.order_id, createdAt: o.created_at, friendName: maskFriendName(o.customer_name),
+          bottles: o.bottles, packageName: o.package_name, commissionBaht: Number(o.referrer_commission_baht) || 0,
+          orderStatus: o.order_status, commissionStatus: o.commission_status
+        };
+        commissions.push(c);
+        if (o.order_status !== 'cancelled') {
+          const day = String(o.created_at || '').slice(0, 10);
+          commDaily[day] = (commDaily[day] || 0) + c.commissionBaht;
+        }
+      }
+    });
+
+    const clicks = (db.clicks || []).filter((c) => c.referral_code === m.referral_code);
+    const activeRef = commissions.filter((c) => c.orderStatus !== 'cancelled');
+    const pendingComm = commissions.filter((c) => c.commissionStatus === 'pending').reduce((s, c) => s + c.commissionBaht, 0);
+    const approvedComm = commissions.filter((c) => c.commissionStatus === 'approved').reduce((s, c) => s + c.commissionBaht, 0);
+    const paidComm = commissions.filter((c) => c.commissionStatus === 'paid').reduce((s, c) => s + c.commissionBaht, 0);
+
+    return {
+      ok: true,
+      authenticated: true,
+      member: {
+        phone: m.phone_display, phoneDigits: m.phone_digits, name: m.name, referralCode: m.referral_code,
+        kycStatus: m.kyc_status, kycFullName: m.kyc_full_name, kycIdMasked: m.kyc_id_masked,
+        kycDob: m.kyc_dob, kycDocName: m.kyc_doc_name, bankName: m.bank_name,
+        bankAccountName: m.bank_account_name, bankAccountNumber: m.bank_account_number,
+        promptpay: m.promptpay, updatedAt: m.updated_at
+      },
+      summary: {
+        myOrdersCount: myOrders.length,
+        myTotalBottles: myOrders.filter((o) => o.order_status !== 'cancelled').reduce((s, o) => s + o.bottles, 0),
+        myShippingCount: myOrders.filter((o) => o.order_status === 'shipped').length,
+        refClicks: clicks.length,
+        refOrdersCount: activeRef.length,
+        conversionRate: clicks.length > 0 ? Math.round((activeRef.length / clicks.length) * 1000) / 10 : 0,
+        pendingCommBaht: pendingComm,
+        approvedCommBaht: approvedComm,
+        paidCommBaht: paidComm,
+        totalEarnedBaht: pendingComm + approvedComm + paidComm,
+        discountPerBottle: st.discountPerBottle,
+        commissionPerBottle: st.commissionPerBottle
+      },
+      myOrders,
+      commissions,
+      commissionDaily: Object.entries(commDaily).sort((a, b) => a[0].localeCompare(b[0])).map(([period, amount]) => ({ period, amount }))
     };
   }
 
@@ -485,5 +676,9 @@ window.SynergyDemoStore = (function () {
     URL.revokeObjectURL(url);
   }
 
-  return { upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, getSettings, saveSettings, resetSettings, login, logout, getAuth };
+  return {
+    upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv,
+    getSettings, saveSettings, resetSettings, login, logout, getAuth,
+    memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, getMemberMe
+  };
 })();
