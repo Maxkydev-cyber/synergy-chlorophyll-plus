@@ -1423,6 +1423,213 @@
     }
     .toast.show { opacity: 1; }
 
+    /* Two-Tier Main Menu Navigation Bar */
+    .topbar { padding: 12px 24px 0; }
+    .topbar-inner { padding-bottom: 12px; }
+    .admin-main-nav-wrap {
+      border-top: 1px solid rgba(255,255,255,0.12);
+      margin: 0 -24px;
+      padding: 0 24px;
+      background: rgba(4, 24, 14, 0.45);
+    }
+    .admin-main-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 8px 0;
+    }
+    .admin-main-nav::-webkit-scrollbar { display: none; }
+    .admin-nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c7e7d4;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .admin-nav-tab:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .admin-nav-tab.active {
+      background: var(--green-500);
+      color: #052213;
+      box-shadow: 0 4px 12px rgba(47, 176, 106, 0.28);
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+    }
+    .admin-nav-tab.active .nav-badge {
+      background: rgba(5, 34, 19, 0.18);
+      color: #052213;
+    }
+    .nav-badge.warn {
+      background: #f59e0b;
+      color: #1f1300;
+    }
+
+    /* Tabbed Views */
+    .admin-view { display: none; }
+    .admin-view.active { display: block; animation: fadeInView 0.16s ease; }
+    @keyframes fadeInView {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Unified Search & Date-to-Date Filter Toolbar */
+    .filter-toolbar {
+      padding: 14px 22px;
+      background: #fafdfb;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar-search {
+      flex: 1 1 250px;
+      min-width: 210px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.86rem;
+      color: var(--ink-900);
+      outline: none;
+    }
+    .toolbar-search:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(47, 176, 106, 0.15);
+    }
+    .toolbar-select {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.84rem;
+      color: var(--ink-900);
+      outline: none;
+    }
+    .date-range-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      color: var(--ink-700);
+    }
+    .date-range-group label {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      color: var(--green-900);
+      font-size: 0.76rem;
+    }
+    .date-range-group input[type="date"] {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.8rem;
+      color: var(--ink-900);
+      background: var(--cream);
+      outline: none;
+    }
+    .date-range-group input[type="date"]:focus {
+      border-color: var(--green-500);
+      background: #fff;
+    }
+    .preset-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .preset-pill {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-700);
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-pill:hover { background: var(--green-50); border-color: var(--green-500); color: var(--green-900); }
+    .preset-pill.clear-btn { color: var(--red-600); border-color: #f3c8c8; background: #fff9f9; }
+
+    /* Top Table Summary Strip (Header Totals) */
+    .table-summary-strip {
+      padding: 10px 22px;
+      background: linear-gradient(90deg, #eff9f3, #f8fcf9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--ink-700);
+    }
+    .summary-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .summary-chip strong {
+      font-family: 'Prompt', sans-serif;
+      color: var(--green-950);
+      font-weight: 700;
+    }
+    .summary-chip.accent strong { color: var(--green-700); }
+    .summary-chip.gold strong { color: var(--gold-600); }
+    .summary-chip.blue strong { color: var(--blue-600); }
+
+    /* Unified Bold Table Footer Totals */
+    tfoot tr {
+      background: linear-gradient(180deg, #ecf8f1, #e2f3e9);
+      border-top: 2px solid var(--green-700);
+    }
+    tfoot td {
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+      font-weight: 700;
+      color: var(--green-950);
+      padding: 13px 16px;
+      border-bottom: none;
+      white-space: nowrap;
+    }
+
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pipeline-grid { grid-template-columns: 1fr; }
@@ -1473,23 +1680,39 @@
         <div class="logo-box">📊</div>
         <div>
           <h1>รายงานหลังบ้าน • Synergy Referral & Affiliate</h1>
-          <small>ติดตามยอดออเดอร์ คลิกลิงก์ คูปองส่วนลด การป้องกัน Self-Referral และสถานะจ่ายค่าแนะนำแบบเรียลไทม์</small>
+          <small>แยกหมวดเมนูหลักใช้งานง่าย พร้อมค้นหา ช่วงวันที่ และสรุปยอดรวมทุกตาราง</small>
         </div>
       </a>
       <div class="top-actions">
-        <button type="button" class="btn btn-primary" id="dashboardHomeBtn">🏠 หน้าหลัก Dashboard</button>
         <button type="button" class="btn btn-members-menu" id="openMemberModalBtn">👥 จัดการสมาชิก</button>
         <button type="button" class="btn btn-add-product" id="openProductModalBtn">📦 เพิ่ม/แก้ไขสินค้า</button>
         <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
-        <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
-        <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรช</button>
         <a href="index.html" class="btn btn-outline">🌐 ไปหน้าเซลล์เพจ</a>
+        <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรช</button>
         <button type="button" class="btn btn-cancel" id="logoutBtn" title="ออกจากระบบแอดมิน">🚪 ออกจากระบบ</button>
       </div>
+    </div>
+    <div class="admin-main-nav-wrap">
+      <nav class="admin-main-nav" id="adminMainNav" aria-label="เมนูหลักหลังบ้าน">
+        <button type="button" class="admin-nav-tab active" data-view="dashboard" id="dashboardHomeBtn">
+          🏠 ภาพรวม Dashboard
+        </button>
+        <button type="button" class="admin-nav-tab" data-view="orders" id="navTabOrders">
+          🧾 รายการสั่งซื้อ <span class="nav-badge" id="navBadgeOrders">0</span>
+        </button>
+        <button type="button" class="admin-nav-tab" data-view="referrers" id="navTabReferrers">
+          🏆 ยอดผู้แนะนำ <span class="nav-badge" id="navBadgeReferrers">0</span>
+        </button>
+        <button type="button" class="admin-nav-tab" data-view="stock" id="navTabStock">
+          📦 รายงานสต็อกสินค้า <span class="nav-badge" id="navBadgeStock">0</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <main class="container">
+    <!-- ==================== VIEW 1: EXECUTIVE DASHBOARD ==================== -->
+    <div class="admin-view active" id="view-dashboard">
     <!-- KPI Row -->
     <section class="kpi-grid" aria-label="สรุปตัวเลขหลัก">
       <div class="kpi-card highlight">
@@ -1555,6 +1778,22 @@
         </div>
       </div>
 
+      <!-- Sales Date-to-Date Filter Toolbar -->
+      <div class="filter-toolbar">
+        <div class="date-range-group">
+          <label for="salesDateFrom">📅 ช่วงวันที่:</label>
+          <input type="date" id="salesDateFrom" aria-label="วันที่เริ่มต้นรายงานยอดขาย" />
+          <span>ถึง</span>
+          <input type="date" id="salesDateTo" aria-label="วันที่สิ้นสุดรายงานยอดขาย" />
+        </div>
+        <div class="preset-pills" id="salesDatePresets">
+          <button type="button" class="preset-pill" data-preset="today">วันนี้</button>
+          <button type="button" class="preset-pill" data-preset="7d">7 วันล่าสุด</button>
+          <button type="button" class="preset-pill" data-preset="month">เดือนนี้</button>
+          <button type="button" class="preset-pill clear-btn" data-preset="clear">ล้างช่วงวันที่</button>
+        </div>
+      </div>
+
       <!-- 3 Executive Sales Cards -->
       <div class="rev-grid">
         <div class="rev-card">
@@ -1568,7 +1807,7 @@
           <span id="revMonthSub">0 ออเดอร์ • 0 ขวด</span>
         </div>
         <div class="rev-card grand">
-          <small>💰 ยอดขายสุทธิรวมทั้งหมด (Grand Total)</small>
+          <small id="revTotalLabel">💰 ยอดขายสุทธิรวมทั้งหมด (Grand Total)</small>
           <strong id="revTotalVal">฿0</strong>
           <span id="revTotalSub">ยอดก่อนส่วนลด ฿0 • คูปอง -฿0 • หลังค่าแนะนำ ฿0</span>
         </div>
@@ -1579,8 +1818,11 @@
         <div class="chart-bars" id="salesChartBars" aria-label="กราฟแท่งสรุปยอดขาย"></div>
       </div>
 
+      <!-- Header Summary Strip for Sales Table -->
+      <div class="table-summary-strip" id="salesTopSummary"></div>
+
       <!-- Daily / Monthly Summary Table with Grand Total -->
-      <div class="table-wrap" style="margin-top:10px;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -1633,8 +1875,8 @@
         </div>
       </div>
 
-      <div style="padding:0 22px 12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-        <strong style="font-family:'Prompt',sans-serif; font-size:0.94rem; color:var(--green-950);">📋 ตารางสรุปยอดโอนโบนัสแยกตามบัญชีสมาชิก</strong>
+      <div class="filter-toolbar">
+        <input type="search" id="payoutSearchInput" class="toolbar-search" placeholder="🔍 ค้นหาผู้แนะนำ, รหัส CHLO-..., ชื่อธนาคาร หรือเลขบัญชีรับโอน..." />
         <div class="filter-pills" id="payoutStatusFilters">
           <button type="button" class="filter-pill active" data-payout-filter="all">ทั้งหมด</button>
           <button type="button" class="filter-pill" data-payout-filter="approved">🟢 ค้างจ่าย (พร้อมโอน)</button>
@@ -1642,6 +1884,7 @@
           <button type="button" class="filter-pill" data-payout-filter="paid">🔵 จ่ายแล้ว</button>
         </div>
       </div>
+      <div class="table-summary-strip" id="payoutTopSummary"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1662,13 +1905,16 @@
         </table>
       </div>
     </section>
+    </div>
 
+    <!-- ==================== VIEW 2: STOCK & INVENTORY ==================== -->
+    <div class="admin-view" id="view-stock">
     <!-- Real-Time Inventory & Minimum Stock Alert Report -->
     <section class="panel" id="stockReportPanel">
       <div class="panel-head">
         <div>
           <h2>📦 รายงานสต็อกสินค้า & แจ้งเตือนสต็อกขั้นต่ำ (Minimum Stock Alert)</h2>
-          <small>ตัดสต็อกอัตโนมัติเมื่อมีคำสั่งซื้อ แจ้งเตือนทันทีเมื่อคงเหลือต่ำกว่าหรือเท่ากับขั้นต่ำ (ค่าเริ่มต้น 10 ชิ้น) และกดแก้ไขได้ทันที</small>
+          <small>สต็อกคงเหลือเรียลไทม์ ตัดสต็อกอัตโนมัติเมื่อมีคำสั่งซื้อ แจ้งเตือนเมื่อต่ำกว่าขั้นต่ำ (ค่าเริ่มต้น 10 ชิ้น) พร้อมคำนวณมูลค่าสต็อกรวม</small>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <button type="button" class="btn btn-xs btn-ai-magic" id="openExcelImportStockBtn" style="padding:7px 14px; font-size:0.8rem;">📥 นำเข้า Excel / AI สร้างสต็อก</button>
@@ -1701,15 +1947,21 @@
         <button type="button" class="btn btn-xs btn-ship" id="jumpLowStockFilterBtn">ดูเฉพาะสินค้าใกล้หมด →</button>
       </div>
 
-      <div style="padding:14px 22px 10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <!-- Stock Search + Category + Status Filter Toolbar (Inventory snapshot: search & category instead of date range) -->
+      <div class="filter-toolbar" style="margin-top:12px;">
+        <input type="search" id="stockSearchInput" class="toolbar-search" placeholder="🔍 ค้นหาชื่อสินค้า, รหัส SKU หรือหมวดหมู่..." />
+        <select id="stockCategoryFilter" class="toolbar-select" aria-label="กรองตามหมวดหมู่สินค้า">
+          <option value="all">ทุกหมวดหมู่สินค้า</option>
+        </select>
         <div class="filter-pills" id="stockFilters">
           <button type="button" class="filter-pill active" data-stock-filter="all">ทั้งหมด</button>
           <button type="button" class="filter-pill" data-stock-filter="low">⚠️ ใกล้หมด / หมดสต็อก</button>
           <button type="button" class="filter-pill" data-stock-filter="healthy">🟢 สต็อกปกติ</button>
           <button type="button" class="filter-pill" data-stock-filter="hidden">⚪ ซ่อนชั่วคราว</button>
         </div>
-        <small style="color:var(--ink-500);">กดปุ่ม ✏️ แก้ไขสต็อก เพื่อปรับยอดคงเหลือหรือค่า Minimum Stock ได้ทันที</small>
       </div>
+
+      <div class="table-summary-strip" id="stockTopSummary"></div>
 
       <div class="table-wrap">
         <table>
@@ -1719,26 +1971,56 @@
               <th>หมวดหมู่</th>
               <th>ราคาขาย</th>
               <th>คงเหลือ / ระดับสต็อก</th>
+              <th>มูลค่าสต็อก</th>
               <th>ขั้นต่ำแจ้งเตือน (Min)</th>
               <th>สถานะสต็อก</th>
               <th>จัดการสต็อก</th>
             </tr>
           </thead>
           <tbody id="stockReportBody">
-            <tr><td colspan="7" class="empty-state">กำลังโหลดรายงานสต็อก...</td></tr>
+            <tr><td colspan="8" class="empty-state">กำลังโหลดรายงานสต็อก...</td></tr>
           </tbody>
+          <tfoot id="stockReportFoot"></tfoot>
         </table>
       </div>
     </section>
+    </div>
 
+    <!-- ==================== VIEW 3: REFERRER LEADERBOARD ==================== -->
+    <div class="admin-view" id="view-referrers">
     <!-- Referrer Leaderboard -->
-    <section class="panel">
+    <section class="panel" id="leaderboardPanel">
       <div class="panel-head">
         <div>
           <h2>🏆 ตารางสรุปยอดผู้แนะนำ (Referrer Leaderboard & Payouts)</h2>
-          <small>แสดงจำนวนคลิก ออเดอร์ ขวดที่ขายได้ และยอดค่าแนะนำแยกตามรหัสผู้แนะนำ</small>
+          <small>ค้นหาตามรหัสผู้แนะนำ/ชื่อ/บัญชี หรือกรองตามช่วงวันที่ (Date-to-Date) เพื่อสรุปยอดคลิก ออเดอร์ และค่าคอมมิชชั่นทุกรอบจ่าย</small>
         </div>
       </div>
+
+      <div class="filter-toolbar">
+        <input type="search" id="refSearchInput" class="toolbar-search" placeholder="🔍 ค้นหาชื่อผู้แนะนำ, รหัสแนะนำ (CHLO-...), เบอร์โทร หรือเลขบัญชี..." />
+        <div class="date-range-group">
+          <label for="refDateFrom">📅 ช่วงวันที่:</label>
+          <input type="date" id="refDateFrom" aria-label="วันที่เริ่มต้นยอดผู้แนะนำ" />
+          <span>ถึง</span>
+          <input type="date" id="refDateTo" aria-label="วันที่สิ้นสุดยอดผู้แนะนำ" />
+        </div>
+        <div class="preset-pills" id="refDatePresets">
+          <button type="button" class="preset-pill" data-preset="today">วันนี้</button>
+          <button type="button" class="preset-pill" data-preset="7d">7 วัน</button>
+          <button type="button" class="preset-pill" data-preset="month">เดือนนี้</button>
+          <button type="button" class="preset-pill clear-btn" data-preset="clear">ล้าง</button>
+        </div>
+        <div class="filter-pills" id="refKycFilters">
+          <button type="button" class="filter-pill active" data-ref-kyc="all">ทุกสถานะ KYC</button>
+          <button type="button" class="filter-pill" data-ref-kyc="verified">✓ KYC ผ่าน</button>
+          <button type="button" class="filter-pill" data-ref-kyc="pending">⏳ รอตรวจ KYC</button>
+          <button type="button" class="filter-pill" data-ref-kyc="unverified">ยังไม่ยืนยัน</button>
+        </div>
+      </div>
+
+      <div class="table-summary-strip" id="refTopSummary"></div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -1758,27 +2040,57 @@
           <tbody id="leaderboardBody">
             <tr><td colspan="10" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
+          <tfoot id="leaderboardFoot"></tfoot>
         </table>
       </div>
     </section>
+    </div>
 
+    <!-- ==================== VIEW 4: ORDERS & ATTRIBUTION ==================== -->
+    <div class="admin-view" id="view-orders">
     <!-- Orders & Attribution Management -->
-    <section class="panel">
+    <section class="panel" id="ordersPanel">
       <div class="panel-head">
         <div>
-          <h2>📦 รายการสั่งซื้อทั้งหมดและการอนุมัติค่าแนะนำ (Orders & Attribution Log)</h2>
-          <small>กดอนุมัติจัดส่งหรือบันทึกการโอนค่าแนะนำได้ทันทีจากตารางนี้</small>
+          <h2>🧾 รายการสั่งซื้อทั้งหมดและการอนุมัติค่าแนะนำ (Orders & Attribution Log)</h2>
+          <small>ค้นหาออเดอร์ กรองตามช่วงวันที่ อัปเดตการจัดส่ง พิมพ์ใบปะหน้า ใบเสร็จ/ใบกำกับภาษี และอนุมัติค่าแนะนำได้ทันที</small>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <button type="button" class="btn btn-xs btn-print" id="batchPrintLabelsBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์ใบปะหน้าทั้งหมด (ตามตัวกรอง)</button>
-          <div class="filter-pills" id="orderFilters">
-            <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
-            <button type="button" class="filter-pill" data-filter="referral">ผ่านลิงก์แนะนำ</button>
-            <button type="button" class="filter-pill" data-filter="organic">ซื้อตรง</button>
-            <button type="button" class="filter-pill" data-filter="blocked">กันแนะนำตัวเอง</button>
-          </div>
+          <a href="/api/export.csv" id="exportCsvLink" class="btn btn-xs btn-receipt" style="padding:7px 14px; font-size:0.8rem;">⬇️ Export ออเดอร์ (.CSV)</a>
         </div>
       </div>
+
+      <div class="filter-toolbar">
+        <input type="search" id="orderSearchInput" class="toolbar-search" placeholder="🔍 ค้นหาเลขที่ออเดอร์ (ORD-...), ชื่อลูกค้า, เบอร์โทร, รหัสแนะนำ, สินค้า หรือเลขพัสดุ..." />
+        <div class="date-range-group">
+          <label for="orderDateFrom">📅 ช่วงวันที่:</label>
+          <input type="date" id="orderDateFrom" aria-label="วันที่เริ่มต้นรายการสั่งซื้อ" />
+          <span>ถึง</span>
+          <input type="date" id="orderDateTo" aria-label="วันที่สิ้นสุดรายการสั่งซื้อ" />
+        </div>
+        <div class="preset-pills" id="orderDatePresets">
+          <button type="button" class="preset-pill" data-preset="today">วันนี้</button>
+          <button type="button" class="preset-pill" data-preset="7d">7 วัน</button>
+          <button type="button" class="preset-pill" data-preset="month">เดือนนี้</button>
+          <button type="button" class="preset-pill clear-btn" data-preset="clear">ล้าง</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="filter-pills" id="orderFilters">
+          <button type="button" class="filter-pill active" data-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-filter="referral">ผ่านลิงก์แนะนำ</button>
+          <button type="button" class="filter-pill" data-filter="organic">ซื้อตรง</button>
+          <button type="button" class="filter-pill" data-filter="blocked">กันแนะนำตัวเอง</button>
+          <button type="button" class="filter-pill" data-filter="pending_ship">📦 รอจัดส่ง</button>
+          <button type="button" class="filter-pill" data-filter="shipped">🚚 กำลังจัดส่ง</button>
+          <button type="button" class="filter-pill" data-filter="delivered">✓ จัดส่งสำเร็จ</button>
+        </div>
+      </div>
+
+      <div class="table-summary-strip" id="ordersTopSummary"></div>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -1786,6 +2098,7 @@
               <th>เลขที่ออเดอร์ / เวลา</th>
               <th>ลูกค้า & การชำระเงิน</th>
               <th>แพ็กเกจ</th>
+              <th>ยอดสุทธิ</th>
               <th>รหัสแนะนำ / คูปอง</th>
               <th>ส่วนลดเพื่อน</th>
               <th>ค่าแนะนำ</th>
@@ -1795,11 +2108,13 @@
             </tr>
           </thead>
           <tbody id="ordersBody">
-            <tr><td colspan="9" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
+            <tr><td colspan="10" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
+          <tfoot id="ordersFoot"></tfoot>
         </table>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- Member Management Modal (Search, Edit Info/KYC/Bank, Reset & Validate Password) -->
@@ -1910,6 +2225,7 @@
             <tbody id="membersTableBody">
               <tr><td colspan="6" class="empty-state">กำลังโหลดรายชื่อสมาชิก...</td></tr>
             </tbody>
+            <tfoot id="membersTableFoot"></tfoot>
           </table>
         </div>
 
@@ -2531,6 +2847,101 @@
       }
     }
 
+    // --- Main Menu Tab Navigation & Date-to-Date Helpers ---
+    let currentAdminView = 'dashboard';
+
+    function switchAdminView(viewName, updateHash = true) {
+      const valid = ['dashboard', 'orders', 'referrers', 'stock'];
+      const target = valid.includes(viewName) ? viewName : 'dashboard';
+      currentAdminView = target;
+      document.querySelectorAll('.admin-view').forEach((v) => {
+        v.classList.toggle('active', v.id === `view-${target}`);
+      });
+      document.querySelectorAll('#adminMainNav .admin-nav-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.view === target);
+      });
+      if (updateHash && window.history && window.history.replaceState) {
+        const nextHash = target === 'dashboard' ? '' : `#${target}`;
+        window.history.replaceState({}, '', window.location.pathname + window.location.search + nextHash);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('adminMainNav').addEventListener('click', (e) => {
+      const tab = e.target.closest('button[data-view]');
+      if (!tab) return;
+      closeProductModal();
+      closeMemberModal();
+      switchAdminView(tab.dataset.view);
+    });
+
+    function getReferenceTodayStr() {
+      if (latestData && latestData.summary && latestData.summary.todayDate) {
+        return latestData.summary.todayDate;
+      }
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function inDateRange(createdAt, dateFrom, dateTo) {
+      if (!dateFrom && !dateTo) return true;
+      const day = String(createdAt || '').slice(0, 10);
+      if (!day) return false;
+      if (dateFrom && day < dateFrom) return false;
+      if (dateTo && day > dateTo) return false;
+      return true;
+    }
+
+    function wireDatePresets(presetsId, fromId, toId, onChange) {
+      const fromEl = document.getElementById(fromId);
+      const toEl = document.getElementById(toId);
+      const box = document.getElementById(presetsId);
+      if (!fromEl || !toEl || !box) return;
+      fromEl.addEventListener('change', onChange);
+      toEl.addEventListener('change', onChange);
+      box.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-preset]');
+        if (!btn) return;
+        const p = btn.dataset.preset;
+        const todayStr = getReferenceTodayStr();
+        if (p === 'clear') {
+          fromEl.value = '';
+          toEl.value = '';
+        } else if (p === 'today') {
+          fromEl.value = todayStr;
+          toEl.value = todayStr;
+        } else if (p === '7d') {
+          const d = new Date(`${todayStr}T12:00:00`);
+          d.setDate(d.getDate() - 6);
+          const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          fromEl.value = f;
+          toEl.value = todayStr;
+        } else if (p === 'month') {
+          fromEl.value = `${todayStr.slice(0, 7)}-01`;
+          toEl.value = todayStr;
+        }
+        onChange();
+      });
+    }
+
+    function updateMainNavBadges() {
+      if (!latestData) return;
+      const ordersCount = (latestData.orders || []).length;
+      const refCount = (latestData.leaderboard || []).length;
+      const prods = Array.isArray(latestData.products) ? latestData.products : [];
+      const lowOrOut = prods.filter((p) => p.status !== 'hidden' && Number(p.stock ?? 0) <= Number(p.minStock ?? 10)).length;
+
+      const bOrders = document.getElementById('navBadgeOrders');
+      const bRefs = document.getElementById('navBadgeReferrers');
+      const bStock = document.getElementById('navBadgeStock');
+      if (bOrders) bOrders.textContent = ordersCount;
+      if (bRefs) bRefs.textContent = refCount;
+      if (bStock) {
+        bStock.textContent = lowOrOut > 0 ? `${prods.length} (⚠️${lowOrOut})` : `${prods.length}`;
+        bStock.classList.toggle('warn', lowOrOut > 0);
+      }
+    }
+
     function renderAll() {
       const s = latestData.summary;
       document.getElementById('kpiOrders').textContent = `${s.totalOrders} ออเดอร์ (${s.totalBottles} ขวด)`;
@@ -2545,11 +2956,12 @@
       document.getElementById('pipeApproved').textContent = fmtBaht(s.approvedCommissionBaht);
       document.getElementById('pipePaid').textContent = fmtBaht(s.paidCommissionBaht);
 
+      updateMainNavBadges();
       renderSalesAnalytics();
       renderBonusPayoutDashboard();
       renderStockReport();
-      renderLeaderboard(latestData.leaderboard);
-      renderOrders(latestData.orders);
+      renderLeaderboard();
+      renderOrders();
       updateMemberManagerBadge();
       if (document.getElementById('memberManagerModal').classList.contains('open')) {
         renderMembersTable();
@@ -2633,18 +3045,24 @@
         }).join('');
       }
 
+      const payoutQ = (document.getElementById('payoutSearchInput')?.value || '').trim().toLowerCase();
       const filtered = (latestData.leaderboard || []).filter((x) => {
-        if (currentPayoutFilter === 'approved') return x.approvedBaht > 0;
-        if (currentPayoutFilter === 'pending') return x.pendingBaht > 0;
-        if (currentPayoutFilter === 'paid') return x.paidBaht > 0;
-        return x.totalEarnedBaht > 0;
+        if (currentPayoutFilter === 'approved' && !(x.approvedBaht > 0)) return false;
+        if (currentPayoutFilter === 'pending' && !(x.pendingBaht > 0)) return false;
+        if (currentPayoutFilter === 'paid' && !(x.paidBaht > 0)) return false;
+        if (currentPayoutFilter === 'all' && !(x.totalEarnedBaht > 0)) return false;
+        if (!payoutQ) return true;
+        const hay = [x.name, x.code, x.contact, x.bankName, x.bankAccountNumber, x.bankAccountName, x.promptpay].join(' ').toLowerCase();
+        return hay.includes(payoutQ);
       });
 
       const tbody = document.getElementById('payoutSummaryBody');
       const tfoot = document.getElementById('payoutSummaryFoot');
+      const topStrip = document.getElementById('payoutTopSummary');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีรายการโบนัสในสถานะที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีรายการโบนัสในเงื่อนไขที่ค้นหาหรือเลือก</td></tr>';
         tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 บัญชี</strong></span>`;
         return;
       }
 
@@ -2681,6 +3099,16 @@
         `;
       }).join('');
 
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">แสดง <strong>${filtered.length} บัญชี</strong></span>
+          <span class="summary-chip gold">รอปลดล็อก <strong>${fmtBaht(sPen)}</strong></span>
+          <span class="summary-chip accent">พร้อมโอน <strong>${fmtBaht(sApp)}</strong></span>
+          <span class="summary-chip blue">จ่ายแล้ว <strong>${fmtBaht(sPaid)}</strong></span>
+          <span class="summary-chip">รวมสะสม <strong>${fmtBaht(sTot)}</strong></span>
+        `;
+      }
+
       tfoot.innerHTML = `
         <tr>
           <td colspan="2">รวมยอดโบนัสทั้งหมด (${filtered.length} บัญชี)</td>
@@ -2692,6 +3120,8 @@
         </tr>
       `;
     }
+
+    document.getElementById('payoutSearchInput').addEventListener('input', renderBonusPayoutDashboard);
 
     document.getElementById('payoutStatusFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-payout-filter]');
@@ -2802,24 +3232,54 @@
         alertBar.classList.remove('show');
       }
 
+      // Sync category dropdown options dynamically
+      const catSel = document.getElementById('stockCategoryFilter');
+      if (catSel) {
+        const prevCat = catSel.value || 'all';
+        const uniqueCats = [...new Set(products.map((p) => p.category).filter(Boolean))];
+        catSel.innerHTML = '<option value="all">ทุกหมวดหมู่สินค้า</option>' +
+          uniqueCats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        catSel.value = uniqueCats.includes(prevCat) ? prevCat : 'all';
+      }
+
+      const stockQ = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
+      const stockCat = catSel ? catSel.value : 'all';
+
       const filtered = products.filter((p) => {
         const st = Number(p.stock ?? 0);
         const min = Number(p.minStock ?? 10);
-        if (currentStockFilter === 'low') return p.status !== 'hidden' && st <= min;
-        if (currentStockFilter === 'healthy') return p.status !== 'hidden' && st > min;
-        if (currentStockFilter === 'hidden') return p.status === 'hidden';
-        return true;
+        if (currentStockFilter === 'low' && !(p.status !== 'hidden' && st <= min)) return false;
+        if (currentStockFilter === 'healthy' && !(p.status !== 'hidden' && st > min)) return false;
+        if (currentStockFilter === 'hidden' && p.status !== 'hidden') return false;
+        if (stockCat !== 'all' && p.category !== stockCat) return false;
+        if (!stockQ) return true;
+        const hay = [p.name, p.sku, p.id, p.category, p.sub].join(' ').toLowerCase();
+        return hay.includes(stockQ);
       });
 
       const tbody = document.getElementById('stockReportBody');
+      const tfoot = document.getElementById('stockReportFoot');
+      const topStrip = document.getElementById('stockTopSummary');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีรายการสินค้าในตัวกรองสต็อกนี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ไม่มีรายการสินค้าที่ตรงกับคำค้นหาหรือตัวกรองสต็อกนี้</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 รายการ</strong></span>`;
         return;
       }
+
+      let sumStockUnits = 0, sumStockValue = 0, sumMinStock = 0, sumPrice = 0, lowCountFiltered = 0;
 
       tbody.innerHTML = filtered.map((p) => {
         const st = Number(p.stock ?? 0);
         const min = Number(p.minStock ?? 10);
+        const price = Number(p.price ?? 0);
+        const stockVal = price * st;
+        sumStockUnits += st;
+        sumStockValue += stockVal;
+        sumMinStock += min;
+        sumPrice += price;
+        if (p.status !== 'hidden' && st <= min) lowCountFiltered += 1;
+
         const pct = Math.min(100, Math.round((st / Math.max(min * 3, 30)) * 100));
         let statusBadge = '<span class="badge b-delivered">✓ สต็อกปกติ</span>';
         let meterColor = '#197445';
@@ -2845,12 +3305,13 @@
               </div>
             </td>
             <td><span class="badge b-none">${esc(p.category || '-')}</span></td>
-            <td><strong>${fmtBaht(p.price || 0)}</strong></td>
+            <td><strong>${fmtBaht(price)}</strong></td>
             <td>
-              <strong style="font-family:'Prompt',sans-serif; font-size:1rem; color:${meterColor};">${st} ชิ้น</strong>
+              <strong style="font-family:'Prompt',sans-serif; font-size:1rem; color:${meterColor};">${st.toLocaleString('th-TH')} ชิ้น</strong>
               <div class="stock-meter"><div class="stock-meter-fill" style="width:${pct}%; background:${meterColor};"></div></div>
             </td>
-            <td><strong>${min} ชิ้น</strong></td>
+            <td><strong style="color:var(--green-800);">${fmtBaht(stockVal)}</strong></td>
+            <td><strong>${min.toLocaleString('th-TH')} ชิ้น</strong></td>
             <td>${statusBadge}</td>
             <td>
               <div class="actions-cell">
@@ -2860,7 +3321,34 @@
           </tr>
         `;
       }).join('');
+
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">แสดง <strong>${filtered.length} / ${products.length} รายการ</strong></span>
+          <span class="summary-chip accent">สต็อกคงเหลือรวม <strong>${sumStockUnits.toLocaleString('th-TH')} ชิ้น</strong></span>
+          <span class="summary-chip blue">มูลค่าสต็อกรวม <strong>${fmtBaht(sumStockValue)}</strong></span>
+          <span class="summary-chip gold">ใกล้หมด/หมดในรายการนี้ <strong>${lowCountFiltered} รายการ</strong></span>
+        `;
+      }
+
+      if (tfoot) {
+        const avgPrice = Math.round(sumPrice / filtered.length);
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2">รวมสต็อกทั้งหมด (${filtered.length} รายการสินค้า)</td>
+            <td>เฉลี่ย ${fmtBaht(avgPrice)}</td>
+            <td>${sumStockUnits.toLocaleString('th-TH')} ชิ้น</td>
+            <td>${fmtBaht(sumStockValue)}</td>
+            <td>${sumMinStock.toLocaleString('th-TH')} ชิ้น</td>
+            <td>${lowCountFiltered > 0 ? `⚠️ ต่ำกว่าเกณฑ์ ${lowCountFiltered}` : '✓ ปกติทั้งหมด'}</td>
+            <td></td>
+          </tr>
+        `;
+      }
     }
+
+    document.getElementById('stockSearchInput').addEventListener('input', renderStockReport);
+    document.getElementById('stockCategoryFilter').addEventListener('change', renderStockReport);
 
     document.getElementById('stockFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-stock-filter]');
@@ -3407,12 +3895,57 @@
     function renderSalesAnalytics() {
       if (!latestData) return;
       const s = latestData.summary || {};
+      const dateFrom = document.getElementById('salesDateFrom')?.value || '';
+      const dateTo = document.getElementById('salesDateTo')?.value || '';
+      const hasRange = Boolean(dateFrom || dateTo);
+
       const today = s.todaySales || { orders: 0, bottles: 0, netBaht: 0 };
       const month = s.monthSales || { orders: 0, bottles: 0, netBaht: 0 };
-      const totalGross = s.totalGrossSalesBaht || 0;
-      const totalNet = s.totalNetSalesBaht || 0;
-      const totalDisc = s.totalCouponDiscountBaht || 0;
-      const totalComm = (s.pendingCommissionBaht || 0) + (s.approvedCommissionBaht || 0) + (s.paidCommissionBaht || 0);
+
+      // Build daily & monthly breakdown dynamically when Date-to-Date filter is active
+      let rows = [];
+      let totalGross = 0, totalNet = 0, totalDisc = 0, totalComm = 0, totalOrders = 0, totalBottles = 0;
+
+      if (hasRange) {
+        const map = {};
+        (latestData.orders || []).forEach((o) => {
+          if (o.order_status === 'cancelled') return;
+          if (!inDateRange(o.created_at, dateFrom, dateTo)) return;
+          const dayKey = String(o.created_at || '').slice(0, 10) || s.todayDate || '';
+          const periodKey = currentSalesPeriod === 'monthly' ? dayKey.slice(0, 7) : dayKey;
+          const gross = Number(o.gross_baht || 0);
+          const disc = Number(o.coupon_discount_baht || 0);
+          const net = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, gross - disc));
+          const comm = o.commission_status !== 'cancelled' ? Number(o.referrer_commission_baht || 0) : 0;
+          const btl = Number(o.bottles || 0);
+          if (!map[periodKey]) {
+            map[periodKey] = { period: periodKey, orders: 0, bottles: 0, grossBaht: 0, discountBaht: 0, netBaht: 0, commissionBaht: 0 };
+          }
+          map[periodKey].orders += 1;
+          map[periodKey].bottles += btl;
+          map[periodKey].grossBaht += gross;
+          map[periodKey].discountBaht += disc;
+          map[periodKey].netBaht += net;
+          map[periodKey].commissionBaht += comm;
+          totalOrders += 1;
+          totalBottles += btl;
+          totalGross += gross;
+          totalDisc += disc;
+          totalNet += net;
+          totalComm += comm;
+        });
+        rows = Object.values(map).sort((a, b) => b.period.localeCompare(a.period));
+      } else {
+        const breakdown = latestData.salesBreakdown || { daily: [], monthly: [] };
+        rows = currentSalesPeriod === 'monthly' ? (breakdown.monthly || []) : (breakdown.daily || []);
+        totalGross = s.totalGrossSalesBaht || 0;
+        totalNet = s.totalNetSalesBaht || 0;
+        totalDisc = s.totalCouponDiscountBaht || 0;
+        totalComm = (s.pendingCommissionBaht || 0) + (s.approvedCommissionBaht || 0) + (s.paidCommissionBaht || 0);
+        totalOrders = rows.reduce((a, r) => a + r.orders, 0);
+        totalBottles = rows.reduce((a, r) => a + r.bottles, 0);
+      }
+
       const netAfterComm = Math.max(0, totalNet - totalComm);
 
       document.getElementById('revTodayLabel').textContent = `📅 ยอดขายสุทธิวันนี้ (${formatThaiPeriod(s.todayDate, 'daily')})`;
@@ -3423,60 +3956,78 @@
       document.getElementById('revMonthVal').textContent = fmtBaht(month.netBaht);
       document.getElementById('revMonthSub').textContent = `${month.orders} ออเดอร์ • ${month.bottles} ขวด`;
 
+      const revTotalLbl = document.getElementById('revTotalLabel');
+      if (revTotalLbl) {
+        revTotalLbl.textContent = hasRange
+          ? `💰 ยอดขายสุทธิช่วงที่เลือก (${dateFrom || 'เริ่มต้น'} ถึง ${dateTo || 'ปัจจุบัน'})`
+          : '💰 ยอดขายสุทธิรวมทั้งหมด (Grand Total)';
+      }
       document.getElementById('revTotalVal').textContent = fmtBaht(totalNet);
       document.getElementById('revTotalSub').textContent = `ยอดก่อนส่วนลด ${fmtBaht(totalGross)} • คูปอง -${fmtBaht(totalDisc)} • หลังค่าแนะนำ ${fmtBaht(netAfterComm)}`;
 
-      const breakdown = latestData.salesBreakdown || { daily: [], monthly: [] };
-      const rows = currentSalesPeriod === 'monthly' ? (breakdown.monthly || []) : (breakdown.daily || []);
       document.getElementById('salesPeriodColHead').textContent = currentSalesPeriod === 'monthly' ? 'เดือน' : 'วันที่';
 
-      // Build 7-day or 6-month chart series (chronological left -> right)
+      // Build chart series
       const byPeriod = {};
       rows.forEach((r) => { byPeriod[r.period] = r; });
       const chartSeries = [];
-      const baseDate = s.todayDate ? new Date(`${s.todayDate}T12:00:00`) : new Date();
-      if (currentSalesPeriod === 'daily') {
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(baseDate);
-          d.setDate(d.getDate() - i);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (hasRange && rows.length > 0) {
+        [...rows].reverse().slice(-14).forEach((r) => {
           chartSeries.push({
-            label: formatThaiPeriod(key, 'daily'),
-            netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
-            orders: byPeriod[key] ? byPeriod[key].orders : 0
+            label: formatThaiPeriod(r.period, currentSalesPeriod),
+            netBaht: r.netBaht,
+            orders: r.orders
           });
-        }
+        });
       } else {
-        for (let i = 5; i >= 0; i--) {
-          const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          chartSeries.push({
-            label: formatThaiPeriod(key, 'monthly'),
-            netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
-            orders: byPeriod[key] ? byPeriod[key].orders : 0
-          });
+        const baseDate = s.todayDate ? new Date(`${s.todayDate}T12:00:00`) : new Date();
+        if (currentSalesPeriod === 'daily') {
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date(baseDate);
+            d.setDate(d.getDate() - i);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            chartSeries.push({
+              label: formatThaiPeriod(key, 'daily'),
+              netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
+              orders: byPeriod[key] ? byPeriod[key].orders : 0
+            });
+          }
+        } else {
+          for (let i = 5; i >= 0; i--) {
+            const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            chartSeries.push({
+              label: formatThaiPeriod(key, 'monthly'),
+              netBaht: byPeriod[key] ? byPeriod[key].netBaht : 0,
+              orders: byPeriod[key] ? byPeriod[key].orders : 0
+            });
+          }
         }
       }
 
       const maxVal = Math.max(1, ...chartSeries.map((c) => c.netBaht));
-      document.getElementById('salesChartBars').innerHTML = chartSeries.map((c) => {
-        const pct = c.netBaht > 0 ? Math.max(12, Math.round((c.netBaht / maxVal) * 100)) : 4;
-        return `
-          <div class="chart-bar-col" title="${esc(c.label)}: ${fmtBaht(c.netBaht)} (${c.orders} ออเดอร์)">
-            <div class="chart-bar-val">${c.netBaht > 0 ? fmtBaht(c.netBaht) : '฿0'}</div>
-            <div class="chart-bar-track">
-              <div class="chart-bar-fill ${c.netBaht === 0 ? 'zero' : ''}" style="height:${pct}%;"></div>
-            </div>
-            <div class="chart-bar-lbl">${esc(c.label)}</div>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('salesChartBars').innerHTML = chartSeries.length
+        ? chartSeries.map((c) => {
+            const pct = c.netBaht > 0 ? Math.max(12, Math.round((c.netBaht / maxVal) * 100)) : 4;
+            return `
+              <div class="chart-bar-col" title="${esc(c.label)}: ${fmtBaht(c.netBaht)} (${c.orders} ออเดอร์)">
+                <div class="chart-bar-val">${c.netBaht > 0 ? fmtBaht(c.netBaht) : '฿0'}</div>
+                <div class="chart-bar-track">
+                  <div class="chart-bar-fill ${c.netBaht === 0 ? 'zero' : ''}" style="height:${pct}%;"></div>
+                </div>
+                <div class="chart-bar-lbl">${esc(c.label)}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div style="width:100%; text-align:center; color:var(--ink-500); font-size:0.86rem; align-self:center;">ไม่พบยอดขายในช่วงวันที่ที่เลือก</div>';
 
+      const topStrip = document.getElementById('salesTopSummary');
       const tbody = document.getElementById('salesSummaryBody');
       const tfoot = document.getElementById('salesSummaryFoot');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีข้อมูลยอดขายในช่วงเวลานี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">ยังไม่มีข้อมูลยอดขายในช่วงวันที่ที่เลือก</td></tr>';
         tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 ช่วงเวลา</strong></span>`;
         return;
       }
 
@@ -3503,19 +4054,33 @@
         `;
       }).join('');
 
+      const sumAfter = Math.max(0, sumNet - sumComm);
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">รวม <strong>${rows.length} ${currentSalesPeriod === 'monthly' ? 'เดือน' : 'วัน'}</strong></span>
+          <span class="summary-chip">ออเดอร์รวม <strong>${sumOrders} (${sumBottles} ขวด)</strong></span>
+          <span class="summary-chip accent">ยอดขายสุทธิ <strong>${fmtBaht(sumNet)}</strong></span>
+          <span class="summary-chip gold">ส่วนลดคูปอง <strong>-${fmtBaht(sumDisc)}</strong></span>
+          <span class="summary-chip blue">ค่าแนะนำ <strong>${fmtBaht(sumComm)}</strong></span>
+          <span class="summary-chip">สุทธิหลังค่าแนะนำ <strong>${fmtBaht(sumAfter)}</strong></span>
+        `;
+      }
+
       tfoot.innerHTML = `
         <tr>
-          <td>รวมทั้งหมด (Grand Total)</td>
+          <td>รวมทั้งหมด (${rows.length} รายการ)</td>
           <td>${sumOrders} ออเดอร์</td>
           <td>${sumBottles} ขวด</td>
           <td>${fmtBaht(sumGross)}</td>
           <td>-${fmtBaht(sumDisc)}</td>
           <td>${fmtBaht(sumNet)}</td>
           <td>${fmtBaht(sumComm)}</td>
-          <td>${fmtBaht(Math.max(0, sumNet - sumComm))}</td>
+          <td>${fmtBaht(sumAfter)}</td>
         </tr>
       `;
     }
+
+    wireDatePresets('salesDatePresets', 'salesDateFrom', 'salesDateTo', renderSalesAnalytics);
 
     document.getElementById('salesPeriodTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-sales-period]');
@@ -3548,19 +4113,91 @@
       window.print();
     });
 
-    function renderLeaderboard(list) {
+    let currentRefKycFilter = 'all';
+
+    function renderLeaderboard() {
+      if (!latestData) return;
       const tbody = document.getElementById('leaderboardBody');
+      const tfoot = document.getElementById('leaderboardFoot');
+      const topStrip = document.getElementById('refTopSummary');
+
+      const refQ = (document.getElementById('refSearchInput')?.value || '').trim().toLowerCase();
+      const dateFrom = document.getElementById('refDateFrom')?.value || '';
+      const dateTo = document.getElementById('refDateTo')?.value || '';
+      const hasRange = Boolean(dateFrom || dateTo);
+
+      let sourceList = (latestData.leaderboard || []).map((r) => ({ ...r }));
+
+      // If Date-to-Date range is specified, recompute clicks/orders/commissions accurately within range
+      if (hasRange) {
+        const byCode = {};
+        sourceList.forEach((r) => {
+          byCode[r.code] = {
+            ...r,
+            clicks: 0,
+            orders: 0,
+            bottles: 0,
+            pendingBaht: 0,
+            approvedBaht: 0,
+            paidBaht: 0,
+            totalEarnedBaht: 0,
+            blockedAttempts: 0
+          };
+        });
+        const clicksArr = latestData.clicks || latestData.recentClicks || [];
+        clicksArr.forEach((c) => {
+          if (!inDateRange(c.created_at, dateFrom, dateTo)) return;
+          if (byCode[c.referral_code]) byCode[c.referral_code].clicks += 1;
+        });
+        (latestData.orders || []).forEach((o) => {
+          if (!o.referral_code || !inDateRange(o.created_at, dateFrom, dateTo)) return;
+          const entry = byCode[o.referral_code];
+          if (!entry) return;
+          if (o.self_referral_blocked) { entry.blockedAttempts += 1; return; }
+          if (o.order_status === 'cancelled') return;
+          entry.orders += 1;
+          entry.bottles += Number(o.bottles || 0);
+          if (o.commission_status === 'pending') entry.pendingBaht += Number(o.referrer_commission_baht || 0);
+          else if (o.commission_status === 'approved') entry.approvedBaht += Number(o.referrer_commission_baht || 0);
+          else if (o.commission_status === 'paid') entry.paidBaht += Number(o.referrer_commission_baht || 0);
+          entry.totalEarnedBaht = entry.pendingBaht + entry.approvedBaht + entry.paidBaht;
+        });
+        sourceList = Object.values(byCode)
+          .filter((r) => r.clicks > 0 || r.orders > 0 || r.blockedAttempts > 0 || r.totalEarnedBaht > 0)
+          .sort((a, b) => (b.totalEarnedBaht - a.totalEarnedBaht) || (b.orders - a.orders) || (b.clicks - a.clicks));
+      }
+
+      const list = sourceList.filter((r) => {
+        if (currentRefKycFilter !== 'all' && (r.kycStatus || 'unverified') !== currentRefKycFilter) return false;
+        if (!refQ) return true;
+        const hay = [r.code, r.name, r.contact, r.bankName, r.bankAccountNumber, r.bankAccountName, r.promptpay].join(' ').toLowerCase();
+        return hay.includes(refQ);
+      });
+
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ยังไม่มีข้อมูลผู้แนะนำ ลองสร้างลิงก์จากหน้าเซลล์เพจได้เลยครับ</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ไม่พบข้อมูลผู้แนะนำที่ตรงกับคำค้นหาหรือช่วงวันที่ที่เลือก</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 ผู้แนะนำ</strong></span>`;
         return;
       }
+
       const kycMap = {
         verified: ['✓ KYC ผ่าน', 'b-delivered'],
         pending: ['⏳ รอตรวจ KYC', 'b-pending'],
         rejected: ['✕ ไม่ผ่าน KYC', 'b-cancelled'],
         unverified: ['ยังไม่ยืนยัน KYC', 'b-none']
       };
+
+      let sClicks = 0, sOrders = 0, sBottles = 0, sPending = 0, sApproved = 0, sPaid = 0, sTotal = 0;
+
       tbody.innerHTML = list.map((r) => {
+        sClicks += Number(r.clicks || 0);
+        sOrders += Number(r.orders || 0);
+        sBottles += Number(r.bottles || 0);
+        sPending += Number(r.pendingBaht || 0);
+        sApproved += Number(r.approvedBaht || 0);
+        sPaid += Number(r.paidBaht || 0);
+        sTotal += Number(r.totalEarnedBaht || 0);
         const [kLbl, kCls] = kycMap[r.kycStatus || 'unverified'] || kycMap.unverified;
         return `
         <tr>
@@ -3587,7 +4224,44 @@
         </tr>
       `;
       }).join('');
+
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">แสดง <strong>${list.length} ผู้แนะนำ</strong>${hasRange ? ` (${dateFrom || 'เริ่มต้น'} ถึง ${dateTo || 'ปัจจุบัน'})` : ''}</span>
+          <span class="summary-chip">คลิกรวม <strong>${sClicks.toLocaleString('th-TH')}</strong></span>
+          <span class="summary-chip">ออเดอร์รวม <strong>${sOrders.toLocaleString('th-TH')} (${sBottles.toLocaleString('th-TH')} ขวด)</strong></span>
+          <span class="summary-chip gold">รออนุมัติ <strong>${fmtBaht(sPending)}</strong></span>
+          <span class="summary-chip accent">พร้อมโอน <strong>${fmtBaht(sApproved)}</strong></span>
+          <span class="summary-chip blue">โอนแล้ว <strong>${fmtBaht(sPaid)}</strong></span>
+          <span class="summary-chip">ยอดสะสมรวม <strong>${fmtBaht(sTotal)}</strong></span>
+        `;
+      }
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="3">รวมยอดผู้แนะนำทั้งหมด (${list.length} รายการ)</td>
+            <td>${sClicks.toLocaleString('th-TH')}</td>
+            <td>${sOrders.toLocaleString('th-TH')}</td>
+            <td>${sBottles.toLocaleString('th-TH')} ขวด</td>
+            <td>${fmtBaht(sPending)}</td>
+            <td>${fmtBaht(sApproved)}</td>
+            <td>${fmtBaht(sPaid)}</td>
+            <td>${fmtBaht(sTotal)}</td>
+          </tr>
+        `;
+      }
     }
+
+    document.getElementById('refSearchInput').addEventListener('input', renderLeaderboard);
+    wireDatePresets('refDatePresets', 'refDateFrom', 'refDateTo', renderLeaderboard);
+    document.getElementById('refKycFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-ref-kyc]');
+      if (!btn) return;
+      currentRefKycFilter = btn.dataset.refKyc;
+      document.querySelectorAll('#refKycFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderLeaderboard();
+    });
 
     document.getElementById('leaderboardBody').addEventListener('click', async (e) => {
       const kycBtn = e.target.closest('button[data-approve-kyc]');
@@ -3612,21 +4286,55 @@
       }
     });
 
-    function renderOrders(orders) {
-      const tbody = document.getElementById('ordersBody');
-      const filtered = orders.filter((o) => {
-        if (currentFilter === 'referral') return Boolean(o.referral_code) && !o.self_referral_blocked;
-        if (currentFilter === 'organic') return !o.referral_code;
-        if (currentFilter === 'blocked') return Boolean(o.self_referral_blocked);
-        return true;
+    function getFilteredOrders() {
+      const orders = (latestData && Array.isArray(latestData.orders)) ? latestData.orders : [];
+      const q = (document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+      const dateFrom = document.getElementById('orderDateFrom')?.value || '';
+      const dateTo = document.getElementById('orderDateTo')?.value || '';
+
+      return orders.filter((o) => {
+        if (!inDateRange(o.created_at, dateFrom, dateTo)) return false;
+        if (currentFilter === 'referral' && !(Boolean(o.referral_code) && !o.self_referral_blocked)) return false;
+        if (currentFilter === 'organic' && Boolean(o.referral_code)) return false;
+        if (currentFilter === 'blocked' && !o.self_referral_blocked) return false;
+        if (currentFilter === 'pending_ship' && o.order_status !== 'pending') return false;
+        if (currentFilter === 'shipped' && o.order_status !== 'shipped') return false;
+        if (currentFilter === 'delivered' && o.order_status !== 'delivered') return false;
+        if (!q) return true;
+        const hay = [
+          o.order_id, o.customer_name, o.customer_phone, o.customer_address,
+          o.product, o.package_name, o.referral_code, o.referrer_name,
+          o.shipping_carrier, o.tracking_number, o.payment_method
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
       });
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById('ordersBody');
+      const tfoot = document.getElementById('ordersFoot');
+      const topStrip = document.getElementById('ordersTopSummary');
+      const filtered = getFilteredOrders();
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ไม่มีรายการสั่งซื้อในตัวกรองนี้</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ไม่มีรายการสั่งซื้อที่ตรงกับคำค้นหา ช่วงวันที่ หรือตัวกรองนี้</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 ออเดอร์</strong></span>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map((o) => `
+      let sumActiveOrders = 0, sumBottles = 0, sumNet = 0, sumDisc = 0, sumComm = 0;
+
+      tbody.innerHTML = filtered.map((o) => {
+        const netVal = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, Number(o.gross_baht || 0) - Number(o.coupon_discount_baht || 0)));
+        if (o.order_status !== 'cancelled') {
+          sumActiveOrders += 1;
+          sumBottles += Number(o.bottles || 0);
+          sumNet += netVal;
+          sumDisc += Number(o.coupon_discount_baht || 0);
+          if (o.commission_status !== 'cancelled') sumComm += Number(o.referrer_commission_baht || 0);
+        }
+        return `
         <tr>
           <td>
             <strong>${esc(o.order_id)}</strong>
@@ -3639,6 +4347,10 @@
           <td>
             <strong>${o.bottles} ขวด</strong>
             <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.package_name)}</div>
+          </td>
+          <td>
+            <strong style="color:${o.order_status === 'cancelled' ? 'var(--ink-500)' : 'var(--green-800)'}; ${o.order_status === 'cancelled' ? 'text-decoration:line-through;' : ''}">${fmtBaht(netVal)}</strong>
+            ${o.gross_baht && o.coupon_discount_baht > 0 ? `<div style="font-size:0.72rem; color:var(--ink-500);">ก่อนลด ${fmtBaht(o.gross_baht)}</div>` : ''}
           </td>
           <td>
             ${o.referral_code
@@ -3679,8 +4391,40 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
+
+      const dateFrom = document.getElementById('orderDateFrom')?.value || '';
+      const dateTo = document.getElementById('orderDateTo')?.value || '';
+      const rangeBadge = (dateFrom || dateTo) ? ` (${dateFrom || 'เริ่มต้น'} ถึง ${dateTo || 'ปัจจุบัน'})` : '';
+
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">แสดง <strong>${filtered.length} ออเดอร์</strong>${rangeBadge}</span>
+          <span class="summary-chip">ขวดรวม <strong>${sumBottles.toLocaleString('th-TH')} ขวด</strong></span>
+          <span class="summary-chip accent">ยอดสุทธิรวม <strong>${fmtBaht(sumNet)}</strong></span>
+          <span class="summary-chip gold">ส่วนลดรวม <strong>${fmtBaht(sumDisc)}</strong></span>
+          <span class="summary-chip blue">ค่าแนะนำรวม <strong>${fmtBaht(sumComm)}</strong></span>
+        `;
+      }
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2">รวมทั้งหมด (${filtered.length} ออเดอร์ • ใช้งาน ${sumActiveOrders})</td>
+            <td>${sumBottles.toLocaleString('th-TH')} ขวด</td>
+            <td>${fmtBaht(sumNet)}</td>
+            <td>-</td>
+            <td>${fmtBaht(sumDisc)}</td>
+            <td>${fmtBaht(sumComm)}</td>
+            <td colspan="3">ไม่รวมออเดอร์ที่ยกเลิกในยอดเงิน</td>
+          </tr>
+        `;
+      }
     }
+
+    document.getElementById('orderSearchInput').addEventListener('input', renderOrders);
+    wireDatePresets('orderDatePresets', 'orderDateFrom', 'orderDateTo', renderOrders);
 
     // --- Shipping & Tracking Update Modal Logic ---
     const shippingModal = document.getElementById('shippingModal');
@@ -3933,13 +4677,7 @@
 
     document.getElementById('batchPrintLabelsBtn').addEventListener('click', () => {
       if (!latestData) return;
-      const filtered = latestData.orders.filter((o) => {
-        if (o.order_status === 'cancelled') return false;
-        if (currentFilter === 'referral') return Boolean(o.referral_code) && !o.self_referral_blocked;
-        if (currentFilter === 'organic') return !o.referral_code;
-        if (currentFilter === 'blocked') return Boolean(o.self_referral_blocked);
-        return true;
-      });
+      const filtered = getFilteredOrders().filter((o) => o.order_status !== 'cancelled');
       openPrintLabelModal(filtered);
     });
 
@@ -4246,8 +4984,8 @@
       const pill = e.target.closest('.filter-pill');
       if (!pill) return;
       currentFilter = pill.dataset.filter;
-      document.querySelectorAll('.filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
-      if (latestData) renderOrders(latestData.orders);
+      document.querySelectorAll('#orderFilters .filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+      if (latestData) renderOrders();
     });
 
     document.getElementById('refreshBtn').addEventListener('click', () => {
@@ -4277,10 +5015,8 @@
     function goDashboardHome() {
       closeProductModal();
       closeMemberModal();
-      currentFilter = 'all';
-      document.querySelectorAll('#orderFilters .filter-pill').forEach((p) => p.classList.toggle('active', p.dataset.filter === 'all'));
+      switchAdminView('dashboard');
       loadReport();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // --- Admin Member Management Modal Logic (Search, Filter, Add, Edit KYC/Bank, Reset & Validate Password) ---
@@ -4338,8 +5074,10 @@
 
       document.getElementById('memberResultHint').textContent = `แสดง ${filtered.length} จากสมาชิกทั้งหมด ${members.length} คน`;
       const tbody = document.getElementById('membersTableBody');
+      const tfoot = document.getElementById('membersTableFoot');
       if (!filtered.length) {
         tbody.innerHTML = '<tr><td colspan="6" class="empty-state">ไม่พบข้อมูลสมาชิกที่ตรงกับคำค้นหาหรือตัวกรอง</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
         return;
       }
 
@@ -4350,7 +5088,17 @@
         unverified: ['ยังไม่ยืนยัน', 'b-none']
       };
 
+      let sumMemClicks = 0, sumMemOrders = 0, sumMemBottles = 0, sumMemEarned = 0, sumMemPaid = 0, sumMemApproved = 0, sumMemKycOk = 0, sumMemBank = 0;
+
       tbody.innerHTML = filtered.map((m) => {
+        sumMemClicks += Number(m.refClicks || 0);
+        sumMemOrders += Number(m.myOrdersCount || 0);
+        sumMemBottles += Number(m.myTotalBottles || 0);
+        sumMemEarned += Number(m.totalEarnedBaht || 0);
+        sumMemPaid += Number(m.paidBaht || 0);
+        sumMemApproved += Number(m.approvedBaht || 0);
+        if (m.kyc_status === 'verified') sumMemKycOk += 1;
+        if (m.bank_name && m.bank_account_number) sumMemBank += 1;
         const [kLabel, kCls] = kycBadgeMap[m.kyc_status || 'unverified'] || kycBadgeMap.unverified;
         return `
           <tr>
@@ -4394,6 +5142,19 @@
           </tr>
         `;
       }).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td>รวมสมาชิก (${filtered.length} คน)</td>
+            <td>คลิก ${sumMemClicks.toLocaleString('th-TH')} ครั้ง</td>
+            <td>KYC ผ่าน ${sumMemKycOk} คน</td>
+            <td>ผูกบัญชี ${sumMemBank} คน</td>
+            <td>สั่งซื้อ ${sumMemOrders} (${sumMemBottles} ขวด) • ค่าคอม ${fmtBaht(sumMemEarned)}</td>
+            <td>โอนแล้ว ${fmtBaht(sumMemPaid)} • พร้อมโอน ${fmtBaht(sumMemApproved)}</td>
+          </tr>
+        `;
+      }
     }
 
     async function patchAdminMember(phoneDigits, payload) {
@@ -5235,6 +5996,12 @@
       loginGate.classList.add('hidden');
       adminApp.classList.add('unlocked');
       document.getElementById('logoutBtn').textContent = `🚪 ออกจากระบบ (${username || 'admin'})`;
+      const hashView = (window.location.hash || '').replace(/^#/, '');
+      if (['orders', 'referrers', 'stock', 'dashboard'].includes(hashView)) {
+        switchAdminView(hashView, false);
+      } else {
+        switchAdminView('dashboard', false);
+      }
       loadReport();
       if (window.location.hash === '#product-settings') {
         openProductModal();
