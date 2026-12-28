@@ -613,6 +613,7 @@ window.SynergyDemoStore = (function () {
       members: enrichedMembers,
       products: st.packages || [],
       orders,
+      clicks,
       recentClicks: clicks.slice(0, 20)
     };
   }
