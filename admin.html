@@ -259,50 +259,138 @@
       color: var(--ink-500);
     }
 
-    /* Product & Pricing Editor Form */
-    .settings-body {
-      padding: 22px;
-      display: grid;
-      gap: 18px;
+    /* Product & Pricing Manager Modal (Hidden by default inside menu) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(8, 30, 18, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 16px;
+      overflow-y: auto;
     }
-    .settings-grid-3 {
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      background: var(--white);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 1060px;
+      box-shadow: 0 24px 60px rgba(8, 30, 18, 0.35);
+      overflow: hidden;
+      margin: auto;
+    }
+    .modal-head {
+      background: linear-gradient(90deg, var(--green-950), var(--green-800));
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head h2 { font-size: 1.15rem; color: #fff; }
+    .modal-head small { display: block; color: #b9e2cb; font-size: 0.8rem; }
+    .modal-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      place-items: center;
+    }
+    .modal-close-btn:hover { background: rgba(255,255,255,0.26); }
+
+    .settings-body {
+      padding: 22px 24px 26px;
+      display: grid;
+      gap: 20px;
     }
     .settings-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+    .pkg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .pkg-toolbar h3 {
+      font-size: 1.02rem;
+      color: var(--green-950);
+    }
+    .btn-add-product {
+      background: linear-gradient(135deg, #d8a234, #b5821f);
+      color: #fff;
+      padding: 9px 18px;
+      font-size: 0.86rem;
+    }
+    .pkg-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
     .pkg-edit-card {
       background: var(--green-50);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
       padding: 16px;
       display: grid;
       gap: 10px;
+      position: relative;
     }
-    .pkg-edit-card h3 {
+    .pkg-edit-card.has-badge {
+      border-color: var(--green-500);
+      background: #edf9f2;
+    }
+    .pkg-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pkg-card-top h4 {
+      margin: 0;
+      font-family: 'Prompt', sans-serif;
       font-size: 0.94rem;
       color: var(--green-900);
+    }
+    .f-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .f-group label {
       display: block;
       font-family: 'Prompt', sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--ink-700);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .f-group input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: var(--white);
       font-family: 'Noto Sans Thai', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--ink-900);
       outline: none;
     }
@@ -316,10 +404,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
-    @media (max-width: 860px) {
-      .settings-grid-3, .settings-grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+      .settings-grid-2, .pkg-editor-grid, .f-row-2 { grid-template-columns: 1fr; }
     }
 
     .toast {
@@ -358,7 +447,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <a href="#product-settings" class="btn btn-outline">⚙️ แก้ไขสินค้า/ราคา</a>
+        <button type="button" class="btn btn-add-product" id="openProductModalBtn">📦 เพิ่ม/แก้ไขสินค้า</button>
         <button type="button" class="btn btn-outline" id="refreshBtn">🔄 รีเฟรชข้อมูล</button>
         <a href="infographics.html" class="btn btn-outline">🎨 สื่ออินโฟกราฟิก</a>
         <a href="/api/export.csv" id="exportCsvLink" class="btn btn-outline">⬇️ Export CSV</a>
@@ -368,98 +457,6 @@
   </header>
 
   <main class="container">
-    <!-- Product, Pricing & Commission Editor Panel -->
-    <section class="panel" id="product-settings">
-      <div class="panel-head" style="background: linear-gradient(90deg, #f3faf5, #fffdf5);">
-        <div>
-          <h2>⚙️ แก้ไขข้อมูลสินค้า ราคา และอัตราค่าแนะนำ (Product & Pricing Editor)</h2>
-          <small>แก้ชื่อสินค้า ราคาขายชุด 1/2/3 ขวด ส่วนลดคูปองเพื่อน และค่าแนะนำผ่านหน้านี้แล้วกดบันทึก หน้าเซลล์เพจจะอัปเดตตามทันทีครับ</small>
-        </div>
-        <a href="index.html" target="_blank" class="btn btn-approve">👀 เปิดดูหน้าบ้าน</a>
-      </div>
-      <form id="productSettingsForm" class="settings-body">
-        <div class="settings-grid-2">
-          <div class="f-group">
-            <label for="stProductName">ชื่อสินค้าหลัก</label>
-            <input id="stProductName" type="text" required />
-          </div>
-          <div class="f-group">
-            <label for="stTopBarNote">ข้อความแถบประกาศด้านบนสุด</label>
-            <input id="stTopBarNote" type="text" required />
-          </div>
-        </div>
-
-        <div class="settings-grid-2">
-          <div class="f-group">
-            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / ขวด)</label>
-            <input id="stDiscount" type="number" min="0" step="10" required />
-          </div>
-          <div class="f-group">
-            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / ขวด)</label>
-            <input id="stCommission" type="number" min="0" step="10" required />
-          </div>
-        </div>
-
-        <div class="settings-grid-3">
-          <div class="pkg-edit-card">
-            <h3>📦 แพ็กเกจ 1 ขวด (730 มล.)</h3>
-            <div class="f-group">
-              <label for="pkg1Name">ชื่อชุด</label>
-              <input id="pkg1Name" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg1Sub">คำโปรยย่อย</label>
-              <input id="pkg1Sub" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg1Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
-              <input id="pkg1Price" type="number" min="0" step="10" />
-            </div>
-          </div>
-
-          <div class="pkg-edit-card" style="border-color: var(--green-500); background: #edf9f2;">
-            <h3>⭐ แพ็กเกจ 2 ขวด (ยอดนิยม)</h3>
-            <div class="f-group">
-              <label for="pkg2Name">ชื่อชุด</label>
-              <input id="pkg2Name" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg2Sub">คำโปรยย่อย</label>
-              <input id="pkg2Sub" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg2Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
-              <input id="pkg2Price" type="number" min="0" step="10" />
-            </div>
-          </div>
-
-          <div class="pkg-edit-card">
-            <h3>👨‍👩‍👧 แพ็กเกจ 3 ขวด (ชุดครอบครัว)</h3>
-            <div class="f-group">
-              <label for="pkg3Name">ชื่อชุด</label>
-              <input id="pkg3Name" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg3Sub">คำโปรยย่อย</label>
-              <input id="pkg3Sub" type="text" required />
-            </div>
-            <div class="f-group">
-              <label for="pkg3Price">ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์ราคา)</label>
-              <input id="pkg3Price" type="number" min="0" step="10" />
-            </div>
-          </div>
-        </div>
-
-        <div class="settings-footer">
-          <small id="settingsModeHint" style="color:var(--ink-500);">กำลังตรวจสอบโหมดการบันทึก...</small>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-cancel" id="resetSettingsBtn">รีเซ็ตค่าเริ่มต้น</button>
-            <button type="submit" class="btn btn-primary" style="padding:11px 22px;">💾 บันทึกและอัปเดตหน้าบ้านทันที</button>
-          </div>
-        </div>
-      </form>
-    </section>
-
     <!-- KPI Row -->
     <section class="kpi-grid" aria-label="สรุปตัวเลขหลัก">
       <div class="kpi-card highlight">
@@ -576,6 +573,64 @@
       </div>
     </section>
   </main>
+
+  <!-- Hidden Product & Pricing Manager Modal -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-label="เพิ่มและแก้ไขสินค้า">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h2>📦 เพิ่ม / แก้ไขสินค้า ราคา และอัตราค่าแนะนำ</h2>
+          <small>จัดการรายการสินค้า แพ็กเกจ ราคาขาย คูปองส่วนลด และค่าแนะนำ — กดบันทึกแล้วหน้าเซลล์เพจอัปเดตทันที</small>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <a href="index.html" target="_blank" class="btn btn-outline">👀 เปิดดูหน้าบ้าน</a>
+          <button type="button" class="modal-close-btn" id="closeProductModalBtn" aria-label="ปิดหน้าต่าง">×</button>
+        </div>
+      </div>
+
+      <form id="productSettingsForm" class="settings-body">
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="stProductName">ชื่อสินค้า / ชื่อร้านหลัก</label>
+            <input id="stProductName" type="text" required />
+          </div>
+          <div class="f-group">
+            <label for="stTopBarNote">ข้อความแถบประกาศด้านบนสุด</label>
+            <input id="stTopBarNote" type="text" required />
+          </div>
+        </div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="stDiscount">🎁 คูปองส่วนลดที่เพื่อนได้รับ (บาท / ขวดหรือชิ้น)</label>
+            <input id="stDiscount" type="number" min="0" step="10" required />
+          </div>
+          <div class="f-group">
+            <label for="stCommission">💰 ค่าแนะนำที่ผู้แนะนำได้รับ (บาท / ขวดหรือชิ้น)</label>
+            <input id="stCommission" type="number" min="0" step="10" required />
+          </div>
+        </div>
+
+        <div class="pkg-toolbar">
+          <h3 id="pkgCountTitle">รายการสินค้า / แพ็กเกจทั้งหมด (3 รายการ)</h3>
+          <button type="button" class="btn btn-add-product" id="addPackageBtn">＋ เพิ่มสินค้า / แพ็กเกจใหม่</button>
+        </div>
+
+        <div class="pkg-editor-grid" id="pkgEditorList">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="settings-footer">
+          <small id="settingsModeHint" style="color:var(--ink-500);">กำลังตรวจสอบโหมดการบันทึก...</small>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-cancel" id="resetSettingsBtn">รีเซ็ตค่าเริ่มต้น</button>
+            <button type="button" class="btn btn-outline" id="cancelProductModalBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+            <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกและอัปเดตหน้าบ้านทันที</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -791,6 +846,125 @@
       showToast('รีเฟรชรายงานล่าสุดแล้ว');
     });
 
+    // --- Product & Pricing Modal Manager (Dynamic Add / Edit / Delete) ---
+    const productModal = document.getElementById('productModal');
+    const pkgEditorList = document.getElementById('pkgEditorList');
+    const pkgCountTitle = document.getElementById('pkgCountTitle');
+    let editablePackages = [];
+
+    function openProductModal() {
+      productModal.classList.add('open');
+      loadSettingsForm();
+    }
+
+    function closeProductModal() {
+      productModal.classList.remove('open');
+      if (window.location.hash === '#product-settings' && window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname + window.location.search);
+      }
+    }
+
+    document.getElementById('openProductModalBtn').addEventListener('click', openProductModal);
+    document.getElementById('closeProductModalBtn').addEventListener('click', closeProductModal);
+    document.getElementById('cancelProductModalBtn').addEventListener('click', closeProductModal);
+    productModal.addEventListener('click', (e) => {
+      if (e.target === productModal) closeProductModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && productModal.classList.contains('open')) closeProductModal();
+    });
+
+    function syncEditableFromDom() {
+      const cards = pkgEditorList.querySelectorAll('.pkg-edit-card');
+      if (!cards.length) return;
+      editablePackages = Array.from(cards).map((card, idx) => ({
+        id: card.dataset.pkgId || `pkg-${idx + 1}`,
+        name: card.querySelector('[data-field="name"]').value.trim(),
+        bottles: Math.max(1, Number(card.querySelector('[data-field="bottles"]').value) || 1),
+        unitLabel: card.querySelector('[data-field="unitLabel"]').value.trim(),
+        sub: card.querySelector('[data-field="sub"]').value.trim(),
+        price: Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0),
+        badge: card.querySelector('[data-field="badge"]').value.trim(),
+        image: ''
+      }));
+    }
+
+    function renderPackageEditorList() {
+      pkgCountTitle.textContent = `รายการสินค้า / แพ็กเกจทั้งหมด (${editablePackages.length} รายการ)`;
+      pkgEditorList.innerHTML = editablePackages.map((p, idx) => `
+        <div class="pkg-edit-card ${p.badge ? 'has-badge' : ''}" data-pkg-id="${esc(p.id || `pkg-${idx + 1}`)}">
+          <div class="pkg-card-top">
+            <h4>📦 รายการที่ ${idx + 1}${p.badge ? ` • ${esc(p.badge)}` : ''}</h4>
+            ${editablePackages.length > 1
+              ? `<button type="button" class="btn btn-xs btn-cancel" data-delete-idx="${idx}">🗑️ ลบ</button>`
+              : ''}
+          </div>
+          <div class="f-group">
+            <label>ชื่อสินค้า / ชื่อแพ็กเกจ *</label>
+            <input type="text" data-field="name" value="${esc(p.name)}" placeholder="เช่น ชุดสุดคุ้ม 4 ขวด หรือ สินค้าใหม่" required />
+          </div>
+          <div class="f-row-2">
+            <div class="f-group">
+              <label>จำนวนขวด/หน่วย (คำนวณส่วนลด)</label>
+              <input type="number" min="1" step="1" data-field="bottles" value="${Number(p.bottles) || 1}" required />
+            </div>
+            <div class="f-group">
+              <label>ราคาขาย (บาท — ใส่ 0 หากยังไม่โชว์)</label>
+              <input type="number" min="0" step="10" data-field="price" value="${Number(p.price) || 0}" />
+            </div>
+          </div>
+          <div class="f-row-2">
+            <div class="f-group">
+              <label>รายละเอียดปริมาณ/หน่วย</label>
+              <input type="text" data-field="unitLabel" value="${esc(p.unitLabel || `${p.bottles || 1} ขวด`)}" placeholder="เช่น 1 ขวด • 730 มล." />
+            </div>
+            <div class="f-group">
+              <label>ป้ายกำกับ (ไม่บังคับ)</label>
+              <input type="text" data-field="badge" value="${esc(p.badge || '')}" placeholder="เช่น ขายดีแนะนำ / สินค้าใหม่" />
+            </div>
+          </div>
+          <div class="f-group">
+            <label>คำโปรยย่อย</label>
+            <input type="text" data-field="sub" value="${esc(p.sub || '')}" placeholder="รายละเอียดสั้นๆ ดึงดูดลูกค้า" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addPackageBtn').addEventListener('click', () => {
+      syncEditableFromDom();
+      const nextNum = editablePackages.length + 1;
+      editablePackages.push({
+        id: `pkg-${Date.now()}`,
+        name: `สินค้า / แพ็กเกจใหม่ #${nextNum}`,
+        bottles: nextNum,
+        unitLabel: `${nextNum} ขวด • ${(nextNum * 730).toLocaleString('th-TH')} มล.`,
+        sub: 'เพิ่มรายละเอียดและราคาขายได้ตามต้องการ',
+        price: 0,
+        badge: 'สินค้าใหม่',
+        image: ''
+      });
+      renderPackageEditorList();
+      const lastCard = pkgEditorList.lastElementChild;
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const nameInput = lastCard.querySelector('[data-field="name"]');
+        if (nameInput) nameInput.focus();
+      }
+      showToast('เพิ่มช่องสินค้าใหม่แล้ว กรอกรายละเอียดแล้วกดบันทึกได้เลยครับ');
+    });
+
+    pkgEditorList.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('button[data-delete-idx]');
+      if (!delBtn) return;
+      syncEditableFromDom();
+      const idx = Number(delBtn.dataset.deleteIdx);
+      if (editablePackages.length <= 1) return;
+      editablePackages.splice(idx, 1);
+      renderPackageEditorList();
+      showToast('ลบรายการสินค้าออกจากแบบร่างแล้ว (กดบันทึกเพื่อยืนยัน)');
+    });
+
     async function loadSettingsForm() {
       let st = null;
       try {
@@ -814,28 +988,19 @@
       document.getElementById('stTopBarNote').value = st.topBarNote || '';
       document.getElementById('stDiscount').value = st.discountPerBottle ?? 100;
       document.getElementById('stCommission').value = st.commissionPerBottle ?? 100;
-      const pkgs = st.packages || [];
-      [1, 2, 3].forEach((n, idx) => {
-        const p = pkgs[idx] || {};
-        document.getElementById(`pkg${n}Name`).value = p.name || '';
-        document.getElementById(`pkg${n}Sub`).value = p.sub || '';
-        document.getElementById(`pkg${n}Price`).value = p.price || 0;
-      });
+      editablePackages = Array.isArray(st.packages) && st.packages.length ? st.packages.map((p) => ({ ...p })) : [];
+      renderPackageEditorList();
     }
 
     document.getElementById('productSettingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      syncEditableFromDom();
       const payload = {
         productName: document.getElementById('stProductName').value.trim(),
         topBarNote: document.getElementById('stTopBarNote').value.trim(),
         discountPerBottle: Number(document.getElementById('stDiscount').value) || 0,
         commissionPerBottle: Number(document.getElementById('stCommission').value) || 0,
-        packages: [1, 2, 3].map((n) => ({
-          bottles: n,
-          name: document.getElementById(`pkg${n}Name`).value.trim(),
-          sub: document.getElementById(`pkg${n}Sub`).value.trim(),
-          price: Number(document.getElementById(`pkg${n}Price`).value) || 0
-        }))
+        packages: editablePackages
       };
 
       let saved = false;
@@ -854,7 +1019,8 @@
         saved = true;
       }
       if (saved) {
-        showToast('บันทึกข้อมูลสินค้าและราคาเรียบร้อย! เปิดหน้าบ้านเพื่อดูผลได้เลยครับ');
+        showToast('บันทึกข้อมูลสินค้าและราคาเรียบร้อย! หน้าเซลล์เพจอัปเดตตามทันทีครับ');
+        closeProductModal();
       }
     });
 
@@ -865,9 +1031,9 @@
         discountPerBottle: 100,
         commissionPerBottle: 100,
         packages: [
-          { bottles: 1, name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0 },
-          { bottles: 2, name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0 },
-          { bottles: 3, name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0 }
+          { id: 'pkg-1', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'ชุดเริ่มต้นดูแลสุขภาพ', sub: 'เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 0, badge: '', image: '' },
+          { id: 'pkg-2', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'ชุดดูแลต่อเนื่องสุดคุ้ม', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก', price: 0, badge: 'ขายดีแนะนำ', image: '' },
+          { id: 'pkg-3', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นได้ทั้งครอบครัว', price: 0, badge: '', image: '' }
         ]
       };
       if (!useStaticDemo) {
@@ -883,7 +1049,9 @@
     });
 
     loadReport();
-    loadSettingsForm();
+    if (window.location.hash === '#product-settings') {
+      openProductModal();
+    }
   </script>
 </body>
 </html>
