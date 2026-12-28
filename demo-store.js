@@ -5,7 +5,7 @@
  */
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v4';
-  const SETTINGS_KEY = 'synergy_chlo_settings_v5';
+  const SETTINGS_KEY = 'synergy_chlo_settings_v6';
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
@@ -73,14 +73,14 @@ window.SynergyDemoStore = (function () {
       'บำรุงผิว & สุขภาพองค์รวม'
     ],
     packages: [
-      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, stock: 50, minStock: 10, status: 'active', badge: '', image: '300788_0.jpg' },
-      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, stock: 35, minStock: 10, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
-      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, stock: 25, minStock: 10, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
-      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, stock: 8, minStock: 10, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
-      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, stock: 6, minStock: 10, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' },
-      { id: 'pkg-6', sku: 'SYN-PRO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กล่อง • 30 ซอง (รสซิตรัสเบอร์รี)', name: 'Synergy ProArgi-9+ บำรุงหัวใจและหลอดเลือด', sub: 'แอล-อาร์จินีน 5,000 มก. ผสานวิตามิน C, D3, K2 และ B รวม มาตรฐาน USA', price: 1890, comparePrice: 2290, stock: 40, minStock: 10, status: 'active', badge: 'ขายดีหมวดวิตามิน', image: 'prod-proargi.png' },
-      { id: 'pkg-7', sku: 'SYN-BIO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กระปุก • 30 แคปซูล (20B CFU)', name: 'Synergy Biome Probiotic ปรับสมดุลลำไส้', sub: 'โพรไบโอติก 10 สายพันธุ์ 20,000 ล้านตัว + พรีไบโอติก ดูแลระบบขับถ่ายและภูมิคุ้มกัน', price: 1490, comparePrice: 1790, stock: 32, minStock: 10, status: 'active', badge: '', image: 'prod-probiotic.png' },
-      { id: 'pkg-8', sku: 'SYN-COL-01', category: 'บำรุงผิว & สุขภาพองค์รวม', bottles: 1, unitLabel: '1 กล่อง • 15 ซอง (0% น้ำตาล)', name: 'Synergy Glow Collagen+ คอลลาเจนไตรเปปไทด์', sub: 'คอลลาเจนไตรเปปไทด์ 10,000 มก. ผสาน CoQ10 และวิตามินอี บำรุงผิวกระจ่างใสและข้อต่อ', price: 1290, comparePrice: 1590, stock: 45, minStock: 10, status: 'active', badge: 'ผิวใสแนะนำ', image: 'prod-collagen.png' }
+      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, discountBaht: 100, commissionBaht: 100, stock: 50, minStock: 10, status: 'active', badge: '', image: '300788_0.jpg' },
+      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, discountBaht: 200, commissionBaht: 200, stock: 35, minStock: 10, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
+      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, discountBaht: 300, commissionBaht: 300, stock: 25, minStock: 10, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
+      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, discountBaht: 500, commissionBaht: 500, stock: 8, minStock: 10, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
+      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, discountBaht: 200, commissionBaht: 200, stock: 6, minStock: 10, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' },
+      { id: 'pkg-6', sku: 'SYN-PRO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กล่อง • 30 ซอง (รสซิตรัสเบอร์รี)', name: 'Synergy ProArgi-9+ บำรุงหัวใจและหลอดเลือด', sub: 'แอล-อาร์จินีน 5,000 มก. ผสานวิตามิน C, D3, K2 และ B รวม มาตรฐาน USA', price: 1890, comparePrice: 2290, discountBaht: 150, commissionBaht: 200, stock: 40, minStock: 10, status: 'active', badge: 'ขายดีหมวดวิตามิน', image: 'prod-proargi.png' },
+      { id: 'pkg-7', sku: 'SYN-BIO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กระปุก • 30 แคปซูล (20B CFU)', name: 'Synergy Biome Probiotic ปรับสมดุลลำไส้', sub: 'โพรไบโอติก 10 สายพันธุ์ 20,000 ล้านตัว + พรีไบโอติก ดูแลระบบขับถ่ายและภูมิคุ้มกัน', price: 1490, comparePrice: 1790, discountBaht: 100, commissionBaht: 150, stock: 32, minStock: 10, status: 'active', badge: '', image: 'prod-probiotic.png' },
+      { id: 'pkg-8', sku: 'SYN-COL-01', category: 'บำรุงผิว & สุขภาพองค์รวม', bottles: 1, unitLabel: '1 กล่อง • 15 ซอง (0% น้ำตาล)', name: 'Synergy Glow Collagen+ คอลลาเจนไตรเปปไทด์', sub: 'คอลลาเจนไตรเปปไทด์ 10,000 มก. ผสาน CoQ10 และวิตามินอี บำรุงผิวกระจ่างใสและข้อต่อ', price: 1290, comparePrice: 1590, discountBaht: 100, commissionBaht: 120, stock: 45, minStock: 10, status: 'active', badge: 'ผิวใสแนะนำ', image: 'prod-collagen.png' }
     ]
   };
 
@@ -107,6 +107,8 @@ window.SynergyDemoStore = (function () {
                 sub: String(p.sub || '').trim(),
                 price: Math.max(0, Number(p.price) || 0),
                 comparePrice: Math.max(0, Number(p.comparePrice) || 0),
+                discountBaht: Math.max(0, Number(p.discountBaht ?? (Math.max(1, Number(p.bottles) || 1) * (parsed.discountPerBottle ?? 100))) || 0),
+                commissionBaht: Math.max(0, Number(p.commissionBaht ?? (Math.max(1, Number(p.bottles) || 1) * (parsed.commissionPerBottle ?? 100))) || 0),
                 stock: Math.max(0, Number(p.stock ?? 50) || 0),
                 minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
                 status: p.status === 'hidden' ? 'hidden' : 'active',
@@ -139,6 +141,8 @@ window.SynergyDemoStore = (function () {
             sub: String(p.sub || '').trim(),
             price: Math.max(0, Number(p.price) || 0),
             comparePrice: Math.max(0, Number(p.comparePrice) || 0),
+            discountBaht: Math.max(0, Number(p.discountBaht ?? (Math.max(1, Number(p.bottles) || 1) * (next.discountPerBottle ?? cur.discountPerBottle ?? 100))) || 0),
+            commissionBaht: Math.max(0, Number(p.commissionBaht ?? (Math.max(1, Number(p.bottles) || 1) * (next.commissionPerBottle ?? cur.commissionPerBottle ?? 100))) || 0),
             stock: Math.max(0, Number(p.stock ?? 50) || 0),
             minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
             status: p.status === 'hidden' ? 'hidden' : 'active',
@@ -295,9 +299,12 @@ window.SynergyDemoStore = (function () {
     }
 
     const st = getSettings();
-    const discount = refCode && !blocked ? bottles * st.discountPerBottle : 0;
-    const commission = refCode && !blocked ? bottles * st.commissionPerBottle : 0;
-    const commStatus = refCode ? (blocked ? 'blocked_self_ref' : 'pending') : 'none';
+    const matchedPkg = (st.packages || []).find((p) => (payload.productId && p.id === payload.productId) || p.name === payload.product);
+    const prodDisc = matchedPkg && matchedPkg.discountBaht !== undefined ? Number(matchedPkg.discountBaht) : (bottles * st.discountPerBottle);
+    const prodComm = matchedPkg && matchedPkg.commissionBaht !== undefined ? Number(matchedPkg.commissionBaht) : (bottles * st.commissionPerBottle);
+    const discount = refCode && !blocked ? Math.max(0, prodDisc) : 0;
+    const commission = refCode && !blocked ? Math.max(0, prodComm) : 0;
+    const commStatus = refCode ? (blocked ? 'blocked_self_ref' : (commission > 0 ? 'pending' : 'none')) : 'none';
     const orderId = `ORD-${String(Date.now()).slice(-6)}`;
     const createdAt = nowStr();
 
@@ -882,6 +889,8 @@ window.SynergyDemoStore = (function () {
 
       const price = Math.max(0, Math.round(Number(raw.price) || 0));
       const comparePrice = Math.max(0, Math.round(Number(raw.comparePrice) || 0));
+      const discountBaht = Math.max(0, Math.round(Number(raw.discountBaht ?? 100) || 0));
+      const commissionBaht = Math.max(0, Math.round(Number(raw.commissionBaht ?? 100) || 0));
       const stockIn = Math.max(0, Math.round(Number(raw.stock ?? 20) || 0));
       const minStock = Math.max(0, Math.round(Number(raw.minStock ?? 10) || 0));
       const bottles = Math.max(1, Math.round(Number(raw.bottles) || 1));
@@ -897,6 +906,8 @@ window.SynergyDemoStore = (function () {
         if (cat) t.category = cat;
         if (price > 0) t.price = price;
         if (comparePrice > 0) t.comparePrice = comparePrice;
+        if (raw.discountBaht !== undefined) t.discountBaht = discountBaht;
+        if (raw.commissionBaht !== undefined) t.commissionBaht = commissionBaht;
         t.stock = stockMode === 'add' ? Math.max(0, Number(t.stock) || 0) + stockIn : stockIn;
         t.minStock = minStock;
         if (raw.unitLabel) t.unitLabel = unitLabel;
@@ -910,7 +921,7 @@ window.SynergyDemoStore = (function () {
           id: `prod-imp-${Date.now()}-${idx + 1}`,
           sku, category: cat, bottles, unitLabel,
           name: name || `สินค้า ${sku}`,
-          sub, price, comparePrice, stock: stockIn, minStock, status, badge, image
+          sub, price, comparePrice, discountBaht, commissionBaht, stock: stockIn, minStock, status, badge, image
         };
         pkgs.push(nextItem);
         bySku[sku] = nextItem;
