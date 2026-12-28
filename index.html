@@ -2144,7 +2144,7 @@
   </div>
 
   <!-- Top Announcement -->
-  <div class="top-bar">
+  <div class="top-bar" id="topBarAnnouncement">
     ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • <strong>อย. 10-3-03142-1-0023</strong> • ชวนเพื่อนดื่มสุขภาพดี <strong>เพื่อนได้คูปองส่วนลด • คุณรับค่าแนะนำ!</strong>
   </div>
 
@@ -2813,6 +2813,7 @@
               <strong>1 ขวด</strong>
               <span>730 มล. (~146 แก้ว)</span>
             </div>
+            <div class="pkg-price-line" data-price-slot="1" style="display:none; font-family:'Prompt',sans-serif; margin-bottom:10px;"></div>
             <div class="pkg-coupon-tag" data-coupon-preview="1">
               🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿100
             </div>
@@ -2832,6 +2833,7 @@
               <strong>2 ขวด</strong>
               <span>1,460 มล. (~292 แก้ว)</span>
             </div>
+            <div class="pkg-price-line" data-price-slot="2" style="display:none; font-family:'Prompt',sans-serif; margin-bottom:10px;"></div>
             <div class="pkg-coupon-tag" data-coupon-preview="2">
               🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿200
             </div>
@@ -2850,6 +2852,7 @@
               <strong>3 ขวด</strong>
               <span>2,190 มล. (~438 แก้ว)</span>
             </div>
+            <div class="pkg-price-line" data-price-slot="3" style="display:none; font-family:'Prompt',sans-serif; margin-bottom:10px;"></div>
             <div class="pkg-coupon-tag" data-coupon-preview="3">
               🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿300
             </div>
@@ -3693,10 +3696,85 @@
       }
     });
 
+    // --- Apply Dynamic Product & Pricing Settings from Admin ---
+    let liveProductSettings = null;
+
+    function applyProductSettings(st) {
+      if (!st) return;
+      liveProductSettings = st;
+      if (st.productName) REFERRAL_CONFIG.shopName = st.productName;
+      if (typeof st.discountPerBottle === 'number') REFERRAL_CONFIG.discountPerBottle = st.discountPerBottle;
+      if (typeof st.commissionPerBottle === 'number') REFERRAL_CONFIG.commissionPerBottle = st.commissionPerBottle;
+
+      const topBar = document.getElementById('topBarAnnouncement');
+      if (topBar && st.topBarNote) {
+        topBar.innerHTML = `${escapeHtml(st.topBarNote)} • ชวนเพื่อนดื่มสุขภาพดี <strong>เพื่อนลด ฿${REFERRAL_CONFIG.discountPerBottle}/ขวด • คุณรับ ฿${REFERRAL_CONFIG.commissionPerBottle}/ขวด!</strong>`;
+      }
+
+      document.querySelectorAll('.js-discount-per-bottle').forEach((el) => {
+        el.textContent = `฿${REFERRAL_CONFIG.discountPerBottle}`;
+      });
+      document.querySelectorAll('.js-comm-per-bottle').forEach((el) => {
+        el.textContent = `฿${REFERRAL_CONFIG.commissionPerBottle}`;
+      });
+
+      const pkgs = Array.isArray(st.packages) ? st.packages : [];
+      document.querySelectorAll('.pkg-card').forEach((card) => {
+        const b = Number(card.dataset.bottles) || 1;
+        const p = pkgs.find((item) => Number(item.bottles) === b);
+        if (!p) return;
+        const nameEl = card.querySelector('.pkg-name');
+        const subEl = card.querySelector('.pkg-sub');
+        if (nameEl && p.name) nameEl.textContent = p.name;
+        if (subEl && p.sub) subEl.textContent = p.sub;
+        const ml = b * 730;
+        card.dataset.pkgTitle = `${p.name} — ${b} ขวด (${ml.toLocaleString('th-TH')} มล.)${p.price > 0 ? ` • ฿${Number(p.price).toLocaleString('th-TH')}` : ''}`;
+
+        const priceSlot = card.querySelector(`[data-price-slot="${b}"]`);
+        if (priceSlot) {
+          if (p.price > 0) {
+            const disc = activeReferral ? b * REFERRAL_CONFIG.discountPerBottle : 0;
+            const net = Math.max(0, p.price - disc);
+            priceSlot.style.display = 'block';
+            priceSlot.innerHTML = disc > 0
+              ? `<span style="text-decoration:line-through; color:var(--ink-500); font-size:0.95rem; margin-right:8px;">฿${p.price.toLocaleString('th-TH')}</span><strong style="font-size:1.4rem; color:var(--green-700);">฿${net.toLocaleString('th-TH')}</strong> <span style="font-size:0.8rem; color:var(--green-800);">(หลังหักคูปอง)</span>`
+              : `<strong style="font-size:1.35rem; color:var(--green-900);">฿${p.price.toLocaleString('th-TH')}</strong>`;
+          } else {
+            priceSlot.style.display = 'none';
+          }
+        }
+      });
+
+      const selectedCard = document.querySelector('.pkg-card.selected');
+      if (selectedCard) {
+        selectedPkgTitle.textContent = selectedCard.dataset.pkgTitle;
+        pkgInput.value = selectedCard.dataset.pkgTitle;
+      }
+      syncReferralUI();
+    }
+
+    async function loadLiveProductSettings() {
+      let st = null;
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/settings', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) st = data.settings;
+          }
+        } catch { /* fallback */ }
+      }
+      if (!st && window.SynergyDemoStore) {
+        st = window.SynergyDemoStore.getSettings();
+      }
+      if (st) applyProductSettings(st);
+    }
+
     // --- Init ---
     loadSavedReferral();
     renderGeneratedRef(false);
     syncReferralUI();
+    loadLiveProductSettings();
   </script>
 </body>
 </html>
