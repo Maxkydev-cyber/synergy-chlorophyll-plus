@@ -1018,6 +1018,157 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
+    /* Executive Bonus Donut & Stacked Payout Graphic */
+    .bonus-viz-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      padding: 20px 22px 14px;
+      align-items: center;
+    }
+    .donut-card {
+      background: linear-gradient(155deg, #072817, #114c2e);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-svg-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center small { display: block; font-size: 0.72rem; color: #b7e4ca; }
+    .donut-center strong { display: block; font-family: 'Prompt', sans-serif; font-size: 1.32rem; color: #ffe394; line-height: 1.2; }
+    .donut-center span { display: block; font-size: 0.72rem; color: #8fe3b6; margin-top: 2px; }
+    .donut-legend {
+      width: 100%;
+      display: grid;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+    .donut-legend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .bonus-bars-card {
+      background: #fafcfa;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 12px;
+    }
+    .bonus-bars-card h3 {
+      font-size: 0.96rem;
+      color: var(--green-950);
+    }
+    .ref-bar-row {
+      display: grid;
+      gap: 5px;
+    }
+    .ref-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+    .ref-bar-track {
+      height: 13px;
+      background: #e7efe9;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-paid { background: #2563eb; }
+    .seg-approved { background: #197445; }
+    .seg-pending { background: #d4a03a; }
+
+    /* Inventory & Low-Stock Alert Panel */
+    .stock-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 22px 0;
+    }
+    .stock-kpi {
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+    .stock-kpi.warn {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    .stock-kpi.danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .stock-kpi small { display: block; font-size: 0.76rem; color: var(--ink-500); }
+    .stock-kpi strong { font-family: 'Prompt', sans-serif; font-size: 1.38rem; color: var(--green-950); }
+    .stock-kpi.warn strong { color: #c2410c; }
+    .stock-kpi.danger strong { color: #b91c1c; }
+    .low-stock-alert-bar {
+      margin: 14px 22px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      font-size: 0.85rem;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .low-stock-alert-bar.show { display: flex; }
+    .stock-meter {
+      width: 110px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5ece8;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .stock-meter-fill { height: 100%; border-radius: 999px; }
+    .stock-thumb {
+      width: 46px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    @media (max-width: 900px) {
+      .bonus-viz-grid { grid-template-columns: 1fr; }
+      .stock-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 820px) {
       .f-row-3 { grid-template-columns: 1fr; }
     }
@@ -1363,6 +1514,134 @@
             <tr><td colspan="8" class="empty-state">กำลังโหลดรายงานยอดขาย...</td></tr>
           </tbody>
           <tfoot id="salesSummaryFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Executive Bonus Visual Dashboard & Commission Payout Transfer Report -->
+    <section class="panel" id="bonusPayoutPanel">
+      <div class="panel-head">
+        <div>
+          <h2>💸 แดชบอร์ดโบนัสผู้ประกอบการ & รายงานสรุปการโอนค่าคอมมิชชั่น</h2>
+          <small>ภาพรวมโบนัสรอปลดล็อก ค้างจ่าย (พร้อมโอน) และจ่ายแล้วแบบเรียลไทม์ พร้อมตารางสรุปยอดโอนแยกตามบัญชีธนาคาร</small>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-xs btn-print" id="printPayoutReportBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์ใบสรุปโอนโบนัส</button>
+          <button type="button" class="btn btn-xs btn-receipt" id="exportPayoutCsvBtn" style="padding:7px 14px; font-size:0.8rem;">⬇️ Export รายงานโอน (.CSV)</button>
+        </div>
+      </div>
+
+      <div class="bonus-viz-grid">
+        <div class="donut-card">
+          <div class="donut-svg-wrap" id="bonusDonutWrap"></div>
+          <div class="donut-legend" id="bonusDonutLegend"></div>
+        </div>
+        <div class="bonus-bars-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3>📊 สัดส่วนโบนัสแยกตามผู้แนะนำ (จ่ายแล้ว / ค้างจ่ายพร้อมโอน / รอปลดล็อก)</h3>
+            <div style="display:flex; gap:10px; font-size:0.74rem; color:var(--ink-700);">
+              <span><span class="legend-dot" style="background:#2563eb;"></span>จ่ายแล้ว</span>
+              <span><span class="legend-dot" style="background:#197445;"></span>ค้างจ่าย (พร้อมโอน)</span>
+              <span><span class="legend-dot" style="background:#d4a03a;"></span>รอปลดล็อก</span>
+            </div>
+          </div>
+          <div id="bonusBarList" style="display:grid; gap:11px;"></div>
+        </div>
+      </div>
+
+      <div style="padding:0 22px 12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <strong style="font-family:'Prompt',sans-serif; font-size:0.94rem; color:var(--green-950);">📋 ตารางสรุปยอดโอนโบนัสแยกตามบัญชีสมาชิก</strong>
+        <div class="filter-pills" id="payoutStatusFilters">
+          <button type="button" class="filter-pill active" data-payout-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-payout-filter="approved">🟢 ค้างจ่าย (พร้อมโอน)</button>
+          <button type="button" class="filter-pill" data-payout-filter="pending">🟡 รอปลดล็อก</button>
+          <button type="button" class="filter-pill" data-payout-filter="paid">🔵 จ่ายแล้ว</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ผู้แนะนำ / รหัส</th>
+              <th>KYC & บัญชีธนาคารรับโอน</th>
+              <th>🟡 โบนัสรอปลดล็อก</th>
+              <th>🟢 โบนัสค้างจ่าย (พร้อมโอน)</th>
+              <th>🔵 โบนัสจ่ายแล้ว</th>
+              <th>รวมสะสมทั้งหมด</th>
+              <th>จัดการการโอน</th>
+            </tr>
+          </thead>
+          <tbody id="payoutSummaryBody">
+            <tr><td colspan="7" class="empty-state">กำลังโหลดรายงานสรุปโอนโบนัส...</td></tr>
+          </tbody>
+          <tfoot id="payoutSummaryFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Real-Time Inventory & Minimum Stock Alert Report -->
+    <section class="panel" id="stockReportPanel">
+      <div class="panel-head">
+        <div>
+          <h2>📦 รายงานสต็อกสินค้า & แจ้งเตือนสต็อกขั้นต่ำ (Minimum Stock Alert)</h2>
+          <small>ตัดสต็อกอัตโนมัติเมื่อมีคำสั่งซื้อ แจ้งเตือนทันทีเมื่อคงเหลือต่ำกว่าหรือเท่ากับขั้นต่ำ (ค่าเริ่มต้น 10 ชิ้น) และกดแก้ไขได้ทันที</small>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-xs btn-print" id="printStockReportBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์รายงานสต็อก</button>
+          <button type="button" class="btn btn-xs btn-receipt" id="exportStockCsvBtn" style="padding:7px 14px; font-size:0.8rem;">⬇️ Export สต็อก (.CSV)</button>
+        </div>
+      </div>
+
+      <div class="stock-kpi-grid">
+        <div class="stock-kpi">
+          <small>สินค้าในระบบทั้งหมด</small>
+          <strong id="stKpiTotal">0 รายการ</strong>
+        </div>
+        <div class="stock-kpi">
+          <small>🟢 สต็อกปกติ (&gt; ขั้นต่ำ)</small>
+          <strong id="stKpiHealthy" style="color:var(--green-700);">0 รายการ</strong>
+        </div>
+        <div class="stock-kpi warn">
+          <small>🟠 สต็อกใกล้หมด (≤ ขั้นต่ำ)</small>
+          <strong id="stKpiLow">0 รายการ</strong>
+        </div>
+        <div class="stock-kpi danger">
+          <small>🔴 สินค้าหมด (0 ชิ้น)</small>
+          <strong id="stKpiOut">0 รายการ</strong>
+        </div>
+      </div>
+
+      <div class="low-stock-alert-bar" id="lowStockAlertBar">
+        <div id="lowStockAlertText">⚠️ พบสินค้าใกล้หมดสต็อก!</div>
+        <button type="button" class="btn btn-xs btn-ship" id="jumpLowStockFilterBtn">ดูเฉพาะสินค้าใกล้หมด →</button>
+      </div>
+
+      <div style="padding:14px 22px 10px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div class="filter-pills" id="stockFilters">
+          <button type="button" class="filter-pill active" data-stock-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-stock-filter="low">⚠️ ใกล้หมด / หมดสต็อก</button>
+          <button type="button" class="filter-pill" data-stock-filter="healthy">🟢 สต็อกปกติ</button>
+          <button type="button" class="filter-pill" data-stock-filter="hidden">⚪ ซ่อนชั่วคราว</button>
+        </div>
+        <small style="color:var(--ink-500);">กดปุ่ม ✏️ แก้ไขสต็อก เพื่อปรับยอดคงเหลือหรือค่า Minimum Stock ได้ทันที</small>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>สินค้า & รหัส SKU</th>
+              <th>หมวดหมู่</th>
+              <th>ราคาขาย</th>
+              <th>คงเหลือ / ระดับสต็อก</th>
+              <th>ขั้นต่ำแจ้งเตือน (Min)</th>
+              <th>สถานะสต็อก</th>
+              <th>จัดการสต็อก</th>
+            </tr>
+          </thead>
+          <tbody id="stockReportBody">
+            <tr><td colspan="7" class="empty-state">กำลังโหลดรายงานสต็อก...</td></tr>
+          </tbody>
         </table>
       </div>
     </section>
@@ -1778,6 +2057,53 @@
     </div>
   </div>
 
+  <!-- Quick Edit Stock & Minimum Stock Modal -->
+  <div class="modal-backdrop" id="stockEditModal" role="dialog" aria-modal="true" aria-label="แก้ไขสต็อกและขั้นต่ำแจ้งเตือน" style="z-index:165;">
+    <div class="modal-sheet" style="max-width: 520px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="stockEditTitle">✏️ แก้ไขสต็อก & สต็อกขั้นต่ำ (Minimum Stock)</h2>
+          <small>ปรับยอดคงเหลือ เติมสต็อกด่วน หรือเปลี่ยนเกณฑ์แจ้งเตือนขั้นต่ำของสินค้านี้ได้ทันที</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeStockEditBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <form id="stockEditForm" class="settings-body">
+        <input type="hidden" id="editStockProdId" />
+        <div class="ship-order-banner" id="editStockProdBanner"></div>
+
+        <div class="settings-grid-2">
+          <div class="f-group">
+            <label for="editStockQty">จำนวนสต็อกคงเหลือ (ชิ้น) *</label>
+            <input id="editStockQty" type="number" min="0" step="1" required />
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button type="button" class="btn btn-xs btn-approve" data-quick-add-stock="10">+10</button>
+              <button type="button" class="btn btn-xs btn-approve" data-quick-add-stock="25">+25</button>
+              <button type="button" class="btn btn-xs btn-approve" data-quick-add-stock="50">+50</button>
+            </div>
+          </div>
+          <div class="f-group">
+            <label for="editMinStockQty">สต็อกขั้นต่ำแจ้งเตือน (Min Stock) *</label>
+            <input id="editMinStockQty" type="number" min="0" step="1" value="10" required />
+            <small style="color:var(--ink-500); font-size:0.74rem; display:block; margin-top:6px;">แจ้งเตือนสีส้มทันทีเมื่อคงเหลือ ≤ ค่านี้</small>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <label for="editStockStatus">สถานะการแสดงผลหน้าร้าน</label>
+          <select id="editStockStatus">
+            <option value="active">🟢 เปิดขายหน้าร้าน</option>
+            <option value="hidden">⚪ ซ่อนชั่วคราว</option>
+          </select>
+        </div>
+
+        <div class="settings-footer">
+          <button type="button" class="btn btn-outline" id="cancelStockEditBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกยอดสต็อก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Shipping & Tracking Update Modal -->
   <div class="modal-backdrop" id="shippingModal" role="dialog" aria-modal="true" aria-label="อัปเดตข้อมูลการจัดส่งและเลขพัสดุ">
     <div class="modal-sheet" style="max-width: 640px;">
@@ -2052,6 +2378,8 @@
       document.getElementById('pipePaid').textContent = fmtBaht(s.paidCommissionBaht);
 
       renderSalesAnalytics();
+      renderBonusPayoutDashboard();
+      renderStockReport();
       renderLeaderboard(latestData.leaderboard);
       renderOrders(latestData.orders);
       updateMemberManagerBadge();
@@ -2059,6 +2387,436 @@
         renderMembersTable();
       }
     }
+
+    // --- Executive Bonus Visual Dashboard & Commission Payout Transfer Report ---
+    let currentPayoutFilter = 'all';
+
+    function renderBonusPayoutDashboard() {
+      if (!latestData) return;
+      const s = latestData.summary || {};
+      const pending = Number(s.pendingCommissionBaht || 0);
+      const approved = Number(s.approvedCommissionBaht || 0);
+      const paid = Number(s.paidCommissionBaht || 0);
+      const total = pending + approved + paid;
+
+      const r = 68;
+      const C = 2 * Math.PI * r;
+      const pctPaid = total > 0 ? (paid / total) : 0;
+      const pctApproved = total > 0 ? (approved / total) : 0;
+      const pctPending = total > 0 ? (pending / total) : 0;
+
+      const lenPaid = C * pctPaid;
+      const lenApproved = C * pctApproved;
+      const lenPending = C * pctPending;
+
+      const paidPctText = total > 0 ? Math.round(pctPaid * 100) : 0;
+      document.getElementById('bonusDonutWrap').innerHTML = `
+        <svg viewBox="0 0 180 180" width="176" height="176" style="transform:rotate(-90deg);">
+          <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="20"></circle>
+          ${lenPaid > 0 ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#3b82f6" stroke-width="20" stroke-dasharray="${lenPaid} ${C}" stroke-dashoffset="0"></circle>` : ''}
+          ${lenApproved > 0 ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#2fb06a" stroke-width="20" stroke-dasharray="${lenApproved} ${C}" stroke-dashoffset="${-lenPaid}"></circle>` : ''}
+          ${lenPending > 0 ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#eab308" stroke-width="20" stroke-dasharray="${lenPending} ${C}" stroke-dashoffset="${-(lenPaid + lenApproved)}"></circle>` : ''}
+        </svg>
+        <div class="donut-center">
+          <small>โบนัสสะสมรวม</small>
+          <strong>${fmtBaht(total)}</strong>
+          <span>จ่ายแล้ว ${paidPctText}%</span>
+        </div>
+      `;
+
+      document.getElementById('bonusDonutLegend').innerHTML = `
+        <div class="donut-legend-row">
+          <span><span class="legend-dot" style="background:#eab308;"></span>รอปลดล็อก (รอส่งสำเร็จ)</span>
+          <strong>${fmtBaht(pending)} (${total > 0 ? Math.round(pctPending * 100) : 0}%)</strong>
+        </div>
+        <div class="donut-legend-row">
+          <span><span class="legend-dot" style="background:#2fb06a;"></span>ค้างจ่าย (พร้อมโอน)</span>
+          <strong style="color:#8cf0b8;">${fmtBaht(approved)} (${total > 0 ? Math.round(pctApproved * 100) : 0}%)</strong>
+        </div>
+        <div class="donut-legend-row">
+          <span><span class="legend-dot" style="background:#3b82f6;"></span>โบนัสจ่ายแล้ว</span>
+          <strong style="color:#93c5fd;">${fmtBaht(paid)} (${paidPctText}%)</strong>
+        </div>
+      `;
+
+      const list = (latestData.leaderboard || []).filter((x) => x.totalEarnedBaht > 0);
+      const maxEarn = Math.max(1, ...list.map((x) => x.totalEarnedBaht));
+      const barWrap = document.getElementById('bonusBarList');
+      if (!list.length) {
+        barWrap.innerHTML = '<div style="color:var(--ink-500); font-size:0.86rem;">ยังไม่มีรายการโบนัสผู้แนะนำ</div>';
+      } else {
+        barWrap.innerHTML = list.slice(0, 6).map((rItem) => {
+          const wPaid = (rItem.paidBaht / maxEarn) * 100;
+          const wApp = (rItem.approvedBaht / maxEarn) * 100;
+          const wPen = (rItem.pendingBaht / maxEarn) * 100;
+          return `
+            <div class="ref-bar-row">
+              <div class="ref-bar-head">
+                <span><strong>${esc(rItem.name)}</strong> <span style="color:var(--ink-500);">(${esc(rItem.code)})</span></span>
+                <span><strong style="color:var(--green-950);">${fmtBaht(rItem.totalEarnedBaht)}</strong> <small style="color:var(--ink-500);">(จ่ายแล้ว ${fmtBaht(rItem.paidBaht)} • ค้างจ่าย ${fmtBaht(rItem.approvedBaht)} • รอ ${fmtBaht(rItem.pendingBaht)})</small></span>
+              </div>
+              <div class="ref-bar-track">
+                ${wPaid > 0 ? `<div class="seg-paid" style="width:${wPaid}%;" title="จ่ายแล้ว ${fmtBaht(rItem.paidBaht)}"></div>` : ''}
+                ${wApp > 0 ? `<div class="seg-approved" style="width:${wApp}%;" title="ค้างจ่ายพร้อมโอน ${fmtBaht(rItem.approvedBaht)}"></div>` : ''}
+                ${wPen > 0 ? `<div class="seg-pending" style="width:${wPen}%;" title="รอปลดล็อก ${fmtBaht(rItem.pendingBaht)}"></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const filtered = (latestData.leaderboard || []).filter((x) => {
+        if (currentPayoutFilter === 'approved') return x.approvedBaht > 0;
+        if (currentPayoutFilter === 'pending') return x.pendingBaht > 0;
+        if (currentPayoutFilter === 'paid') return x.paidBaht > 0;
+        return x.totalEarnedBaht > 0;
+      });
+
+      const tbody = document.getElementById('payoutSummaryBody');
+      const tfoot = document.getElementById('payoutSummaryFoot');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีรายการโบนัสในสถานะที่เลือก</td></tr>';
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const kycLbl = { verified: ['✓ KYC ผ่าน', 'b-delivered'], pending: ['⏳ รอตรวจ KYC', 'b-pending'], rejected: ['✕ ไม่ผ่าน', 'b-cancelled'], unverified: ['ยังไม่ยืนยัน', 'b-none'] };
+      let sPen = 0, sApp = 0, sPaid = 0, sTot = 0;
+      tbody.innerHTML = filtered.map((item) => {
+        sPen += item.pendingBaht;
+        sApp += item.approvedBaht;
+        sPaid += item.paidBaht;
+        sTot += item.totalEarnedBaht;
+        const [kl, kc] = kycLbl[item.kycStatus || 'unverified'] || kycLbl.unverified;
+        return `
+          <tr>
+            <td><strong>${esc(item.name)}</strong><div><span class="code-tag">${esc(item.code)}</span></div></td>
+            <td>
+              <span class="badge ${kc}">${kl}</span>
+              ${item.bankName
+                ? `<div style="font-size:0.78rem; margin-top:4px;"><strong>${esc(item.bankName)}</strong> • ${esc(item.bankAccountNumber || '-')}</div>
+                   <div style="font-size:0.74rem; color:var(--ink-500);">${esc(item.bankAccountName || item.name)}${item.promptpay ? ` • PP: ${esc(item.promptpay)}` : ''}</div>`
+                : '<div style="font-size:0.75rem; color:var(--red-600); margin-top:4px;">⚠️ ยังไม่ผูกบัญชีรับโอน</div>'}
+            </td>
+            <td style="color:var(--gold-600); font-weight:700;">${fmtBaht(item.pendingBaht)}</td>
+            <td style="color:var(--green-700); font-weight:800;">${fmtBaht(item.approvedBaht)}</td>
+            <td style="color:var(--blue-600); font-weight:700;">${fmtBaht(item.paidBaht)}</td>
+            <td><strong>${fmtBaht(item.totalEarnedBaht)}</strong></td>
+            <td>
+              ${item.approvedBaht > 0
+                ? `<button type="button" class="btn btn-xs btn-paid" data-pay-referrer="${esc(item.code)}">💸 โอนยอดค้างจ่าย (${fmtBaht(item.approvedBaht)})</button>`
+                : (item.paidBaht > 0 && item.pendingBaht === 0
+                    ? '<span class="badge b-paid">โอนครบแล้ว ✓</span>'
+                    : '<span class="badge b-pending">รอจัดส่งสำเร็จ</span>')}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2">รวมยอดโบนัสทั้งหมด (${filtered.length} บัญชี)</td>
+          <td>${fmtBaht(sPen)}</td>
+          <td>${fmtBaht(sApp)}</td>
+          <td>${fmtBaht(sPaid)}</td>
+          <td>${fmtBaht(sTot)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    document.getElementById('payoutStatusFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-payout-filter]');
+      if (!btn) return;
+      currentPayoutFilter = btn.dataset.payoutFilter;
+      document.querySelectorAll('#payoutStatusFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderBonusPayoutDashboard();
+    });
+
+    document.getElementById('payoutSummaryBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-pay-referrer]');
+      if (!btn) return;
+      const code = btn.dataset.payReferrer;
+      let ok = false;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const r = window.SynergyDemoStore.payAllApprovedForReferrer(code);
+        ok = Boolean(r && r.ok);
+      } else {
+        const r = await fetch('/api/admin/payouts/pay-referrer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+        const j = await r.json();
+        ok = Boolean(r.ok && j.ok);
+      }
+      if (ok) {
+        showToast(`บันทึกการโอนยอดโบนัสค้างจ่ายทั้งหมดของรหัส ${code} เรียบร้อยแล้ว ✓`);
+        loadReport();
+      }
+    });
+
+    document.getElementById('printPayoutReportBtn').addEventListener('click', () => {
+      if (!latestData) return;
+      const s = latestData.summary || {};
+      const tableHtml = document.querySelector('#bonusPayoutPanel table').outerHTML;
+      printOnlyArea.innerHTML = `
+        <div class="doc-sheet">
+          <div class="doc-head">
+            <div class="doc-company">
+              <h3>💸 ใบสรุปรายงานการโอนโบนัส / ค่าคอมมิชชั่นผู้แนะนำ</h3>
+              <div>Synergy Affiliate & Referral System • ข้อมูล ณ วันที่ ${esc(s.todayDate || '')}</div>
+            </div>
+            <div class="doc-title-box">
+              <div class="doc-title-badge">BONUS PAYOUT REPORT</div>
+              <div>ค้างจ่ายพร้อมโอน: <strong>${fmtBaht(s.approvedCommissionBaht || 0)}</strong> | จ่ายแล้ว: <strong>${fmtBaht(s.paidCommissionBaht || 0)}</strong></div>
+            </div>
+          </div>
+          ${tableHtml}
+          <div class="doc-signs">
+            <div><div class="doc-sign-line"></div><div>ผู้จัดทำรายงาน / ฝ่ายบัญชี</div></div>
+            <div><div class="doc-sign-line"></div><div>ผู้อนุมัติการโอนเงิน</div></div>
+          </div>
+        </div>
+      `;
+      window.print();
+    });
+
+    document.getElementById('exportPayoutCsvBtn').addEventListener('click', () => {
+      if (!latestData) return;
+      const rows = (latestData.leaderboard || []).filter((x) => x.totalEarnedBaht > 0);
+      const header = ['referral_code', 'name', 'contact', 'kyc_status', 'bank_name', 'bank_account_number', 'bank_account_name', 'promptpay', 'pending_baht', 'approved_payable_baht', 'paid_baht', 'total_earned_baht'];
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [header.join(',')].concat(rows.map((r) => [
+        r.code, r.name, r.contact, r.kycStatus, r.bankName, r.bankAccountNumber, r.bankAccountName, r.promptpay,
+        r.pendingBaht, r.approvedBaht, r.paidBaht, r.totalEarnedBaht
+      ].map(escCsv).join(',')));
+      const blob = new Blob(['\ufeff' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'synergy_bonus_payout_report.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดรายงานสรุปการโอนโบนัส (.CSV) แล้ว ✓');
+    });
+
+    // --- Real-Time Inventory & Minimum Stock Alert Report ---
+    let currentStockFilter = 'all';
+    const stockEditModal = document.getElementById('stockEditModal');
+
+    function renderStockReport() {
+      if (!latestData) return;
+      const products = Array.isArray(latestData.products) ? latestData.products : [];
+      const activeProds = products.filter((p) => p.status !== 'hidden');
+      const outItems = activeProds.filter((p) => Number(p.stock ?? 0) === 0);
+      const lowItems = activeProds.filter((p) => {
+        const st = Number(p.stock ?? 0);
+        const min = Number(p.minStock ?? 10);
+        return st > 0 && st <= min;
+      });
+      const healthyItems = activeProds.filter((p) => Number(p.stock ?? 0) > Number(p.minStock ?? 10));
+
+      document.getElementById('stKpiTotal').textContent = `${products.length} รายการ`;
+      document.getElementById('stKpiHealthy').textContent = `${healthyItems.length} รายการ`;
+      document.getElementById('stKpiLow').textContent = `${lowItems.length} รายการ`;
+      document.getElementById('stKpiOut').textContent = `${outItems.length} รายการ`;
+
+      const alertBar = document.getElementById('lowStockAlertBar');
+      const alertCount = lowItems.length + outItems.length;
+      if (alertCount > 0) {
+        const names = [...outItems, ...lowItems].map((p) => `${p.name} (เหลือ ${p.stock}/${p.minStock ?? 10})`).slice(0, 3).join(', ');
+        document.getElementById('lowStockAlertText').innerHTML = `⚠️ <strong>แจ้งเตือนสต็อกต่ำกว่าเกณฑ์ขั้นต่ำ ${alertCount} รายการ:</strong> ${esc(names)}`;
+        alertBar.classList.add('show');
+      } else {
+        alertBar.classList.remove('show');
+      }
+
+      const filtered = products.filter((p) => {
+        const st = Number(p.stock ?? 0);
+        const min = Number(p.minStock ?? 10);
+        if (currentStockFilter === 'low') return p.status !== 'hidden' && st <= min;
+        if (currentStockFilter === 'healthy') return p.status !== 'hidden' && st > min;
+        if (currentStockFilter === 'hidden') return p.status === 'hidden';
+        return true;
+      });
+
+      const tbody = document.getElementById('stockReportBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่มีรายการสินค้าในตัวกรองสต็อกนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p) => {
+        const st = Number(p.stock ?? 0);
+        const min = Number(p.minStock ?? 10);
+        const pct = Math.min(100, Math.round((st / Math.max(min * 3, 30)) * 100));
+        let statusBadge = '<span class="badge b-delivered">✓ สต็อกปกติ</span>';
+        let meterColor = '#197445';
+        if (p.status === 'hidden') {
+          statusBadge = '<span class="badge b-none">⚪ ซ่อนชั่วคราว</span>';
+          meterColor = '#94a3b8';
+        } else if (st === 0) {
+          statusBadge = '<span class="badge b-cancelled">🔴 สินค้าหมด!</span>';
+          meterColor = '#dc2626';
+        } else if (st <= min) {
+          statusBadge = '<span class="badge b-pending">⚠️ ใกล้หมด (≤ ขั้นต่ำ)</span>';
+          meterColor = '#ea580c';
+        }
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img class="stock-thumb" src="${esc(p.image || '300788_0.jpg')}" alt="${esc(p.name)}" onerror="this.src='300788_0.jpg'" />
+                <div>
+                  <strong>${esc(p.name)}</strong>
+                  <div style="font-size:0.74rem; color:var(--ink-500); font-family:monospace;">${esc(p.sku || p.id)}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge b-none">${esc(p.category || '-')}</span></td>
+            <td><strong>${fmtBaht(p.price || 0)}</strong></td>
+            <td>
+              <strong style="font-family:'Prompt',sans-serif; font-size:1rem; color:${meterColor};">${st} ชิ้น</strong>
+              <div class="stock-meter"><div class="stock-meter-fill" style="width:${pct}%; background:${meterColor};"></div></div>
+            </td>
+            <td><strong>${min} ชิ้น</strong></td>
+            <td>${statusBadge}</td>
+            <td>
+              <div class="actions-cell">
+                <button type="button" class="btn btn-xs btn-ship" data-edit-stock-id="${esc(p.id)}">✏️ แก้ไขสต็อก / ขั้นต่ำ</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('stockFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-stock-filter]');
+      if (!btn) return;
+      currentStockFilter = btn.dataset.stockFilter;
+      document.querySelectorAll('#stockFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderStockReport();
+    });
+
+    document.getElementById('jumpLowStockFilterBtn').addEventListener('click', () => {
+      const lowBtn = document.querySelector('#stockFilters button[data-stock-filter="low"]');
+      if (lowBtn) lowBtn.click();
+    });
+
+    function openStockEditModal(prodId) {
+      if (!latestData) return;
+      const p = (latestData.products || []).find((x) => String(x.id) === String(prodId));
+      if (!p) return;
+      document.getElementById('editStockProdId').value = p.id;
+      document.getElementById('stockEditTitle').textContent = `✏️ แก้ไขสต็อก • ${p.sku || p.name}`;
+      document.getElementById('editStockProdBanner').innerHTML = `
+        <strong>${esc(p.name)}</strong><br/>
+        หมวดหมู่: ${esc(p.category || '-')} • รหัส SKU: <strong>${esc(p.sku || '-')}</strong> • ราคา: ${fmtBaht(p.price || 0)}
+      `;
+      document.getElementById('editStockQty').value = Number(p.stock ?? 0);
+      document.getElementById('editMinStockQty').value = Number(p.minStock ?? 10);
+      document.getElementById('editStockStatus').value = p.status === 'hidden' ? 'hidden' : 'active';
+      stockEditModal.classList.add('open');
+      document.getElementById('editStockQty').focus();
+    }
+
+    function closeStockEditModal() {
+      stockEditModal.classList.remove('open');
+    }
+
+    document.getElementById('stockReportBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-edit-stock-id]');
+      if (btn) openStockEditModal(btn.dataset.editStockId);
+    });
+    document.querySelectorAll('[data-quick-add-stock]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById('editStockQty');
+        inp.value = String(Math.max(0, Number(inp.value || 0)) + Number(btn.dataset.quickAddStock || 0));
+      });
+    });
+    document.getElementById('closeStockEditBtn').addEventListener('click', closeStockEditModal);
+    document.getElementById('cancelStockEditBtn').addEventListener('click', closeStockEditModal);
+    stockEditModal.addEventListener('click', (e) => {
+      if (e.target === stockEditModal) closeStockEditModal();
+    });
+
+    document.getElementById('stockEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prodId = document.getElementById('editStockProdId').value;
+      const payload = {
+        stock: Math.max(0, Number(document.getElementById('editStockQty').value) || 0),
+        minStock: Math.max(0, Number(document.getElementById('editMinStockQty').value) || 0),
+        status: document.getElementById('editStockStatus').value
+      };
+      let ok = false;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const res = window.SynergyDemoStore.adminUpdateStock(prodId, payload);
+        ok = Boolean(res && res.ok);
+      } else {
+        const res = await fetch(`/api/admin/stock/${encodeURIComponent(prodId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        ok = Boolean(res.ok && j.ok);
+        if (window.SynergyDemoStore) window.SynergyDemoStore.adminUpdateStock(prodId, payload);
+      }
+      if (ok) {
+        closeStockEditModal();
+        showToast(`อัปเดตสต็อกเป็น ${payload.stock} ชิ้น (ขั้นต่ำ ${payload.minStock} ชิ้น) เรียบร้อยแล้ว ✓`);
+        loadReport();
+      }
+    });
+
+    document.getElementById('printStockReportBtn').addEventListener('click', () => {
+      if (!latestData) return;
+      const s = latestData.summary || {};
+      const tableHtml = document.querySelector('#stockReportPanel table').outerHTML;
+      printOnlyArea.innerHTML = `
+        <div class="doc-sheet">
+          <div class="doc-head">
+            <div class="doc-company">
+              <h3>📦 รายงานสต็อกสินค้าคงเหลือ & แจ้งเตือนสต็อกขั้นต่ำ</h3>
+              <div>Synergy Multi-Product Store • ข้อมูล ณ วันที่ ${esc(s.todayDate || '')}</div>
+            </div>
+            <div class="doc-title-box">
+              <div class="doc-title-badge">INVENTORY STOCK REPORT</div>
+              <div>รวมสินค้า: <strong>${(latestData.products || []).length} รายการ</strong></div>
+            </div>
+          </div>
+          ${tableHtml}
+        </div>
+      `;
+      window.print();
+    });
+
+    document.getElementById('exportStockCsvBtn').addEventListener('click', () => {
+      if (!latestData) return;
+      const prods = latestData.products || [];
+      const header = ['sku', 'name', 'category', 'price_baht', 'stock', 'min_stock', 'stock_alert', 'status'];
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [header.join(',')].concat(prods.map((p) => {
+        const st = Number(p.stock ?? 0);
+        const min = Number(p.minStock ?? 10);
+        const alert = st === 0 ? 'OUT_OF_STOCK' : (st <= min ? 'LOW_STOCK' : 'OK');
+        return [p.sku || p.id, p.name, p.category, p.price, st, min, alert, p.status].map(escCsv).join(',');
+      }));
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'synergy_stock_report.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดรายงานสต็อกสินค้า (.CSV) แล้ว ✓');
+    });
 
     // --- Daily & Monthly Sales Summary + Bar Chart + Sales Report Printer ---
     let currentSalesPeriod = 'daily';
@@ -3408,12 +4166,12 @@
     const PRESET_PRODUCT_IMAGES = [
       { label: 'คลอโรฟิลล์ ขวดหลัก (300788)', url: '300788_0.jpg' },
       { label: 'ประโยชน์ 7 ประการ (300526)', url: '300526_0.jpg' },
+      { label: 'ProArgi-9+ วิตามิน (prod-proargi)', url: 'prod-proargi.png' },
+      { label: 'Biome Probiotic ลำไส้ (prod-probiotic)', url: 'prod-probiotic.png' },
+      { label: 'Glow Collagen+ ผิวใส (prod-collagen)', url: 'prod-collagen.png' },
       { label: 'เม็ดเลือดแดง & ออกซิเจน (300786)', url: '300786_0.jpg' },
       { label: 'เสริมภูมิคุ้มกัน (300787)', url: '300787_0.jpg' },
-      { label: 'บำรุงผิวพรรณ (300785)', url: '300785_0.jpg' },
-      { label: 'ควบคุมน้ำหนัก (300784)', url: '300784_0.jpg' },
-      { label: 'ลดกลิ่นกายสดชื่น (300783)', url: '300783_0.jpg' },
-      { label: 'เพิ่มพลังงาน (300782)', url: '300782_0.jpg' }
+      { label: 'บำรุงผิวพรรณ (300785)', url: '300785_0.jpg' }
     ];
 
     function compressImageToDataUrl(file, targetW = 800, targetH = 600, quality = 0.84) {
@@ -3461,6 +4219,7 @@
         target.price = Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0);
         target.comparePrice = Math.max(0, Number(card.querySelector('[data-field="comparePrice"]').value) || 0);
         target.stock = Math.max(0, Number(card.querySelector('[data-field="stock"]').value) || 0);
+        target.minStock = Math.max(0, Number(card.querySelector('[data-field="minStock"]').value) || 0);
         target.status = card.querySelector('[data-field="status"]').value || 'active';
         target.badge = card.querySelector('[data-field="badge"]').value.trim();
         target.image = card.querySelector('[data-field="image"]').value.trim() || '300788_0.jpg';
@@ -3571,7 +4330,7 @@
             </div>
           </div>
 
-          <div class="f-row-3">
+          <div class="f-row-2">
             <div class="f-group">
               <label>ราคาขาย (บาท) *</label>
               <input type="number" min="0" step="10" data-field="price" value="${Number(p.price) || 0}" required />
@@ -3580,20 +4339,16 @@
               <label>ราคาปกติ (ขีดฆ่า)</label>
               <input type="number" min="0" step="10" data-field="comparePrice" value="${Number(p.comparePrice) || 0}" />
             </div>
-            <div class="f-group">
-              <label>สต็อกคงเหลือ</label>
-              <input type="number" min="0" step="1" data-field="stock" value="${Number(p.stock ?? 50)}" />
-            </div>
           </div>
 
           <div class="f-row-3">
             <div class="f-group">
-              <label>หน่วยคำนวณค่าคอม</label>
-              <input type="number" min="1" step="1" data-field="bottles" value="${Number(p.bottles) || 1}" required />
+              <label>สต็อกคงเหลือ (ชิ้น)</label>
+              <input type="number" min="0" step="1" data-field="stock" value="${Number(p.stock ?? 50)}" />
             </div>
             <div class="f-group">
-              <label>ปริมาณ / ขนาดบรรจุ</label>
-              <input type="text" data-field="unitLabel" value="${esc(p.unitLabel || '')}" placeholder="เช่น 1 กล่อง • 30 ซอง" />
+              <label>ขั้นต่ำแจ้งเตือน (Min Stock)</label>
+              <input type="number" min="0" step="1" data-field="minStock" value="${Number(p.minStock ?? 10)}" />
             </div>
             <div class="f-group">
               <label>สถานะการขาย</label>
@@ -3601,6 +4356,17 @@
                 <option value="active" ${p.status !== 'hidden' ? 'selected' : ''}>🟢 เปิดขายหน้าร้าน</option>
                 <option value="hidden" ${p.status === 'hidden' ? 'selected' : ''}>⚪ ซ่อนชั่วคราว</option>
               </select>
+            </div>
+          </div>
+
+          <div class="f-row-2">
+            <div class="f-group">
+              <label>หน่วยคำนวณค่าคอม</label>
+              <input type="number" min="1" step="1" data-field="bottles" value="${Number(p.bottles) || 1}" required />
+            </div>
+            <div class="f-group">
+              <label>ปริมาณ / ขนาดบรรจุ</label>
+              <input type="text" data-field="unitLabel" value="${esc(p.unitLabel || '')}" placeholder="เช่น 1 กล่อง • 30 ซอง" />
             </div>
           </div>
 
@@ -3681,6 +4447,7 @@
         price: 990,
         comparePrice: 1290,
         stock: 30,
+        minStock: 10,
         status: 'active',
         badge: 'สินค้าใหม่',
         image: '300788_0.jpg'
@@ -3833,6 +4600,7 @@
       if (saved) {
         showToast(`บันทึกสินค้าทั้งหมด ${editablePackages.length} รายการ (${editableCategories.length} หมวดหมู่) และอัปเดตหน้าร้านแล้ว ✓`);
         closeProductModal();
+        loadReport();
       }
     });
 
