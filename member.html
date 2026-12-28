@@ -374,10 +374,24 @@
       border-radius: var(--radius-md);
       padding: 24px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
       align-items: center;
       margin-bottom: 20px;
+    }
+    .share-card > * { min-width: 0; }
+    .voucher-preview-frame {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid rgba(244, 214, 138, 0.58);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      background: #04190f;
+      margin-bottom: 12px;
+    }
+    .voucher-preview-frame canvas {
+      width: 100%;
+      height: auto;
+      display: block;
     }
     .share-code-pill {
       display: inline-block;
@@ -686,21 +700,27 @@
           </div>
         </div>
 
-        <!-- Personal Affiliate Share Box -->
+        <!-- Personal Affiliate Share Box with Luxury VIP Gift Voucher Card -->
         <div class="share-card">
           <div>
-            <small style="color:var(--mint); font-weight:600;">🎁 ลิงก์แนะนำส่วนตัวแบบ Win-Win</small>
-            <h2 style="font-size:1.3rem; margin-top:4px;">แชร์ให้เพื่อนลดทันที <span id="mShareDisc">฿100</span>/ขวด • คุณรับ <span id="mShareComm">฿100</span>/ขวด</h2>
+            <small style="color:#f4d88c; font-weight:700; letter-spacing:0.06em;">✦ VIP GIFT VOUCHER • ลิงก์แนะนำส่วนตัวแบบ Win-Win</small>
+            <h2 style="font-size:1.28rem; margin-top:4px;">แชร์ให้เพื่อนลดทันที <span id="mShareDisc">฿100</span>/ขวด • คุณรับ <span id="mShareComm">฿100</span>/ขวด</h2>
             <div class="share-code-pill" id="mRefCodeBig">CHLO-XXXX</div>
-            <p style="margin:0; font-size:0.86rem; color:#cce7d7;">ระบบจำสิทธิ์ในเครื่องเพื่อน 30 วัน เมื่อเพื่อนสั่งซื้อและรับสินค้าสำเร็จ ค่าคอมจะเข้าสู่รอบโอนอัตโนมัติ</p>
-          </div>
-          <div>
-            <div style="font-size:0.78rem; color:#a4d4b9; margin-bottom:6px;">ลิงก์แนะนำส่วนตัวของคุณ:</div>
+            <p style="margin:0 0 12px; font-size:0.84rem; color:#cce7d7;">แชร์ลิงก์เข้า LINE จะขึ้นแบนเนอร์การ์ดเวาเชอร์สวยหรูอัตโนมัติ หรือกดบันทึกภาพการ์ดส่วนตัวที่มีชื่อและโค้ดของคุณส่งให้เพื่อนได้ทันที</p>
+            <div style="font-size:0.76rem; color:#a4d4b9; margin-bottom:5px;">ลิงก์แนะนำส่วนตัวของคุณ:</div>
             <div class="share-link-box" id="mShareLinkText"></div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" id="mCopyShareBtn">📋 คัดลอกลิงก์ชวนเพื่อน</button>
-              <button type="button" class="btn btn-line btn-sm" id="mShareLineBtn">💬 แชร์เข้า LINE</button>
+              <button type="button" class="btn btn-line btn-sm" id="mShareLineBtn">💬 แชร์การ์ด & ลิงก์เข้า LINE</button>
+              <button type="button" class="btn btn-gold btn-sm" id="mDownloadVoucherBtn">🖼️ บันทึกภาพการ์ดเวาเชอร์</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mCopyShareBtn">📋 คัดลอกลิงก์</button>
             </div>
+          </div>
+          <div>
+            <div style="font-size:0.78rem; color:#f4d88c; font-weight:600; margin-bottom:6px;">✦ การ์ด VIP Gift Voucher ส่วนตัวของคุณ:</div>
+            <div class="voucher-preview-frame">
+              <canvas id="memberVoucherCanvas" aria-label="การ์ด VIP Gift Voucher ส่วนตัว"></canvas>
+            </div>
+            <div style="font-size:0.74rem; color:#b8dec8; text-align:center;">ภาพความละเอียดสูง HD (1200×675) พร้อมชื่อและรหัสคูปองของคุณ</div>
           </div>
         </div>
 
@@ -866,6 +886,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="demo-store.js"></script>
+  <script src="voucher-card.js"></script>
   <script>
     let memberServerAvailable = false;
     let memberPayload = null;
@@ -1103,11 +1124,19 @@
       document.getElementById('mKpiKyc').textContent = kycShort[m.kycStatus] || 'ยังไม่ยืนยัน';
       document.getElementById('mKpiBank').textContent = hasBank ? `${m.bankName} • ${m.bankAccountNumber}` : 'ยังไม่ระบุบัญชีรับโอน';
 
-      // Share card
+      // Share card & Personalized Luxury VIP Gift Voucher Canvas
       document.getElementById('mShareDisc').textContent = fmtBaht(s.discountPerBottle || 100);
       document.getElementById('mShareComm').textContent = fmtBaht(s.commissionPerBottle || 100);
       document.getElementById('mRefCodeBig').textContent = m.referralCode;
       document.getElementById('mShareLinkText').textContent = buildMyShareUrl(m.referralCode, m.name);
+      const mVoucherCanvas = document.getElementById('memberVoucherCanvas');
+      if (mVoucherCanvas && window.SynergyVoucherCard) {
+        window.SynergyVoucherCard.renderToCanvas(mVoucherCanvas, {
+          owner: m.name,
+          code: m.referralCode,
+          discountPerBottle: s.discountPerBottle || 100
+        });
+      }
 
       // Overview latest order & Full orders tab
       document.getElementById('tabOrdersBtn').textContent = `📦 ออเดอร์ & ติดตามพัสดุ (${myOrders.length})`;
@@ -1243,7 +1272,25 @@
     });
 
     document.getElementById('mShareLineBtn').addEventListener('click', () => {
+      const mVoucherCanvas = document.getElementById('memberVoucherCanvas');
+      const code = memberPayload && memberPayload.member ? memberPayload.member.referralCode : 'SYNERGY';
+      if (window.SynergyVoucherCard) {
+        window.SynergyVoucherCard.shareCardToLine(mVoucherCanvas, {
+          code,
+          message: getShareText(),
+          onToast: showToast
+        });
+        return;
+      }
       window.open(`https://line.me/R/msg/text/?${encodeURIComponent(getShareText())}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('mDownloadVoucherBtn').addEventListener('click', () => {
+      const mVoucherCanvas = document.getElementById('memberVoucherCanvas');
+      const code = memberPayload && memberPayload.member ? memberPayload.member.referralCode : 'SYNERGY';
+      if (window.SynergyVoucherCard && window.SynergyVoucherCard.downloadCanvas(mVoucherCanvas, code)) {
+        showToast(`บันทึกภาพการ์ด VIP Voucher (${code}) เรียบร้อย! ส่งให้เพื่อนใน LINE ได้เลยครับ`);
+      }
     });
 
     // --- KYC File Preview & Save ---
