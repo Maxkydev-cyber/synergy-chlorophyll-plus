@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Synergy Chlorophyll Plus (730 มล.) | สั่งซื้อ & แนะนำเพื่อนรับค่าแนะนำพร้อมคูปองส่วนลด</title>
   <meta name="description" content="Synergy Chlorophyll Plus คลอโรฟิลล์ พลัส ละลายน้ำได้ 100% ขนาด 730 มล. ชงได้ ~146 แก้ว ผ่าน อย. 10-3-03142-1-0023 GMP TGA HALAL พร้อมระบบแนะนำเพื่อน (Referral Affiliate) เพื่อนได้คูปองส่วนลด คนแนะนำรับค่าแนะนำ" />
+  <!-- Luxury VIP Gift Voucher Open Graph / LINE Link Preview Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Synergy Chlorophyll Plus" />
+  <meta property="og:title" content="✦ VIP Gift Voucher ลดทันที ฿100/ขวด | Synergy Chlorophyll Plus (730 มล.)" />
+  <meta property="og:description" content="คำเชิญพิเศษจากเพื่อนของคุณ • กดรับสิทธิ์คูปองส่วนลดทันที ฿100/ขวด (ชุด 5 ขวดลดสูงสุด ฿500) คลอโรฟิลล์ พลัส ละลายน้ำ 100% Made in USA อย. 10-3-03142-1-0023" />
+  <meta property="og:url" content="https://maxkydev-cyber.github.io/synergy-chlorophyll-plus/" />
+  <meta property="og:image" content="https://maxkydev-cyber.github.io/synergy-chlorophyll-plus/share-banner.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="✦ VIP Gift Voucher ลดทันที ฿100/ขวด | Synergy Chlorophyll Plus" />
+  <meta name="twitter:description" content="รับสิทธิ์คูปองส่วนลดพิเศษจากคำแนะนำของเพื่อน ลดทันที ฿100/ขวด • คลอโรฟิลล์ พลัส ละลายน้ำ 100% อย. 10-3-03142-1-0023" />
+  <meta name="twitter:image" content="https://maxkydev-cyber.github.io/synergy-chlorophyll-plus/share-banner.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2483,12 +2497,23 @@
               </div>
             </div>
 
-            <div style="font-size:0.78rem; color:#9ecbb2; margin-bottom:6px;">ลิงก์สำหรับส่งให้เพื่อน (กดแล้วติดคูปองส่วนลดอัตโนมัติ):</div>
+            <div style="margin:12px 0 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                <span style="font-size:0.78rem; color:#f4d88c; font-weight:600;">✦ ตัวอย่างการ์ด VIP Gift Voucher สำหรับส่งเข้า LINE:</span>
+                <span style="font-size:0.72rem; color:#9ecbb2;">อัปเดตชื่อ & โค้ดอัตโนมัติ</span>
+              </div>
+              <div style="border-radius:14px; overflow:hidden; border:1.5px solid rgba(244,214,138,0.55); box-shadow:0 12px 28px rgba(0,0,0,0.32); background:#04190f;">
+                <canvas id="refVoucherCanvas" style="width:100%; height:auto; display:block;" aria-label="การ์ดคูปองส่วนลด VIP Gift Voucher"></canvas>
+              </div>
+            </div>
+
+            <div style="font-size:0.78rem; color:#9ecbb2; margin-bottom:6px;">ลิงก์สำหรับส่งให้เพื่อน (วางใน LINE จะโชว์แบนเนอร์การ์ดอัตโนมัติ):</div>
             <div class="link-box" id="generatedLink"></div>
 
             <div class="share-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="copyRefLinkBtn">📋 คัดลอกลิงก์ + ข้อความชวนเพื่อน</button>
-              <button type="button" class="btn btn-line btn-sm" id="shareLineBtn">💬 แชร์เข้า LINE ทันที</button>
+              <button type="button" class="btn btn-line btn-sm" id="shareLineBtn">💬 แชร์การ์ด & ลิงก์เข้า LINE</button>
+              <button type="button" class="btn btn-gold btn-sm" id="downloadRefVoucherBtn">🖼️ บันทึกภาพการ์ดเวาเชอร์</button>
+              <button type="button" class="btn btn-primary btn-sm" id="copyRefLinkBtn">📋 คัดลอกลิงก์ชวนเพื่อน</button>
             </div>
 
             <div class="demo-sim-bar">
@@ -3124,6 +3149,7 @@
   </div>
 
   <script src="demo-store.js"></script>
+  <script src="voucher-card.js"></script>
   <script>
     // =========================================================================
     // REFERRAL_CONFIG: ตั้งค่าส่วนลดคูปองเพื่อน ค่าแนะนำ และ Webhook หลังบ้านที่นี่
@@ -3305,7 +3331,15 @@
       document.getElementById('generatedLink').textContent = link;
       document.getElementById('generatedStatus').textContent = isCustom ? 'พร้อมแชร์แล้ว ✓' : 'โค้ดตัวอย่าง';
       if (isCustom) {
-        document.getElementById('refOutputSubtitle').textContent = 'คัดลอกลิงก์ด้านล่างส่งให้เพื่อนได้เลย เมื่อเพื่อนกดลิงก์จะเห็นแถบคูปองส่วนลดจากชื่อคุณทันที!';
+        document.getElementById('refOutputSubtitle').textContent = 'แชร์ลิงก์หรือบันทึกภาพการ์ด VIP Gift Voucher ด้านล่างส่งให้เพื่อนใน LINE ได้เลยครับ!';
+      }
+      const voucherCanvas = document.getElementById('refVoucherCanvas');
+      if (voucherCanvas && window.SynergyVoucherCard) {
+        window.SynergyVoucherCard.renderToCanvas(voucherCanvas, {
+          owner: currentGeneratedRef.owner,
+          code: currentGeneratedRef.code,
+          discountPerBottle: REFERRAL_CONFIG.discountPerBottle
+        });
       }
     }
 
@@ -3373,8 +3407,24 @@
     });
 
     document.getElementById('shareLineBtn').addEventListener('click', () => {
+      const voucherCanvas = document.getElementById('refVoucherCanvas');
+      if (window.SynergyVoucherCard) {
+        window.SynergyVoucherCard.shareCardToLine(voucherCanvas, {
+          code: currentGeneratedRef.code,
+          message: buildShareMessage(),
+          onToast: showToast
+        });
+        return;
+      }
       const msg = encodeURIComponent(buildShareMessage());
       window.open(`https://line.me/R/msg/text/?${msg}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('downloadRefVoucherBtn').addEventListener('click', () => {
+      const voucherCanvas = document.getElementById('refVoucherCanvas');
+      if (window.SynergyVoucherCard && window.SynergyVoucherCard.downloadCanvas(voucherCanvas, currentGeneratedRef.code)) {
+        showToast(`บันทึกภาพการ์ด VIP Voucher (${currentGeneratedRef.code}) แล้ว! ส่งแนบเข้า LINE ได้ทันทีครับ`);
+      }
     });
 
     // Interactive Demo: Preview Friend Experience
