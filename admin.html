@@ -1802,7 +1802,7 @@
               <div class="tracking-mini">
                 <strong>${esc(o.shipping_carrier || 'ขนส่ง')}: ${esc(o.tracking_number)}</strong>
                 <div class="tracking-mini-links">
-                  ${o.tracking_url ? `<a class="track-link" href="${esc(o.tracking_url)}" target="_blank" rel="noopener noreferrer">🔗 เช็กสถานะพัสดุ →</a>` : ''}
+                  ${o.tracking_url ? `<a class="track-link" href="${esc(o.tracking_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 เช็กสถานะพัสดุ →</a>` : ''}
                   <button type="button" class="track-copy-btn" data-copy-track="${esc(o.order_id)}">📋 คัดลอกแจ้งลูกค้า</button>
                 </div>
               </div>
@@ -1979,8 +1979,8 @@
           return;
         }
       } catch { /* ignore */ }
-      senderNameInput.value = 'Synergy Chlorophyll Plus Official';
-      senderContactInput.value = 'โทร 02-xxx-xxxx • กรุงเทพมหานคร';
+      senderNameInput.value = 'Synergy Chlorophyll Plus Thailand';
+      senderContactInput.value = 'โทร 089-999-8888 • 99/1 ถ.พระราม 9 ห้วยขวาง กรุงเทพฯ 10310';
     }
 
     function saveSenderInfo() {
