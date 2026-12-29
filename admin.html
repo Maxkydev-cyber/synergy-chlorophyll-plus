@@ -6430,16 +6430,52 @@
       showToast('รีเซ็ตแคตตาล็อกสินค้าและหมวดหมู่กลับเป็นค่าเริ่มต้นแล้ว');
     });
 
-    // --- Admin Authentication Gate (SQLite Session API + Static Demo SHA-256 Fallback) ---
+    // --- Admin Authentication Gate & 30-Min Idle Session Timeout (OWASP Standard) ---
     const loginGate = document.getElementById('loginGate');
     const adminApp = document.getElementById('adminApp');
     const loginError = document.getElementById('loginError');
     let serverAuthAvailable = false;
+    const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+    let adminIdleTimer = null;
+    let lastAdminActivityMark = 0;
+
+    function clearAdminIdleTimer() {
+      if (adminIdleTimer) {
+        clearTimeout(adminIdleTimer);
+        adminIdleTimer = null;
+      }
+    }
+
+    function resetAdminIdleTimer() {
+      if (!adminApp.classList.contains('unlocked')) return;
+      const now = Date.now();
+      if (adminIdleTimer && (now - lastAdminActivityMark) < 15000) return;
+      lastAdminActivityMark = now;
+      clearAdminIdleTimer();
+      if (useStaticDemo && window.SynergyDemoStore) {
+        window.SynergyDemoStore.getAuth(); // refresh sliding expiry
+      }
+      adminIdleTimer = setTimeout(async () => {
+        if (!adminApp.classList.contains('unlocked')) return;
+        if (serverAuthAvailable) {
+          await fetch('/api/logout', { method: 'POST' }).catch(() => {});
+        }
+        if (window.SynergyDemoStore) window.SynergyDemoStore.logout();
+        lockDashboard();
+        showToast('🔒 หมดเวลาใช้งานอัตโนมัติ (ไม่มีการใช้งานครบ 30 นาที) กรุณาเข้าสู่ระบบใหม่ครับ');
+      }, ADMIN_IDLE_TIMEOUT_MS);
+    }
+
+    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((evt) => {
+      window.addEventListener(evt, resetAdminIdleTimer, { passive: true });
+    });
 
     function unlockDashboard(username) {
       loginGate.classList.add('hidden');
       adminApp.classList.add('unlocked');
       document.getElementById('logoutBtn').textContent = `🚪 ออกจากระบบ (${username || 'admin'})`;
+      lastAdminActivityMark = 0;
+      resetAdminIdleTimer();
       const hashView = (window.location.hash || '').replace(/^#/, '');
       if (['orders', 'referrers', 'stock', 'points', 'dashboard'].includes(hashView)) {
         switchAdminView(hashView, false);
@@ -6453,6 +6489,7 @@
     }
 
     function lockDashboard() {
+      clearAdminIdleTimer();
       closeProductModal();
       closeMemberModal();
       adminApp.classList.remove('unlocked');
@@ -6468,7 +6505,7 @@
           if (data && data.ok) {
             serverAuthAvailable = true;
             useStaticDemo = false;
-            document.getElementById('authBackendBadge').textContent = '🔒 SQLite Auth';
+            document.getElementById('authBackendBadge').textContent = '🔒 SQLite Auth • Timeout 30 นาที';
             if (data.authenticated) {
               unlockDashboard(data.username);
             } else {
@@ -6483,7 +6520,7 @@
 
       // Static Demo Mode (GitHub Pages)
       useStaticDemo = true;
-      document.getElementById('authBackendBadge').textContent = '🔒 Demo Auth';
+      document.getElementById('authBackendBadge').textContent = '🔒 Demo Auth • Timeout 30 นาที';
       if (window.SynergyDemoStore) {
         const st = window.SynergyDemoStore.getAuth();
         if (st.authenticated) {
