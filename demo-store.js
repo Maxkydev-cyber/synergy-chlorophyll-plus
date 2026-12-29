@@ -596,7 +596,104 @@ window.SynergyDemoStore = (function () {
     };
   }
 
+  function buildDemoSlipSvgDataUrl(bankTitle, colorHex, amountBaht, senderName, refCode, dateStr, isSuspicious) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="470" viewBox="0 0 360 470">
+      <rect width="360" height="470" rx="18" fill="#ffffff"/>
+      <rect width="360" height="78" rx="18" fill="${colorHex}"/>
+      <rect y="58" width="360" height="20" fill="${colorHex}"/>
+      <text x="180" y="34" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">${bankTitle}</text>
+      <text x="180" y="58" fill="#e2f8ec" font-family="sans-serif" font-size="12" text-anchor="middle">${isSuspicious ? '⚠ ตัวอย่างสลิปต้องสงสัย (Demo Test)' : 'โอนเงินสำเร็จ • E-Slip Verified Demo'}</text>
+      <circle cx="180" cy="116" r="22" fill="${isSuspicious ? '#fee2e2' : '#dcfce7'}"/>
+      <text x="180" y="123" fill="${isSuspicious ? '#dc2626' : '#15803d'}" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle">${isSuspicious ? '!' : '✓'}</text>
+      <text x="180" y="162" fill="#0f172a" font-family="sans-serif" font-size="26" font-weight="800" text-anchor="middle">฿${Number(amountBaht || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</text>
+      <text x="180" y="184" fill="#64748b" font-family="sans-serif" font-size="11" text-anchor="middle">${dateStr}</text>
+      <line x1="28" y1="204" x2="332" y2="204" stroke="#e2e8f0" stroke-dasharray="5,4"/>
+      <text x="28" y="232" fill="#64748b" font-family="sans-serif" font-size="11">จากผู้โอน</text>
+      <text x="332" y="232" fill="#0f172a" font-family="sans-serif" font-size="13" font-weight="700" text-anchor="end">${senderName}</text>
+      <text x="28" y="264" fill="#64748b" font-family="sans-serif" font-size="11">ไปยังบัญชีร้านค้า</text>
+      <text x="332" y="264" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="end">บจก. ซินเนอร์จี เวลเนส</text>
+      <text x="332" y="282" fill="#475569" font-family="monospace" font-size="11" text-anchor="end">KBANK • 0982445671</text>
+      <text x="28" y="314" fill="#64748b" font-family="sans-serif" font-size="11">เลขที่อ้างอิง (Ref)</text>
+      <text x="332" y="314" fill="#0f172a" font-family="monospace" font-size="11" font-weight="700" text-anchor="end">${refCode}</text>
+      <rect x="28" y="340" width="304" height="96" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+      <rect x="44" y="356" width="64" height="64" rx="6" fill="#0f172a"/>
+      <rect x="52" y="364" width="18" height="18" fill="#ffffff"/>
+      <rect x="82" y="364" width="18" height="18" fill="#ffffff"/>
+      <rect x="52" y="394" width="18" height="18" fill="#ffffff"/>
+      <rect x="78" y="390" width="10" height="10" fill="#ffffff"/>
+      <text x="122" y="376" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="700">BOT Mini-QR ตรวจสอบสลิป</text>
+      <text x="122" y="396" fill="#475569" font-family="monospace" font-size="10">Ref: ${refCode}</text>
+      <text x="122" y="414" fill="${isSuspicious ? '#b91c1c' : '#15803d'}" font-family="sans-serif" font-size="10" font-weight="700">${isSuspicious ? '⚠ ตรวจพบ Metadata แก้ไขภาพ' : '✓ โครงสร้างสลิปธนาคารปกติ'}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function ensureDemoSlipsSeeded(db) {
+    if (!db || !Array.isArray(db.orders)) return;
+    if (db.orders.some((o) => o.payment_slip_data)) return;
+    const transferOrders = db.orders.filter((o) => o.order_status !== 'cancelled' && String(o.payment_method || '').includes('โอนชำระ'));
+    if (!transferOrders.length) return;
+    const st = getSettings();
+    const priceByB = {};
+    (st.packages || []).forEach((p) => { if (!priceByB[p.bottles]) priceByB[p.bottles] = Number(p.price) || 1200; });
+    const calcNet = (o) => Math.max(0, (priceByB[o.bottles] || o.bottles * 1200) - (Number(o.coupon_discount_baht) || 0) - (Number(o.points_discount_baht) || 0));
+
+    // Sample 1: Pending slip with valid KBANK Mini-QR ready for Admin to inspect & approve!
+    if (transferOrders[0]) {
+      const o = transferOrders[0];
+      const net = calcNet(o);
+      o.payment_slip_data = buildDemoSlipSvgDataUrl('K PLUS • กสิกรไทย', '#138f2d', net, o.customer_name, '014251229900118822', o.created_at, false);
+      o.payment_slip_name = `kplus-slip-${o.order_id}.png`;
+      o.payment_verified = 0;
+      o.payment_verified_at = '';
+      o.slip_sha256 = 'a94f3c8e12b704d6f891a2c3e4567890abcd1234ef5678901234567890abcdef';
+      o.slip_trans_ref = '014251229900118822';
+      o.slip_sending_bank = 'ธนาคารกสิกรไทย (KBANK)';
+      o.slip_risk_level = 'low';
+      o.slip_risk_flags = JSON.stringify([
+        '✓ พบ Mini-QR ธนาคารไทย: ธนาคารกสิกรไทย (KBANK) (Ref: 014251229900118822)',
+        '✓ ไม่พบสลิปซ้ำในฐานข้อมูล และไม่พบร่องรอยโปรแกรมแต่งภาพ'
+      ]);
+    }
+    // Sample 2: Pending high-risk slip (Photoshop metadata detected!) to demo Anti-Fake-Slip alert!
+    if (transferOrders[1]) {
+      const o = transferOrders[1];
+      const net = calcNet(o);
+      o.payment_slip_data = buildDemoSlipSvgDataUrl('SCB EASY • ไทยพาณิชย์', '#4e2a84', net, o.customer_name, '20261229SCB009911', o.created_at, true);
+      o.payment_slip_name = `edited-slip-demo-${o.order_id}.png`;
+      o.payment_verified = 0;
+      o.payment_verified_at = '';
+      o.slip_sha256 = 'c2b95bfad9aa776a991234567890abcdef1234567890abcdef1234567890aaaa';
+      o.slip_trans_ref = '';
+      o.slip_sending_bank = '';
+      o.slip_risk_level = 'high';
+      o.slip_risk_flags = JSON.stringify([
+        '⚠️ พบร่องรอยโปรแกรมแต่งภาพในไฟล์ (Adobe Photoshop, Canva)',
+        '🔍 ไม่พบ Mini-QR จากการสแกนเบื้องต้น (แนะนำแอดมินตรวจยอดกับแอปธนาคารก่อนอนุมัติ)'
+      ]);
+    }
+    // Sample 3: Already verified slip so Verified KPI card shows real confirmed amount!
+    if (transferOrders[2]) {
+      const o = transferOrders[2];
+      const net = calcNet(o);
+      o.payment_slip_data = buildDemoSlipSvgDataUrl('K PLUS • กสิกรไทย', '#138f2d', net, o.customer_name, '014251228877665544', o.created_at, false);
+      o.payment_slip_name = `kplus-verified-${o.order_id}.png`;
+      o.payment_verified = 1;
+      o.payment_verified_at = o.created_at;
+      o.slip_sha256 = '77e210ab98cd76ef543210fedcba9876543210abcdef1234567890abcdef9988';
+      o.slip_trans_ref = '014251228877665544';
+      o.slip_sending_bank = 'ธนาคารกสิกรไทย (KBANK)';
+      o.slip_risk_level = 'low';
+      o.slip_risk_flags = JSON.stringify([
+        '✓ พบ Mini-QR ธนาคารไทย: ธนาคารกสิกรไทย (KBANK) (Ref: 014251228877665544)',
+        '✓ แอดมินตรวจสอบและยืนยันยอดเงินเข้าบัญชีเรียบร้อยแล้ว'
+      ]);
+    }
+    save(db);
+  }
+
   function ensurePointsSeeded(db) {
+    ensureDemoSlipsSeeded(db);
     if (!Array.isArray(db.pointTransactions) || !Array.isArray(db.vouchers)) {
       const ts = nowStr();
       db.pointTransactions = db.pointTransactions || [];
