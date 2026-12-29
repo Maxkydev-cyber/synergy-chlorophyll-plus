@@ -573,13 +573,184 @@
     }
     .toast.show { opacity: 1; }
 
+    /* Loyalty Points Wallet, 7-Eleven Stamp Card & Voucher Vault */
+    .pts-hero-card {
+      background: linear-gradient(135deg, #0b3d24 0%, #16653c 60%, #1c7c4a 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+    }
+    .pts-balance-big {
+      font-family: 'Prompt', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #ffe396;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+    .pts-rate-pill {
+      display: inline-block;
+      background: rgba(255, 227, 150, 0.18);
+      border: 1px solid rgba(255, 227, 150, 0.45);
+      color: #ffe396;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .pts-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pts-mini-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .pts-mini-box small { display: block; font-size: 0.74rem; color: #bfe5ce; }
+    .pts-mini-box strong { font-family: 'Prompt', sans-serif; font-size: 1.05rem; color: #fff; }
+
+    /* 7-Eleven M-Stamp Style 10-Slot Card */
+    .stamp-card-box {
+      background: linear-gradient(180deg, #fffdf5 0%, #fff8e6 100%);
+      border: 2px solid #e6c36a;
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    .stamp-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      max-height: 82px;
+      border-radius: 50%;
+      border: 2px dashed #d6b668;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.72rem;
+      color: #a68b44;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 82px;
+      transition: transform 0.2s ease;
+    }
+    .stamp-slot.filled {
+      border: 2.5px solid #b88728;
+      background: linear-gradient(135deg, #197445, #0e4a2b);
+      color: #ffe396;
+      box-shadow: 0 6px 14px rgba(13, 66, 39, 0.2);
+      transform: scale(1.03);
+    }
+    .stamp-slot .st-ico { font-size: 1.2rem; line-height: 1.1; }
+    .stamp-slot small { font-size: 0.64rem; opacity: 0.9; }
+
+    /* Redeem Catalog Grid */
+    .redeem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .redeem-card {
+      background: var(--green-50);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: center;
+    }
+    .redeem-card.popular {
+      border-color: var(--gold-600);
+      background: linear-gradient(180deg, #fffdf4, #fef6df);
+    }
+    .redeem-val {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--green-900);
+      line-height: 1.1;
+    }
+    .redeem-cost {
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    /* Voucher Cards Vault */
+    .voucher-vault-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .voucher-ticket {
+      border: 1.5px dashed var(--green-600);
+      background: linear-gradient(135deg, #f3faf5, #ffffff);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .voucher-ticket.used {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      opacity: 0.72;
+    }
+    .voucher-code-pill {
+      display: inline-block;
+      font-family: 'Prompt', monospace;
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+      color: var(--green-950);
+      background: #e2f5e9;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .custom-redeem-bar {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .share-card, .kyc-grid, .pipe-grid { grid-template-columns: 1fr; }
+      .share-card, .kyc-grid, .pipe-grid, .pts-hero-card, .voucher-vault-grid { grid-template-columns: 1fr; }
+      .redeem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 520px) {
       .kpi-grid { grid-template-columns: 1fr; }
       .stepper { grid-template-columns: 1fr; }
+      .stamp-slots-grid { gap: 6px; }
+      .stamp-slot { max-width: 60px; max-height: 60px; font-size: 0.62rem; }
+      .stamp-slot .st-ico { font-size: 0.98rem; }
     }
   </style>
 </head>
@@ -670,6 +841,7 @@
       <!-- Navigation Tabs -->
       <nav class="portal-tabs" id="portalTabs" aria-label="เมนูสมาชิก">
         <button type="button" class="portal-tab active" data-tab="overview">🏠 ภาพรวม & ลิงก์แชร์</button>
+        <button type="button" class="portal-tab" data-tab="points" id="tabPointsBtn">⭐ แต้มสะสม & แสตมป์</button>
         <button type="button" class="portal-tab" data-tab="orders" id="tabOrdersBtn">📦 ออเดอร์ & ติดตามพัสดุ</button>
         <button type="button" class="portal-tab" data-tab="commissions" id="tabCommBtn">💰 รายงานค่าคอมมิชชั่น</button>
         <button type="button" class="portal-tab" data-tab="kyc" id="tabKycBtn">🪪 ยืนยันตัวตน KYC & บัญชีรับเงิน</button>
@@ -692,6 +864,11 @@
             <small>🔗 คลิกลิงก์แนะนำ & ปิดการขาย</small>
             <strong id="mKpiClicks">0 คลิก</strong>
             <span id="mKpiConv">เพื่อนสั่งซื้อ 0 ออเดอร์ (0%)</span>
+          </div>
+          <div class="kpi-card">
+            <small>⭐ แต้มสะสม & แสตมป์คงเหลือ</small>
+            <strong id="mKpiPoints" style="color:#b45309;">0 แต้ม</strong>
+            <span id="mKpiPointsSub">แลกส่วนลดได้ ฿0 • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button></span>
           </div>
           <div class="kpi-card">
             <small>🪪 สถานะ KYC & บัญชีรับโอน</small>
@@ -737,7 +914,151 @@
         </div>
       </section>
 
-      <!-- TAB 2: My Orders & Parcel Tracking -->
+      <!-- TAB 2: Loyalty Points Wallet, 7-Eleven Stamp Card & Voucher Redemption -->
+      <section class="tab-pane" id="pane-points">
+        <div class="pts-hero-card">
+          <div>
+            <span class="pts-rate-pill">⭐ LOYALTY POINTS • มาตรฐาน 20 แต้ม = 1 บาท</span>
+            <div class="pts-balance-big" id="ptWalletAvail">0 แต้ม</div>
+            <div style="font-size:0.95rem; color:#d5f2e1;">
+              มูลค่าแลกส่วนลดได้ทันที: <strong id="ptWalletBaht" style="color:#ffe396; font-family:'Prompt',sans-serif; font-size:1.15rem;">฿0.00</strong>
+            </div>
+            <div style="font-size:0.78rem; color:#a8d8bd; margin-top:6px;">
+              รับแต้มอัตโนมัติตามเรตแต่ละสินค้าเมื่อจัดส่งสำเร็จ • ใช้แลกคูปองส่วนลดเงินสด หรือสะสมแลกสิทธิพิเศษพาร์ตเนอร์ในอนาคต
+            </div>
+          </div>
+          <div class="pts-mini-stats">
+            <div class="pts-mini-box">
+              <small>⏳ แต้มรอปลดล็อก (รอส่งสำเร็จ)</small>
+              <strong id="ptWalletPending">+0 แต้ม</strong>
+            </div>
+            <div class="pts-mini-box">
+              <small>🎟️ คูปองพร้อมใช้งาน</small>
+              <strong id="ptWalletActiveVouchers">0 ใบ</strong>
+            </div>
+            <div class="pts-mini-box">
+              <small>📈 แต้มสะสมรวมตลอดชีพ</small>
+              <strong id="ptWalletEarned">0 แต้ม</strong>
+            </div>
+            <div class="pts-mini-box">
+              <small>🎁 แต้มที่แลกใช้ไปแล้ว</small>
+              <strong id="ptWalletRedeemed">0 แต้ม</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Eleven Style 10-Stamp Card -->
+        <div class="stamp-card-box">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <h2 style="font-size:1.12rem; color:#784d06;">🏅 บัตรสะสมแสตมป์ Synergy (7-Eleven M-Stamp Style)</h2>
+              <small style="color:#7c5b1e;">ทุก 100 แต้ม = 1 ดวงแสตมป์ • สะสมครบ <strong>10 ดวง (1,000 แต้ม)</strong> กดรับคูปองส่วนลดเงินสด <strong>฿50</strong> ทันที!</small>
+            </div>
+            <span class="badge b-pending" id="stampProgressBadge" style="font-size:0.84rem; padding:6px 14px;">0 / 10 ดวง</span>
+          </div>
+
+          <div class="stamp-slots-grid" id="stampSlotsGrid"></div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <small id="stampHintText" style="color:#7c5b1e; font-weight:500;">สะสมแต้มเพิ่มเพื่อปลดล็อกคูปองส่วนลด ฿50</small>
+            <button type="button" class="btn btn-gold btn-sm" id="stampRedeemBtn" disabled>🎁 แลก 10 แสตมป์ → คูปอง ฿50</button>
+          </div>
+        </div>
+
+        <!-- Redeem Points into Cash Discount Vouchers -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>🎁 แลกแต้มเป็นคูปองส่วนลดเงินสด (เรต 20 แต้ม = 1 บาท)</h2>
+              <small>กดแลกรับรหัสคูปอง PTS-... ทันที แล้วนำไปใช้ลดราคาเพิ่มในหน้าสั่งซื้อสินค้าได้เลย</small>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="redeem-grid" id="redeemCatalogGrid">
+              <div class="redeem-card">
+                <div>
+                  <div class="redeem-val">฿20</div>
+                  <div class="redeem-cost">ใช้ 400 แต้ม</div>
+                  <small style="color:var(--ink-500); font-size:0.74rem;">คูปองส่วนลดเงินสด</small>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-redeem-pts="400">แลกเลย (400 แต้ม)</button>
+              </div>
+              <div class="redeem-card popular">
+                <div>
+                  <span class="badge b-pending" style="margin-bottom:4px;">⭐ ยอดนิยม • 10 แสตมป์</span>
+                  <div class="redeem-val">฿50</div>
+                  <div class="redeem-cost">ใช้ 1,000 แต้ม</div>
+                  <small style="color:var(--ink-500); font-size:0.74rem;">คูปองส่วนลดเงินสด</small>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" data-redeem-pts="1000">แลกเลย (1,000 แต้ม)</button>
+              </div>
+              <div class="redeem-card">
+                <div>
+                  <div class="redeem-val">฿100</div>
+                  <div class="redeem-cost">ใช้ 2,000 แต้ม</div>
+                  <small style="color:var(--ink-500); font-size:0.74rem;">คูปองส่วนลดเงินสด</small>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-redeem-pts="2000">แลกเลย (2,000 แต้ม)</button>
+              </div>
+              <div class="redeem-card">
+                <div>
+                  <div class="redeem-val">฿250</div>
+                  <div class="redeem-cost">ใช้ 5,000 แต้ม</div>
+                  <small style="color:var(--ink-500); font-size:0.74rem;">คูปองส่วนลดเงินสด VIP</small>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-redeem-pts="5000">แลกเลย (5,000 แต้ม)</button>
+              </div>
+            </div>
+
+            <form id="customRedeemForm" class="custom-redeem-bar">
+              <strong style="font-family:'Prompt',sans-serif; font-size:0.86rem; color:var(--green-950);">⚡ กำหนดแต้มแลกเอง:</strong>
+              <input id="customRedeemInput" type="number" min="200" step="20" value="200" style="width:130px; padding:8px 12px; border-radius:10px; border:1.5px solid var(--border); font-family:'Prompt',sans-serif; font-weight:700;" />
+              <span style="font-size:0.84rem; color:var(--ink-700);">แต้ม = คูปองลด <strong id="customRedeemBahtPreview" style="color:var(--green-800);">฿10</strong> <small style="color:var(--ink-500);">(ขั้นต่ำ 200 แต้ม • ทวีคูณของ 20)</small></span>
+              <button type="submit" class="btn btn-soft btn-sm" style="margin-left:auto;">🎟️ แลกคูปองตามจำนวนนี้</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- My Vouchers Vault -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>🎟️ คูปองส่วนลดของฉัน (My Points Vouchers)</h2>
+              <small>กด "ใช้คูปองสั่งซื้อทันที" เพื่อนำรหัสคูปองไปกรอกอัตโนมัติในหน้าสั่งซื้อสินค้า</small>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="voucher-vault-grid" id="myVouchersGrid"></div>
+          </div>
+        </div>
+
+        <!-- Points Transaction History -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>📋 ประวัติการรับและใช้แต้มสะสม</h2>
+              <small>ตรวจสอบทุกแต้มที่ได้รับจากคำสั่งซื้อ โบนัสแคมเปญ และการแลกคูปอง (20 แต้ม = 1 บาท)</small>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันที่ / เวลา</th>
+                  <th>รายการ / อ้างอิง</th>
+                  <th>แต้มรับ (+)</th>
+                  <th>แต้มใช้ (-)</th>
+                  <th>มูลค่าเทียบเท่า (฿)</th>
+                </tr>
+              </thead>
+              <tbody id="memberPointsHistoryBody"></tbody>
+              <tfoot id="memberPointsHistoryFoot" style="background:#ecf8f1; font-weight:700;"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: My Orders & Parcel Tracking -->
       <section class="tab-pane" id="pane-orders">
         <div class="panel">
           <div class="panel-head">
@@ -1139,8 +1460,118 @@
       }
 
       // Overview latest order & Full orders tab
+      const ps = memberPayload.pointsSummary || { availablePoints: 0, availableBaht: 0, pendingPoints: 0, totalEarnedPoints: 0, totalRedeemedPoints: 0, stampCount: 0, stampTarget: 10, stampUnitPoints: 100 };
+      const ptTxs = memberPayload.pointTransactions || [];
+      const vouchers = memberPayload.vouchers || [];
+      const activeVCount = vouchers.filter((v) => v.status === 'active').length;
+
+      document.getElementById('mKpiPoints').textContent = `${Number(ps.availablePoints || 0).toLocaleString('th-TH')} แต้ม`;
+      document.getElementById('mKpiPointsSub').innerHTML = `มูลค่า ฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 })} • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button>`;
+      document.getElementById('tabPointsBtn').textContent = `⭐ แต้ม & แสตมป์ (${Number(ps.availablePoints || 0).toLocaleString('th-TH')})`;
       document.getElementById('tabOrdersBtn').textContent = `📦 ออเดอร์ & ติดตามพัสดุ (${myOrders.length})`;
       document.getElementById('tabCommBtn').textContent = `💰 รายงานค่าคอมมิชชั่น (${comms.length})`;
+
+      // Render Points Wallet & 7-Eleven Stamp Card Tab
+      document.getElementById('ptWalletAvail').textContent = `${Number(ps.availablePoints || 0).toLocaleString('th-TH')} แต้ม`;
+      document.getElementById('ptWalletBaht').textContent = `฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('ptWalletPending').textContent = `+${Number(ps.pendingPoints || 0).toLocaleString('th-TH')} แต้ม`;
+      document.getElementById('ptWalletActiveVouchers').textContent = `${activeVCount} ใบ`;
+      document.getElementById('ptWalletEarned').textContent = `${Number(ps.totalEarnedPoints || 0).toLocaleString('th-TH')} แต้ม`;
+      document.getElementById('ptWalletRedeemed').textContent = `${Number(ps.totalRedeemedPoints || 0).toLocaleString('th-TH')} แต้ม`;
+
+      const stCount = Math.min(10, Number(ps.stampCount || 0));
+      document.getElementById('stampProgressBadge').textContent = `${stCount} / 10 ดวง`;
+      const slotsHtml = [];
+      for (let i = 1; i <= 10; i++) {
+        const filled = i <= stCount;
+        slotsHtml.push(`
+          <div class="stamp-slot ${filled ? 'filled' : ''}">
+            <div class="st-ico">${filled ? '🌿✓' : `#${i}`}</div>
+            <small>${filled ? '100 แต้ม' : 'ว่าง'}</small>
+          </div>
+        `);
+      }
+      document.getElementById('stampSlotsGrid').innerHTML = slotsHtml.join('');
+      const stampBtn = document.getElementById('stampRedeemBtn');
+      const canStampRedeem = Number(ps.availablePoints || 0) >= 1000;
+      stampBtn.disabled = !canStampRedeem;
+      stampBtn.style.opacity = canStampRedeem ? '1' : '0.5';
+      document.getElementById('stampHintText').textContent = canStampRedeem
+        ? `🎉 ยินดีด้วย! คุณสะสมครบ 10 แสตมป์แล้ว (มี ${Number(ps.availablePoints).toLocaleString('th-TH')} แต้ม) กดแลกคูปอง ฿50 ได้ทันที!`
+        : `สะสมอีก ${(1000 - Number(ps.availablePoints || 0)).toLocaleString('th-TH')} แต้ม เพื่อครบ 10 แสตมป์และรับคูปองส่วนลด ฿50`;
+
+      // Disable catalog buttons if insufficient points
+      document.querySelectorAll('#redeemCatalogGrid button[data-redeem-pts]').forEach((b) => {
+        const cost = Number(b.dataset.redeemPts || 0);
+        const ok = Number(ps.availablePoints || 0) >= cost;
+        b.disabled = !ok;
+        b.style.opacity = ok ? '1' : '0.45';
+      });
+
+      // Render My Vouchers Vault
+      const vGrid = document.getElementById('myVouchersGrid');
+      if (!vouchers.length) {
+        vGrid.innerHTML = '<div class="empty-box" style="grid-column:1/-1;">ยังไม่มีคูปองส่วนลด ลองใช้แต้มสะสมกดแลกคูปองด้านบนได้เลยครับ!</div>';
+      } else {
+        vGrid.innerHTML = vouchers.map((v) => {
+          const isUsed = v.status === 'used';
+          const shopUrl = `index.html?voucher=${encodeURIComponent(v.voucher_code)}#order`;
+          return `
+            <div class="voucher-ticket ${isUsed ? 'used' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="voucher-code-pill">${esc(v.voucher_code)}</span>
+                <span class="badge ${isUsed ? 'b-paid' : 'b-delivered'}">${isUsed ? `ใช้แล้ว (${esc(v.used_order_id || '-')})` : '✓ พร้อมใช้'}</span>
+              </div>
+              <div style="font-family:'Prompt',sans-serif; font-weight:700; color:var(--green-950); font-size:0.95rem;">
+                ลดเพิ่มทันที ${fmtBaht(v.discount_baht)} <small style="color:var(--ink-500); font-weight:500;">(ใช้ ${Number(v.points_cost || 0).toLocaleString('th-TH')} แต้ม)</small>
+              </div>
+              <div style="font-size:0.76rem; color:var(--ink-500);">ออกคูปองเมื่อ ${esc(v.created_at || '-')}</div>
+              ${!isUsed ? `
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                  <a href="${shopUrl}" class="btn btn-primary btn-sm">🛒 ใช้คูปองนี้สั่งซื้อเลย →</a>
+                  <button type="button" class="btn btn-soft btn-sm" data-copy-vcode="${esc(v.voucher_code)}">📋 คัดลอกโค้ด</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Member Points History Table + Footer Totals
+      const pBody = document.getElementById('memberPointsHistoryBody');
+      const pFoot = document.getElementById('memberPointsHistoryFoot');
+      if (!ptTxs.length) {
+        pBody.innerHTML = '<tr><td colspan="5" class="empty-box">ยังไม่มีประวัติแต้มสะสม สั่งซื้อสินค้าเพื่อรับแต้มได้เลยครับ!</td></tr>';
+        pFoot.innerHTML = '';
+      } else {
+        let sumIn = 0, sumOut = 0;
+        pBody.innerHTML = ptTxs.map((t) => {
+          const pts = Number(t.points || 0);
+          const pIn = pts > 0 ? pts : 0;
+          const pOut = pts < 0 ? Math.abs(pts) : 0;
+          sumIn += pIn;
+          sumOut += pOut;
+          const bVal = Math.round((Math.abs(pts) / 20) * 100) / 100;
+          return `
+            <tr>
+              <td style="font-size:0.78rem; color:var(--ink-500); white-space:nowrap;">${esc(t.created_at || '-')}</td>
+              <td><strong>${esc(t.note || t.ref_id || '-')}</strong></td>
+              <td style="color:var(--green-700); font-weight:700;">${pIn > 0 ? `+${pIn.toLocaleString('th-TH')}` : '-'}</td>
+              <td style="color:var(--blue-600); font-weight:700;">${pOut > 0 ? `-${pOut.toLocaleString('th-TH')}` : '-'}</td>
+              <td><strong>฿${bVal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+            </tr>
+          `;
+        }).join('');
+        const net = sumIn - sumOut;
+        pFoot.innerHTML = `
+          <tr>
+            <td colspan="2">รวมประวัติแต้มทั้งหมด (${ptTxs.length} รายการ)</td>
+            <td>+${sumIn.toLocaleString('th-TH')} แต้ม</td>
+            <td>-${sumOut.toLocaleString('th-TH')} แต้ม</td>
+            <td>คงเหลือ ${net.toLocaleString('th-TH')} แต้ม (฿${(net / 20).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})</td>
+          </tr>
+        `;
+      }
 
       const latestBox = document.getElementById('overviewLatestOrder');
       const allOrdersBox = document.getElementById('myOrdersContainer');
@@ -1209,7 +1640,64 @@
       }
       if (res && res.ok) {
         showToast(`ยินดีต้อนรับ ${res.name} เข้าสู่พอร์ทัลสมาชิกครับ`);
+        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    async function executePointRedeem(pointsCost, titleOverride) {
+      const pts = Math.round(Number(pointsCost) || 0);
+      if (pts < 200 || pts % 20 !== 0) {
+        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
+        return;
+      }
+      let res = null;
+      if (memberServerAvailable) {
+        const r = await fetch('/api/member/redeem-points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
+        });
+        res = await r.json();
+      } else if (window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
+      }
+      if (res && res.ok && res.voucher) {
+        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
         loadMemberState();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+    }
+
+    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+    });
+
+    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-redeem-pts]');
+      if (!btn) return;
+      executePointRedeem(Number(btn.dataset.redeemPts));
+    });
+
+    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
+    });
+
+    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
+    });
+
+    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy-vcode]');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyVcode);
+        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
+      } catch {
+        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
+      }
+    });
+
+    loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง';
         err.classList.add('show');
@@ -1237,7 +1725,64 @@
       }
       if (res && res.ok) {
         showToast(`สมัครสมาชิกสำเร็จ! รหัสแนะนำของคุณคือ ${res.referralCode}`);
+        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    async function executePointRedeem(pointsCost, titleOverride) {
+      const pts = Math.round(Number(pointsCost) || 0);
+      if (pts < 200 || pts % 20 !== 0) {
+        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
+        return;
+      }
+      let res = null;
+      if (memberServerAvailable) {
+        const r = await fetch('/api/member/redeem-points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
+        });
+        res = await r.json();
+      } else if (window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
+      }
+      if (res && res.ok && res.voucher) {
+        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
         loadMemberState();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+    }
+
+    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+    });
+
+    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-redeem-pts]');
+      if (!btn) return;
+      executePointRedeem(Number(btn.dataset.redeemPts));
+    });
+
+    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
+    });
+
+    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
+    });
+
+    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy-vcode]');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyVcode);
+        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
+      } catch {
+        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
+      }
+    });
+
+    loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'ไม่สามารถสมัครสมาชิกได้ กรุณาตรวจสอบข้อมูล';
         err.classList.add('show');
@@ -1249,7 +1794,64 @@
         await fetch('/api/member/logout', { method: 'POST' }).catch(() => {});
       }
       if (window.SynergyDemoStore) window.SynergyDemoStore.memberLogout();
-      loadMemberState();
+      // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    async function executePointRedeem(pointsCost, titleOverride) {
+      const pts = Math.round(Number(pointsCost) || 0);
+      if (pts < 200 || pts % 20 !== 0) {
+        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
+        return;
+      }
+      let res = null;
+      if (memberServerAvailable) {
+        const r = await fetch('/api/member/redeem-points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
+        });
+        res = await r.json();
+      } else if (window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
+      }
+      if (res && res.ok && res.voucher) {
+        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
+        loadMemberState();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+    }
+
+    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+    });
+
+    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-redeem-pts]');
+      if (!btn) return;
+      executePointRedeem(Number(btn.dataset.redeemPts));
+    });
+
+    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
+    });
+
+    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
+    });
+
+    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy-vcode]');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyVcode);
+        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
+      } catch {
+        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
+      }
+    });
+
+    loadMemberState();
       showToast('ออกจากระบบสมาชิกเรียบร้อยแล้ว');
     });
 
@@ -1340,9 +1942,123 @@
 
       if (res && res.ok) {
         showToast('บันทึกข้อมูล KYC และบัญชีธนาคารรับค่าคอมเรียบร้อยแล้ว ✓');
+        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    async function executePointRedeem(pointsCost, titleOverride) {
+      const pts = Math.round(Number(pointsCost) || 0);
+      if (pts < 200 || pts % 20 !== 0) {
+        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
+        return;
+      }
+      let res = null;
+      if (memberServerAvailable) {
+        const r = await fetch('/api/member/redeem-points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
+        });
+        res = await r.json();
+      } else if (window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
+      }
+      if (res && res.ok && res.voucher) {
+        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
         loadMemberState();
       } else {
+        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+    }
+
+    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+    });
+
+    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-redeem-pts]');
+      if (!btn) return;
+      executePointRedeem(Number(btn.dataset.redeemPts));
+    });
+
+    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
+    });
+
+    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
+    });
+
+    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy-vcode]');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyVcode);
+        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
+      } catch {
+        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
+      }
+    });
+
+    loadMemberState();
+      } else {
         showToast((res && res.error) || 'ไม่สามารถบันทึกได้ กรุณาลองใหม่');
+      }
+    });
+
+    // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    async function executePointRedeem(pointsCost, titleOverride) {
+      const pts = Math.round(Number(pointsCost) || 0);
+      if (pts < 200 || pts % 20 !== 0) {
+        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
+        return;
+      }
+      let res = null;
+      if (memberServerAvailable) {
+        const r = await fetch('/api/member/redeem-points', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
+        });
+        res = await r.json();
+      } else if (window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
+      }
+      if (res && res.ok && res.voucher) {
+        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
+        loadMemberState();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+    }
+
+    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+    });
+
+    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-redeem-pts]');
+      if (!btn) return;
+      executePointRedeem(Number(btn.dataset.redeemPts));
+    });
+
+    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
+    });
+
+    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
+    });
+
+    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-copy-vcode]');
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copyVcode);
+        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
+      } catch {
+        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
       }
     });
 
