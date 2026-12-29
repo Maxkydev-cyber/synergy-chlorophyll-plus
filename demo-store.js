@@ -490,7 +490,7 @@ window.SynergyDemoStore = (function () {
 
   function memberRedeemPoints(pointsCost, customTitle) {
     let digits = null;
-    try { digits = JSON.parse(sessionStorage.getItem(MEMBER_SESSION_KEY) || 'null')?.phoneDigits; } catch { /* ignore */ }
+    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
     if (!digits) return { ok: false, error: 'กรุณาเข้าสู่ระบบสมาชิกก่อนแลกแต้มครับ' };
     const pts = Math.round(Number(pointsCost) || 0);
     if (pts < 200 || pts % POINTS_PER_BAHT !== 0) {
