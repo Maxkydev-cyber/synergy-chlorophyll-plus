@@ -451,12 +451,26 @@
       background: linear-gradient(180deg, #f3faf6 0%, #ffffff 100%);
       border: 1.5px solid var(--green-600);
       border-radius: 18px;
-      padding: 18px;
-      gap: 16px;
+      padding: 16px;
+      gap: 14px;
       box-shadow: 0 8px 24px rgba(13, 66, 39, 0.08);
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
     }
     .transfer-pay-panel.show {
       display: grid;
+    }
+    .order-form-box > *, .form-grid, .form-grid > *, .transfer-grid > *, .slip-upload-zone {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #paymentSlipInput {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .transfer-head {
       display: flex;
@@ -562,6 +576,7 @@
     }
     @media (max-width: 640px) {
       .transfer-grid { grid-template-columns: 1fr; }
+      .transfer-pay-panel { padding: 13px; }
     }
 
     /* Hero Section */
