@@ -1640,64 +1640,7 @@
       }
       if (res && res.ok) {
         showToast(`ยินดีต้อนรับ ${res.name} เข้าสู่พอร์ทัลสมาชิกครับ`);
-        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
-    async function executePointRedeem(pointsCost, titleOverride) {
-      const pts = Math.round(Number(pointsCost) || 0);
-      if (pts < 200 || pts % 20 !== 0) {
-        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
-        return;
-      }
-      let res = null;
-      if (memberServerAvailable) {
-        const r = await fetch('/api/member/redeem-points', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
-        });
-        res = await r.json();
-      } else if (window.SynergyDemoStore) {
-        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
-      }
-      if (res && res.ok && res.voucher) {
-        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
-        loadMemberState();
-      } else {
-        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
-      }
-    }
-
-    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
-      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
-    });
-
-    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-redeem-pts]');
-      if (!btn) return;
-      executePointRedeem(Number(btn.dataset.redeemPts));
-    });
-
-    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
-      const v = Math.max(0, Number(e.target.value) || 0);
-      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
-    });
-
-    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
-    });
-
-    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-copy-vcode]');
-      if (!btn) return;
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copyVcode);
-        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
-      } catch {
-        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
-      }
-    });
-
-    loadMemberState();
+            loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง';
         err.classList.add('show');
@@ -1725,64 +1668,7 @@
       }
       if (res && res.ok) {
         showToast(`สมัครสมาชิกสำเร็จ! รหัสแนะนำของคุณคือ ${res.referralCode}`);
-        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
-    async function executePointRedeem(pointsCost, titleOverride) {
-      const pts = Math.round(Number(pointsCost) || 0);
-      if (pts < 200 || pts % 20 !== 0) {
-        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
-        return;
-      }
-      let res = null;
-      if (memberServerAvailable) {
-        const r = await fetch('/api/member/redeem-points', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
-        });
-        res = await r.json();
-      } else if (window.SynergyDemoStore) {
-        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
-      }
-      if (res && res.ok && res.voucher) {
-        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
-        loadMemberState();
-      } else {
-        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
-      }
-    }
-
-    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
-      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
-    });
-
-    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-redeem-pts]');
-      if (!btn) return;
-      executePointRedeem(Number(btn.dataset.redeemPts));
-    });
-
-    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
-      const v = Math.max(0, Number(e.target.value) || 0);
-      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
-    });
-
-    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
-    });
-
-    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-copy-vcode]');
-      if (!btn) return;
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copyVcode);
-        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
-      } catch {
-        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
-      }
-    });
-
-    loadMemberState();
+            loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'ไม่สามารถสมัครสมาชิกได้ กรุณาตรวจสอบข้อมูล';
         err.classList.add('show');
@@ -1794,64 +1680,7 @@
         await fetch('/api/member/logout', { method: 'POST' }).catch(() => {});
       }
       if (window.SynergyDemoStore) window.SynergyDemoStore.memberLogout();
-      // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
-    async function executePointRedeem(pointsCost, titleOverride) {
-      const pts = Math.round(Number(pointsCost) || 0);
-      if (pts < 200 || pts % 20 !== 0) {
-        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
-        return;
-      }
-      let res = null;
-      if (memberServerAvailable) {
-        const r = await fetch('/api/member/redeem-points', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
-        });
-        res = await r.json();
-      } else if (window.SynergyDemoStore) {
-        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
-      }
-      if (res && res.ok && res.voucher) {
-        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
-        loadMemberState();
-      } else {
-        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
-      }
-    }
-
-    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
-      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
-    });
-
-    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-redeem-pts]');
-      if (!btn) return;
-      executePointRedeem(Number(btn.dataset.redeemPts));
-    });
-
-    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
-      const v = Math.max(0, Number(e.target.value) || 0);
-      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
-    });
-
-    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
-    });
-
-    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-copy-vcode]');
-      if (!btn) return;
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copyVcode);
-        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
-      } catch {
-        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
-      }
-    });
-
-    loadMemberState();
+          loadMemberState();
       showToast('ออกจากระบบสมาชิกเรียบร้อยแล้ว');
     });
 
@@ -1942,77 +1771,24 @@
 
       if (res && res.ok) {
         showToast('บันทึกข้อมูล KYC และบัญชีธนาคารรับค่าคอมเรียบร้อยแล้ว ✓');
-        // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
-    async function executePointRedeem(pointsCost, titleOverride) {
-      const pts = Math.round(Number(pointsCost) || 0);
-      if (pts < 200 || pts % 20 !== 0) {
-        showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
-        return;
-      }
-      let res = null;
-      if (memberServerAvailable) {
-        const r = await fetch('/api/member/redeem-points', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pointsCost: pts, title: titleOverride || '' })
-        });
-        res = await r.json();
-      } else if (window.SynergyDemoStore) {
-        res = window.SynergyDemoStore.memberRedeemPoints(pts, titleOverride);
-      }
-      if (res && res.ok && res.voucher) {
-        showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
-        loadMemberState();
-      } else {
-        showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
-      }
-    }
-
-    document.getElementById('stampRedeemBtn').addEventListener('click', () => {
-      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
-    });
-
-    document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-redeem-pts]');
-      if (!btn) return;
-      executePointRedeem(Number(btn.dataset.redeemPts));
-    });
-
-    document.getElementById('customRedeemInput').addEventListener('input', (e) => {
-      const v = Math.max(0, Number(e.target.value) || 0);
-      document.getElementById('customRedeemBahtPreview').textContent = `฿${Math.floor(v / 20).toLocaleString('th-TH')}`;
-    });
-
-    document.getElementById('customRedeemForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      executePointRedeem(Number(document.getElementById('customRedeemInput').value));
-    });
-
-    document.getElementById('myVouchersGrid').addEventListener('click', async (e) => {
-      const btn = e.target.closest('button[data-copy-vcode]');
-      if (!btn) return;
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copyVcode);
-        showToast(`คัดลอกรหัสคูปอง ${btn.dataset.copyVcode} แล้ว ✓`);
-      } catch {
-        showToast(`รหัสคูปองของคุณคือ ${btn.dataset.copyVcode}`);
-      }
-    });
-
-    loadMemberState();
+            loadMemberState();
       } else {
         showToast((res && res.error) || 'ไม่สามารถบันทึกได้ กรุณาลองใหม่');
       }
     });
 
     // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
+    let isRedeemingPoints = false;
     async function executePointRedeem(pointsCost, titleOverride) {
+      if (isRedeemingPoints) return;
       const pts = Math.round(Number(pointsCost) || 0);
       if (pts < 200 || pts % 20 !== 0) {
         showToast('กรุณาระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ 20 แต้ม (20 แต้ม = 1 บาท)');
         return;
       }
+      isRedeemingPoints = true;
       let res = null;
+      try {
       if (memberServerAvailable) {
         const r = await fetch('/api/member/redeem-points', {
           method: 'POST',
@@ -2028,6 +1804,9 @@
         loadMemberState();
       } else {
         showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
+      }
+      } finally {
+        isRedeemingPoints = false;
       }
     }
 
