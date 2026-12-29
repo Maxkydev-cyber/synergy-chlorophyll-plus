@@ -3525,7 +3525,7 @@
     let currentAdminView = 'dashboard';
 
     function switchAdminView(viewName, updateHash = true) {
-      const valid = ['dashboard', 'orders', 'referrers', 'stock', 'points'];
+      const valid = ['dashboard', 'orders', 'payments', 'referrers', 'stock', 'points'];
       const target = valid.includes(viewName) ? viewName : 'dashboard';
       currentAdminView = target;
       document.querySelectorAll('.admin-view').forEach((v) => {
