@@ -1231,6 +1231,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="demo-store.js"></script>
+  <script src="theme-engine.js"></script>
   <script src="voucher-card.js"></script>
   <script>
     let memberServerAvailable = false;
@@ -1348,7 +1349,7 @@
           await fetch('/api/member/logout', { method: 'POST' }).catch(() => {});
         }
         if (window.SynergyDemoStore) window.SynergyDemoStore.memberLogout();
-        loadMemberState();
+            loadMemberState();
         showToast('🔒 หมดเวลาใช้งานอัตโนมัติ (ครบ 8 ชั่วโมง) กรุณาเข้าสู่ระบบสมาชิกใหม่ครับ');
       }, MEMBER_IDLE_TIMEOUT_MS);
     }
@@ -1700,7 +1701,7 @@
       }
       if (res && res.ok) {
         showToast(`ยินดีต้อนรับ ${res.name} เข้าสู่พอร์ทัลสมาชิกครับ`);
-            loadMemberState();
+                loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง';
         err.classList.add('show');
@@ -1728,7 +1729,7 @@
       }
       if (res && res.ok) {
         showToast(`สมัครสมาชิกสำเร็จ! รหัสแนะนำของคุณคือ ${res.referralCode}`);
-            loadMemberState();
+                loadMemberState();
       } else {
         err.textContent = (res && res.error) || 'ไม่สามารถสมัครสมาชิกได้ กรุณาตรวจสอบข้อมูล';
         err.classList.add('show');
@@ -1740,7 +1741,7 @@
         await fetch('/api/member/logout', { method: 'POST' }).catch(() => {});
       }
       if (window.SynergyDemoStore) window.SynergyDemoStore.memberLogout();
-          loadMemberState();
+              loadMemberState();
       showToast('ออกจากระบบสมาชิกเรียบร้อยแล้ว');
     });
 
@@ -1831,7 +1832,7 @@
 
       if (res && res.ok) {
         showToast('บันทึกข้อมูล KYC และบัญชีธนาคารรับค่าคอมเรียบร้อยแล้ว ✓');
-            loadMemberState();
+                loadMemberState();
       } else {
         showToast((res && res.error) || 'ไม่สามารถบันทึกได้ กรุณาลองใหม่');
       }
@@ -1936,7 +1937,7 @@
       }
       if (res && res.ok && res.voucher) {
         showToast(`🎉 แลกสำเร็จ! ได้รับคูปอง ${res.voucher.voucher_code} ลดทันที ฿${res.voucher.discount_baht} ✓`);
-        loadMemberState();
+            loadMemberState();
       } else {
         showToast((res && res.error) || 'ไม่สามารถแลกแต้มได้ในขณะนี้');
       }
@@ -1976,6 +1977,22 @@
       }
     });
 
+    async function syncMemberTheme() {
+      let st = null;
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          if (j && j.ok) st = j.settings;
+        }
+      } catch { /* fallback */ }
+      if (!st && window.SynergyDemoStore) st = window.SynergyDemoStore.getSettings();
+      if (st && st.theme && window.SynergyThemeEngine) {
+        window.SynergyThemeEngine.applyTheme(st.theme, true);
+      }
+    }
+
+    syncMemberTheme();
     loadMemberState();
   </script>
 </body>
