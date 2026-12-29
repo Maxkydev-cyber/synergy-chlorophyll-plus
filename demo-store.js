@@ -1190,13 +1190,14 @@ window.SynergyDemoStore = (function () {
 
   function exportCsv() {
     const db = load();
-    const header = ['order_id', 'created_at', 'customer_name', 'customer_phone', 'package_name', 'bottles', 'payment_method', 'referral_code', 'referrer_name', 'coupon_discount_baht', 'referrer_commission_baht', 'self_referral_blocked', 'order_status', 'commission_status', 'shipping_carrier', 'tracking_number', 'tracking_url'];
+    const header = ['order_id', 'created_at', 'customer_name', 'customer_phone', 'package_name', 'bottles', 'payment_method', 'referral_code', 'referrer_name', 'coupon_discount_baht', 'referrer_commission_baht', 'self_referral_blocked', 'order_status', 'commission_status', 'shipping_carrier', 'tracking_number', 'tracking_url', 'has_payment_slip', 'payment_verified', 'payment_verified_at'];
     const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = db.orders.map((r) => [
       r.order_id, r.created_at, r.customer_name, r.customer_phone, r.package_name, r.bottles,
       r.payment_method, r.referral_code || '', r.referrer_name || '', r.coupon_discount_baht,
       r.referrer_commission_baht, r.self_referral_blocked, r.order_status, r.commission_status,
-      r.shipping_carrier || '', r.tracking_number || '', r.tracking_url || ''
+      r.shipping_carrier || '', r.tracking_number || '', r.tracking_url || '',
+      r.payment_slip_data ? 'yes' : 'no', r.payment_verified ? 'verified' : 'unverified', r.payment_verified_at || ''
     ].map(escCsv).join(','));
     const csv = '\ufeff' + [header.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
