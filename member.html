@@ -770,8 +770,8 @@
       <!-- Login Form -->
       <form id="memberLoginForm" class="form-stack" novalidate>
         <div class="f-group">
-          <label for="loginPhone">เบอร์โทรศัพท์ที่ใช้สั่งซื้อ / แนะนำเพื่อน</label>
-          <input id="loginPhone" type="tel" placeholder="เช่น 089-123-4567" required />
+          <label for="loginPhone">เบอร์โทรศัพท์ (กรอกตัวเลขติดกัน ไม่มีขีด)</label>
+          <input id="loginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="เช่น 0891234567" required />
         </div>
         <div class="f-group">
           <label for="loginPass">รหัสผ่าน</label>
@@ -788,8 +788,8 @@
           <input id="regName" type="text" placeholder="เช่น คุณสมหญิง ใจดี" required />
         </div>
         <div class="f-group">
-          <label for="regPhone">เบอร์โทรศัพท์ (ระบบเชื่อมประวัติสั่งซื้อเดิมให้อัตโนมัติ) *</label>
-          <input id="regPhone" type="tel" placeholder="เช่น 08x-xxx-xxxx" required />
+          <label for="regPhone">เบอร์โทรศัพท์ (กรอกตัวเลขติดกัน ไม่มีขีด • เชื่อมประวัติสั่งซื้ออัตโนมัติ) *</label>
+          <input id="regPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="เช่น 0891234567" required />
         </div>
         <div class="f-group">
           <label for="regPass">ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร) *</label>
@@ -1146,8 +1146,8 @@
                   <input id="kycFullName" type="text" placeholder="เช่น นายสมชาย ใจดี" required />
                 </div>
                 <div class="f-group">
-                  <label for="kycIdCard">เลขบัตรประจำตัวประชาชน 13 หลัก (ระบบเก็บแบบปิดบังเลขเพื่อความปลอดภัย)</label>
-                  <input id="kycIdCard" type="text" maxlength="17" placeholder="กรอก 13 หลัก (หรือเว้นว่างหากบันทึกแล้ว)" />
+                  <label for="kycIdCard">เลขบัตรประจำตัวประชาชน 13 หลัก (กรอกตัวเลขติดกัน ไม่มีขีด • เก็บแบบปิดบังเลข)</label>
+                  <input id="kycIdCard" type="text" inputmode="numeric" maxlength="13" placeholder="เช่น 1100800123456 (กรอก 13 หลักติดกัน)" />
                   <small id="kycIdMaskedHint" style="color:var(--green-800); font-size:0.76rem;"></small>
                 </div>
                 <div class="f-group">
@@ -1208,12 +1208,12 @@
                   <input id="bankAccountName" type="text" placeholder="เช่น นายสมชาย ใจดี" required />
                 </div>
                 <div class="f-group">
-                  <label for="bankAccountNumber">เลขที่บัญชีธนาคาร *</label>
-                  <input id="bankAccountNumber" type="text" placeholder="เช่น 098-2-44567-1" required />
+                  <label for="bankAccountNumber">เลขที่บัญชีธนาคาร (กรอกตัวเลขติดกัน ไม่มีขีด) *</label>
+                  <input id="bankAccountNumber" type="text" inputmode="numeric" maxlength="16" placeholder="เช่น 0982445671" required />
                 </div>
                 <div class="f-group">
-                  <label for="promptpayInput">เบอร์โทรศัพท์ / เลขพร้อมเพย์ (ถ้ามี)</label>
-                  <input id="promptpayInput" type="text" placeholder="เช่น 089-123-4567" />
+                  <label for="promptpayInput">เบอร์โทรศัพท์ / เลขพร้อมเพย์ (กรอกตัวเลขติดกัน ไม่มีขีด)</label>
+                  <input id="promptpayInput" type="text" inputmode="numeric" maxlength="13" placeholder="เช่น 0891234567" />
                 </div>
               </div>
             </div>
@@ -1639,8 +1639,8 @@
       document.getElementById('kycDocNameHint').textContent = m.kycDocName ? `ไฟล์เอกสารที่แนบไว้: ${m.kycDocName}` : '';
       document.getElementById('bankName').value = m.bankName || '';
       document.getElementById('bankAccountName').value = m.bankAccountName || m.kycFullName || '';
-      document.getElementById('bankAccountNumber').value = m.bankAccountNumber || '';
-      document.getElementById('promptpayInput').value = m.promptpay || m.phone || '';
+      document.getElementById('bankAccountNumber').value = String(m.bankAccountNumber || '').replace(/\D+/g, '');
+      document.getElementById('promptpayInput').value = String(m.promptpay || m.phone || '').replace(/\D+/g, '');
     }
 
     // --- Auth Submit Handlers ---
@@ -1767,13 +1767,13 @@
       e.preventDefault();
       const payload = {
         kycFullName: document.getElementById('kycFullName').value.trim(),
-        kycIdCard: document.getElementById('kycIdCard').value.trim(),
+        kycIdCard: document.getElementById('kycIdCard').value.replace(/\D+/g, ''),
         kycDob: document.getElementById('kycDob').value,
         kycDocName: uploadedKycFileName,
         bankName: document.getElementById('bankName').value,
         bankAccountName: document.getElementById('bankAccountName').value.trim(),
-        bankAccountNumber: document.getElementById('bankAccountNumber').value.trim(),
-        promptpay: document.getElementById('promptpayInput').value.trim()
+        bankAccountNumber: document.getElementById('bankAccountNumber').value.replace(/\D+/g, ''),
+        promptpay: document.getElementById('promptpayInput').value.replace(/\D+/g, '')
       };
 
       if (!payload.kycFullName || !payload.bankName || !payload.bankAccountName || !payload.bankAccountNumber) {
@@ -1864,6 +1864,16 @@
 
     [dobDaySel, dobMonthSel, dobYearSel].forEach((el) => {
       if (el) el.addEventListener('change', syncThaiDobHidden);
+    });
+
+    // Auto-strip dashes & non-digits on Phone, ID Card, Bank Account Number & PromptPay (digits-only standard)
+    ['loginPhone', 'regPhone', 'kycIdCard', 'bankAccountNumber', 'promptpayInput'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const clean = el.value.replace(/\D+/g, '');
+        if (el.value !== clean) el.value = clean;
+      });
     });
 
     // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
