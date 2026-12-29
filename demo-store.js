@@ -6,7 +6,7 @@
 window.SynergyDemoStore = (function () {
   const KEY = 'synergy_chlo_static_db_v6';
   const SETTINGS_KEY = 'synergy_chlo_settings_v7';
-  const POINTS_PER_BAHT = 20; // มาตรฐาน 20 แต้ม = 1 บาท (รองรับแลกพอยต์ Bangchak / PTT)
+  const POINTS_PER_BAHT = 20; // มาตรฐาน 20 แต้ม = 1 บาท (รองรับแลกพอยต์พาร์ตเนอร์ในอนาคต)
   const STAMP_UNIT_POINTS = 100; // 1 แสตมป์ = 100 แต้ม (10 แสตมป์ = 1,000 แต้ม = คูปอง ฿50)
   const STAMP_TARGET = 10;
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
