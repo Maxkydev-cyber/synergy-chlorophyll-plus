@@ -307,56 +307,142 @@
     }
 
     .btn:active {
-      transform: translateY(1px);
+      transform: translateY(2px);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      background: linear-gradient(180deg, #32bc72 0%, var(--green-700) 100%);
       color: var(--white);
-      box-shadow: 0 10px 24px rgba(25, 116, 69, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-bottom: 4px solid #0b4a2a;
+      box-shadow:
+        0 10px 22px rgba(13, 66, 39, 0.28),
+        0 3px 6px rgba(13, 66, 39, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.36);
+      text-shadow: 0 1px 2px rgba(7, 40, 22, 0.32);
     }
 
     .btn-primary:hover {
+      background: linear-gradient(180deg, #38c97b 0%, #1c834e 100%);
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(25, 116, 69, 0.35);
+      box-shadow:
+        0 14px 28px rgba(13, 66, 39, 0.36),
+        0 4px 10px rgba(13, 66, 39, 0.22),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+      box-shadow:
+        0 4px 10px rgba(13, 66, 39, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
     .btn-gold {
-      background: linear-gradient(135deg, #d8a234, #b5821f);
+      background: linear-gradient(180deg, #e5b243 0%, #b57e17 100%);
       color: var(--white);
-      box-shadow: 0 10px 22px rgba(184, 135, 40, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 4px solid #805609;
+      box-shadow:
+        0 10px 20px rgba(184, 135, 40, 0.30),
+        0 3px 6px rgba(130, 86, 9, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+      text-shadow: 0 1px 2px rgba(92, 56, 4, 0.32);
     }
 
     .btn-gold:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(184, 135, 40, 0.38);
+      box-shadow:
+        0 14px 26px rgba(184, 135, 40, 0.40),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .btn-gold:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
 
     .btn-line {
-      background: var(--line-green);
+      background: linear-gradient(180deg, #12d661 0%, var(--line-green) 100%);
       color: #fff;
-      box-shadow: 0 8px 18px rgba(6, 199, 85, 0.24);
+      border-bottom: 4px solid #048a3a;
+      box-shadow:
+        0 8px 18px rgba(6, 199, 85, 0.28),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
     }
 
     .btn-line:hover {
-      background: #05b34c;
+      background: linear-gradient(180deg, #19df69 0%, #05b34c 100%);
       transform: translateY(-1px);
     }
 
     .btn-secondary {
-      background: var(--white);
-      color: var(--green-800);
+      background: linear-gradient(180deg, #ffffff 0%, #eff9f3 100%);
+      color: var(--green-900);
       border: 1.5px solid var(--green-700);
+      border-bottom: 4px solid var(--green-800);
+      box-shadow:
+        0 4px 12px rgba(13, 66, 39, 0.11),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
     .btn-secondary:hover {
-      background: var(--green-50);
+      background: linear-gradient(180deg, #ffffff 0%, #e1f4e8 100%);
       transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(13, 66, 39, 0.16);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
     }
 
     .btn-sm {
       padding: 9px 18px;
       font-size: 0.86rem;
+      border-bottom-width: 3px;
+    }
+
+    /* High-Conversion Tactile Checkout & Product Select Buttons */
+    .pkg-select-btn {
+      width: 100%;
+      border-radius: 14px;
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .btn-checkout-submit {
+      width: 100%;
+      border-radius: 16px;
+      min-height: 58px;
+      padding: 15px 22px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border-bottom: 5px solid #083d22;
+      box-shadow:
+        0 12px 26px rgba(13, 66, 39, 0.34),
+        0 4px 10px rgba(13, 66, 39, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.40);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-checkout-submit:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      box-shadow: 0 4px 10px rgba(13, 66, 39, 0.26);
+    }
+
+    .mobile-sticky .btn {
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
     /* Hero Section */
@@ -2375,6 +2461,15 @@
         display: block;
       }
 
+      footer {
+        padding-bottom: 92px;
+      }
+
+      .btn-checkout-submit {
+        min-height: 60px;
+        font-size: 1.05rem;
+      }
+
       .toast {
         bottom: 84px;
       }
@@ -3249,8 +3344,8 @@
               <input id="customerNote" name="note" type="text" placeholder="เช่น สะดวกรับสินค้าช่วงบ่าย" />
             </div>
 
-            <button type="submit" class="btn btn-primary" id="submitOrderBtn" style="width: 100%; padding: 15px 24px; font-size: 1.04rem;">
-              ยืนยันการสั่งซื้อ
+            <button type="submit" class="btn btn-primary btn-checkout-submit" id="submitOrderBtn">
+              🛒 ยืนยันการสั่งซื้อ →
             </button>
           </form>
         </div>
@@ -3479,16 +3574,16 @@
           <strong>✓ ใช้คูปองส่วนลด ${escapeHtml(activeReferral.code)} แล้ว!</strong>
           <span>จากคำแนะนำของ ${escapeHtml(activeReferral.owner)} • <strong>รับส่วนลดทันที ฿${totalDiscount.toLocaleString('th-TH')}</strong> (ผู้แนะนำจะได้รับค่าแนะนำ ฿${totalCommission.toLocaleString('th-TH')} เมื่อออเดอร์สำเร็จ)</span>
         `;
-        submitOrderBtn.textContent = `ยืนยันสั่งซื้อพร้อมส่วนลดรวม ฿${combinedDiscount.toLocaleString('th-TH')}`;
-        heroOrderBtn.textContent = `สั่งซื้อพร้อมใช้คูปองลด ฿${combinedDiscount.toLocaleString('th-TH')} →`;
+        submitOrderBtn.textContent = `🛒 ยืนยันสั่งซื้อ (ลดรวม ฿${combinedDiscount.toLocaleString('th-TH')}) →`;
+        heroOrderBtn.textContent = `🛒 สั่งซื้อพร้อมใช้คูปองลด ฿${combinedDiscount.toLocaleString('th-TH')} →`;
       } else {
         vipBanner.classList.remove('active');
         orderRefSummary.innerHTML = `
           <strong>💡 ยังไม่ได้ใช้รหัสคูปองจากเพื่อน</strong>
           <span>หากมีรหัสแนะนำจากเพื่อน สามารถกรอกในช่องคูปองด้านขวาเพื่อรับส่วนลดทันที <strong>฿${totalDiscount.toLocaleString('th-TH')}</strong> ครับ</span>
         `;
-        submitOrderBtn.textContent = ptsDisc > 0 ? `ยืนยันสั่งซื้อพร้อมคูปองแต้มลด ฿${ptsDisc.toLocaleString('th-TH')}` : 'ยืนยันการสั่งซื้อ';
-        heroOrderBtn.textContent = 'สั่งซื้อตอนนี้ / เลือกชุดสุดคุ้ม';
+        submitOrderBtn.textContent = ptsDisc > 0 ? `🛒 ยืนยันสั่งซื้อ (ใช้คูปองแต้มลด ฿${ptsDisc.toLocaleString('th-TH')}) →` : '🛒 ยืนยันการสั่งซื้อ →';
+        heroOrderBtn.textContent = '🛒 สั่งซื้อตอนนี้ / เลือกชุดสุดคุ้ม →';
       }
     }
 
@@ -3899,6 +3994,7 @@
         if (btn && !btn.disabled) {
           btn.classList.remove('btn-primary');
           btn.classList.add('btn-secondary');
+          btn.textContent = `🛒 เลือก${c.dataset.prodName || 'สินค้านี้'} →`;
         }
       });
 
@@ -3907,6 +4003,7 @@
       if (activeBtn && !activeBtn.disabled) {
         activeBtn.classList.remove('btn-secondary');
         activeBtn.classList.add('btn-primary');
+        activeBtn.textContent = `✓ เลือกแล้ว — กรอกที่อยู่สั่งซื้อ ↓`;
       }
 
       selectedBottles = Number(card.dataset.bottles) || 1;
@@ -4286,7 +4383,7 @@
               <li>แชร์ลิงก์ต่อรับค่าแนะนำ <strong>฿${itemCommission.toLocaleString('th-TH')}</strong> / ชิ้น</li>
             </ul>
             <button type="button" class="btn ${isSelected ? 'btn-primary' : 'btn-secondary'} pkg-select-btn" ${isOut ? 'disabled style="opacity:0.55; cursor:not-allowed;"' : ''}>
-              ${isOut ? 'สินค้าหมดชั่วคราว' : `เลือก${escapeHtml(p.name)}`}
+              ${isOut ? 'สินค้าหมดชั่วคราว' : (isSelected ? '✓ เลือกแล้ว — กรอกที่อยู่สั่งซื้อ ↓' : `🛒 เลือก${escapeHtml(p.name)} →`)}
             </button>
           </article>
         `;
