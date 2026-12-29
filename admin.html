@@ -53,7 +53,7 @@
       box-shadow: 0 6px 20px rgba(8, 41, 25, 0.16);
     }
     .topbar-inner {
-      max-width: 1280px;
+      max-width: 1440px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -104,9 +104,9 @@
     .btn-cancel { background: var(--red-100); color: var(--red-600); }
 
     .container {
-      max-width: 1280px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 24px 18px 64px;
     }
 
     /* KPI Grid */
@@ -1498,7 +1498,7 @@
       background: rgba(4, 24, 14, 0.45);
     }
     .admin-main-nav {
-      max-width: 1280px;
+      max-width: 1440px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -1690,9 +1690,52 @@
       font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
       font-weight: 700;
       color: var(--green-950);
-      padding: 13px 16px;
+      padding: 12px 12px;
       border-bottom: none;
       white-space: nowrap;
+    }
+
+    /* Compact Fit for 10-Column Orders Table (Zero Right-Edge Clipping on 1280px+ Desktop) */
+    .orders-table {
+      min-width: 1020px;
+      font-size: 0.8rem;
+    }
+    .orders-table th {
+      padding: 10px 8px;
+      font-size: 0.78rem;
+    }
+    .orders-table td {
+      padding: 10px 8px;
+      font-size: 0.79rem;
+      line-height: 1.45;
+    }
+    .orders-table tfoot td {
+      padding: 11px 8px;
+      font-size: 0.8rem;
+    }
+    .orders-table .col-cust { max-width: 175px; word-break: break-word; }
+    .orders-table .col-pkg { max-width: 165px; word-break: break-word; }
+    .orders-table .col-ref { max-width: 115px; word-break: break-word; }
+    .orders-table .col-ship { max-width: 155px; word-break: break-word; }
+    .orders-table .col-actions { width: 132px; min-width: 126px; }
+    .orders-table .actions-cell {
+      display: grid;
+      gap: 4px;
+    }
+    .orders-table .actions-cell .btn-xs {
+      width: 100%;
+      justify-content: center;
+      padding: 5px 7px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .orders-table .tracking-mini {
+      font-size: 0.7rem;
+      padding: 5px 6px;
+    }
+    .orders-table .code-tag {
+      font-size: 0.72rem;
+      padding: 2px 6px;
     }
 
     @media (max-width: 960px) {
@@ -2271,19 +2314,19 @@
       <div class="table-summary-strip" id="ordersTopSummary"></div>
 
       <div class="table-wrap">
-        <table>
+        <table class="orders-table">
           <thead>
             <tr>
-              <th>เลขที่ออเดอร์ / เวลา</th>
-              <th>ลูกค้า & การชำระเงิน</th>
+              <th>ออเดอร์ / เวลา</th>
+              <th>ลูกค้า & ชำระเงิน</th>
               <th>แพ็กเกจ</th>
               <th>ยอดสุทธิ</th>
-              <th>รหัสแนะนำ / คูปอง</th>
-              <th>ส่วนลดเพื่อน</th>
+              <th>รหัสแนะนำ</th>
+              <th>ส่วนลด</th>
               <th>ค่าแนะนำ</th>
-              <th>สถานะออเดอร์</th>
-              <th>สถานะค่าแนะนำ</th>
-              <th>จัดการหลังบ้าน</th>
+              <th>สถานะจัดส่ง</th>
+              <th>สถานะค่าคอม</th>
+              <th>จัดการ</th>
             </tr>
           </thead>
           <tbody id="ordersBody">
@@ -4942,52 +4985,52 @@
         }
         return `
         <tr>
-          <td>
+          <td style="white-space:nowrap;">
             <strong>${esc(o.order_id)}</strong>
-            <div style="font-size:0.75rem; color:var(--ink-500);">${esc(o.created_at)}</div>
+            <div style="font-size:0.71rem; color:var(--ink-500);">${esc(o.created_at)}</div>
           </td>
-          <td>
-            <strong>${esc(o.customer_name)}</strong> (${esc(o.customer_phone)})
-            <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.payment_method)} • ${esc(o.customer_address)}</div>
+          <td class="col-cust">
+            <strong>${esc(o.customer_name)}</strong> <span style="font-size:0.74rem; color:var(--ink-700);">(${esc(o.customer_phone)})</span>
+            <div style="font-size:0.72rem; color:var(--ink-500);">${esc(o.payment_method)} • ${esc(o.customer_address)}</div>
           </td>
-          <td>
+          <td class="col-pkg">
             <strong>${o.bottles} ขวด</strong>
-            <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.package_name)}</div>
-            ${Number(o.points_earned || 0) > 0 ? `<div style="font-size:0.72rem; color:#b45309; font-weight:600; margin-top:2px;">⭐ +${Number(o.points_earned).toLocaleString('th-TH')} แต้ม${o.order_status === 'delivered' ? ' (เข้าแล้ว)' : ' (รอส่งสำเร็จ)'}</div>` : ''}
+            <div style="font-size:0.72rem; color:var(--ink-500);">${esc(o.package_name)}</div>
+            ${Number(o.points_earned || 0) > 0 ? `<div style="font-size:0.7rem; color:#b45309; font-weight:600; margin-top:2px;">⭐ +${Number(o.points_earned).toLocaleString('th-TH')} แต้ม${o.order_status === 'delivered' ? ' (เข้าแล้ว)' : ' (รอส่งสำเร็จ)'}</div>` : ''}
           </td>
-          <td>
+          <td style="white-space:nowrap;">
             <strong style="color:${o.order_status === 'cancelled' ? 'var(--ink-500)' : 'var(--green-800)'}; ${o.order_status === 'cancelled' ? 'text-decoration:line-through;' : ''}">${fmtBaht(netVal)}</strong>
-            ${o.gross_baht && (Number(o.coupon_discount_baht || 0) + Number(o.points_discount_baht || 0)) > 0 ? `<div style="font-size:0.72rem; color:var(--ink-500);">ก่อนลด ${fmtBaht(o.gross_baht)}</div>` : ''}
+            ${o.gross_baht && (Number(o.coupon_discount_baht || 0) + Number(o.points_discount_baht || 0)) > 0 ? `<div style="font-size:0.7rem; color:var(--ink-500);">ก่อนลด ${fmtBaht(o.gross_baht)}</div>` : ''}
           </td>
-          <td>
+          <td class="col-ref">
             ${o.referral_code
-              ? `<span class="code-tag">${esc(o.referral_code)}</span><div style="font-size:0.76rem; color:var(--ink-500);">โดย ${esc(o.referrer_name || '-')}</div>`
-              : '<span style="color:var(--ink-500);">ซื้อตรง (ไม่มีโค้ด)</span>'}
+              ? `<span class="code-tag">${esc(o.referral_code)}</span><div style="font-size:0.71rem; color:var(--ink-500); margin-top:2px;">โดย ${esc(o.referrer_name || '-')}</div>`
+              : '<span style="color:var(--ink-500); font-size:0.74rem;">ซื้อตรง</span>'}
           </td>
-          <td>
+          <td style="white-space:nowrap;">
             <strong>${fmtBaht(o.coupon_discount_baht)}</strong>
-            ${Number(o.points_discount_baht || 0) > 0 ? `<div style="font-size:0.72rem; color:var(--blue-600); font-weight:600;">🎟️ ${esc(o.voucher_code_used || 'คูปองแต้ม')} (-${fmtBaht(o.points_discount_baht)})</div>` : ''}
+            ${Number(o.points_discount_baht || 0) > 0 ? `<div style="font-size:0.69rem; color:var(--blue-600); font-weight:600;">🎟️ ${esc(o.voucher_code_used || 'แต้ม')} (-${fmtBaht(o.points_discount_baht)})</div>` : ''}
           </td>
-          <td><strong>${fmtBaht(o.referrer_commission_baht)}</strong></td>
-          <td>
+          <td style="white-space:nowrap;"><strong>${fmtBaht(o.referrer_commission_baht)}</strong></td>
+          <td class="col-ship">
             ${orderStatusBadge(o.order_status)}
             ${o.tracking_number ? `
               <div class="tracking-mini">
                 <strong>${esc(o.shipping_carrier || 'ขนส่ง')}: ${esc(o.tracking_number)}</strong>
                 <div class="tracking-mini-links">
-                  ${o.tracking_url ? `<a class="track-link" href="${esc(o.tracking_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 เช็กสถานะพัสดุ →</a>` : ''}
-                  <button type="button" class="track-copy-btn" data-copy-track="${esc(o.order_id)}">📋 คัดลอกแจ้งลูกค้า</button>
+                  ${o.tracking_url ? `<a class="track-link" href="${esc(o.tracking_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 เช็กพัสดุ →</a>` : ''}
+                  <button type="button" class="track-copy-btn" data-copy-track="${esc(o.order_id)}">📋 คัดลอก</button>
                 </div>
               </div>
             ` : ''}
           </td>
           <td>${commStatusBadge(o.commission_status)}</td>
-          <td>
+          <td class="col-actions">
             <div class="actions-cell">
               ${o.order_status !== 'cancelled'
-                ? `<button type="button" class="btn btn-xs btn-ship" data-open-ship="${esc(o.order_id)}">🚚 ${o.tracking_number ? 'แก้ไขการจัดส่ง' : 'อัปเดตการจัดส่ง'}</button>
+                ? `<button type="button" class="btn btn-xs btn-ship" data-open-ship="${esc(o.order_id)}">🚚 ${o.tracking_number ? 'แก้ไขจัดส่ง' : 'อัปเดตจัดส่ง'}</button>
                    <button type="button" class="btn btn-xs btn-print" data-print-label="${esc(o.order_id)}">🖨️ พิมพ์ใบปะหน้า</button>
-                   <button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ/ใบกำกับภาษี</button>`
+                   <button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ/ภาษี</button>`
                 : ''}
               ${(o.order_status === 'pending' || o.order_status === 'shipped')
                 ? `<button type="button" class="btn btn-xs btn-approve" data-order="${esc(o.order_id)}" data-action="approve_delivery">✓ ส่งสำเร็จ</button>`
