@@ -200,6 +200,81 @@
     .pipe-approved .pipe-cta-hint { background: #dcfce7; color: #166534; }
     .pipe-paid .pipe-cta-hint { background: #dbeafe; color: #1e40af; }
 
+    .pipe-failed-banner {
+      width: 100%;
+      margin: -10px 0 18px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1.5px solid #fca5a5;
+      background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+      color: #991b1b;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .pipe-failed-banner:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(185, 28, 28, 0.12);
+    }
+
+    /* Compact Fit-All-Columns Table for Commission Drill-Down Modal (Zero Horizontal Clipping) */
+    table.comm-drill-table {
+      width: 100%;
+      min-width: 0 !important;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    table.comm-drill-table th,
+    table.comm-drill-table td {
+      padding: 9px 8px;
+      vertical-align: top;
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    table.comm-drill-table th:nth-child(1), table.comm-drill-table td:nth-child(1) { width: 14%; }
+    table.comm-drill-table th:nth-child(2), table.comm-drill-table td:nth-child(2) { width: 23%; }
+    table.comm-drill-table th:nth-child(3), table.comm-drill-table td:nth-child(3) { width: 22%; }
+    table.comm-drill-table th:nth-child(4), table.comm-drill-table td:nth-child(4) { width: 13%; }
+    table.comm-drill-table th:nth-child(5), table.comm-drill-table td:nth-child(5) { width: 9%; text-align: right; }
+    table.comm-drill-table th:nth-child(6), table.comm-drill-table td:nth-child(6) { width: 19%; }
+
+    .payout-reason-chip {
+      border: 1px solid #fecaca;
+      background: #fff;
+      color: #991b1b;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .payout-reason-chip:hover, .payout-reason-chip.active {
+      background: #dc2626;
+      color: #fff;
+      border-color: #dc2626;
+    }
+    .btn-lock-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .btn-lock-warn:hover { background: #fde68a; }
+    .btn-retry-payout {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn-retry-payout:hover { background: #b91c1c; }
+
     /* Panels */
     .panel {
       background: var(--white);
@@ -2077,12 +2152,17 @@
       <button type="button" class="pipe-card pipe-paid pipe-clickable" data-comm-drill="paid" title="คลิกเพื่อดูประวัติรายการค่าแนะนำที่โอนจ่ายเรียบร้อยแล้ว">
         <div>
           <div style="font-size:0.82rem; color:var(--ink-500); font-weight:600;">ค่าแนะนำโอนจ่ายเรียบร้อยแล้ว</div>
-          <small style="color:var(--ink-500); display:block;">ปิดรอบจ่ายค่าแนะนำแล้ว</small>
+          <small style="color:var(--ink-500); display:block;">โอนค่าคอมมิชชั่นเรียบร้อยแล้ว (ดูสลิป & วันที่โอน)</small>
           <span class="pipe-cta-hint" id="pipePaidMeta">0 รายการ • คลิกดูประวัติโอน →</span>
         </div>
         <strong id="pipePaid">฿0</strong>
       </button>
     </section>
+
+    <button type="button" class="pipe-failed-banner" id="pipeFailedBanner" style="display:none;">
+      <span id="pipeFailedBannerText">⚠️ พบรายการโอนค่าคอมมิชชั่นไม่สำเร็จ — คลิกตรวจสอบและแก้ไขบัญชีเพื่อโอนซ้ำ</span>
+      <span style="background:#dc2626; color:#fff; padding:5px 12px; border-radius:999px; font-size:0.78rem; white-space:nowrap;">ตรวจ & กดโอนซ้ำ →</span>
+    </button>
 
     <!-- Daily & Monthly Sales Revenue Summary Panel -->
     <section class="panel" id="salesAnalyticsPanel">
@@ -3595,11 +3675,11 @@
 
   <!-- Quick Commission Drill-Down & Instant Approval Modal (From Dashboard Pipeline Cards) -->
   <div class="modal-backdrop" id="commDrillModal" role="dialog" aria-modal="true" aria-label="ตรวจเช็กและอนุมัติรายการค่าแนะนำด่วน">
-    <div class="modal-sheet" style="max-width:1040px;">
+    <div class="modal-sheet" style="max-width:1080px; width:100%;">
       <div class="modal-head">
         <div>
           <h2 id="commDrillTitle">💸 รายการค่าแนะนำรออนุมัติ</h2>
-          <small id="commDrillSub">ไล่เช็กและกดอนุมัติหรือยืนยันการโอนจ่ายได้ทันทีจากหน้านี้โดยไม่ต้องสลับเมนู</small>
+          <small id="commDrillSub">ไล่เช็กและกดอนุมัติหรือยืนยันการโอนจ่ายพร้อมแนบสลิปได้ทันทีจากหน้านี้โดยไม่ต้องสลับเมนู</small>
         </div>
         <button type="button" class="modal-close-btn" id="closeCommDrillBtn" aria-label="ปิดหน้าต่าง">×</button>
       </div>
@@ -3608,20 +3688,21 @@
           <div class="filter-pills" id="commDrillTabs">
             <button type="button" class="filter-pill" data-cd-tab="pending" id="cdTabPending">🟡 รออนุมัติ (0)</button>
             <button type="button" class="filter-pill" data-cd-tab="approved" id="cdTabApproved">🟢 พร้อมโอน (0)</button>
+            <button type="button" class="filter-pill" data-cd-tab="failed" id="cdTabFailed">⚠️ โอนไม่สำเร็จ (0)</button>
             <button type="button" class="filter-pill" data-cd-tab="paid" id="cdTabPaid">🔵 โอนจ่ายแล้ว (0)</button>
           </div>
-          <input type="search" id="commDrillSearch" class="member-search-input" style="max-width:340px; padding:8px 12px; font-size:0.84rem;" placeholder="🔍 ค้นหาเลขบิล, รหัส CHLO-..., ชื่อผู้แนะนำ หรือลูกค้า..." />
+          <input type="search" id="commDrillSearch" class="member-search-input" style="max-width:300px; padding:8px 12px; font-size:0.82rem;" placeholder="🔍 ค้นหาเลขบิล, CHLO-..., ชื่อผู้แนะนำ..." />
         </div>
 
-        <div class="table-wrap" style="border:1px solid var(--border); border-radius:14px; max-height:54vh; overflow:auto;">
-          <table style="min-width:820px;">
+        <div class="table-wrap" style="border:1px solid var(--border); border-radius:14px; max-height:56vh; overflow-y:auto; overflow-x:hidden;">
+          <table class="comm-drill-table">
             <thead>
               <tr>
                 <th>เลขบิล / วันที่</th>
                 <th>ผู้แนะนำ & บัญชีรับโอน</th>
                 <th>ลูกค้า & แพ็กเกจ</th>
                 <th>สถานะจัดส่ง</th>
-                <th>ค่าแนะนำ (฿)</th>
+                <th style="text-align:right;">ค่าแนะนำ</th>
                 <th>ดำเนินการด่วน</th>
               </tr>
             </thead>
@@ -3635,6 +3716,107 @@
         <div class="settings-footer" style="margin-top:0;">
           <button type="button" class="btn btn-outline" id="jumpBonusPanelBtn" style="color:var(--green-900); border-color:var(--border); background:var(--green-50);">📊 ดูกราฟ & ตารางโบนัสฉบับเต็ม →</button>
           <button type="button" class="btn btn-outline" id="cancelCommDrillBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commission Payout Action Modal (Attach Transfer Slip + KYC/Bank Lock + Mark Failed) -->
+  <div class="modal-backdrop" id="commPayoutActionModal" style="z-index:120;" role="dialog" aria-modal="true" aria-label="ดำเนินการโอนค่าคอมมิชชั่นและแนบสลิป">
+    <div class="modal-sheet" style="max-width:660px; width:100%;">
+      <div class="modal-head">
+        <div>
+          <h2 id="payoutActTitle">💸 โอนจ่ายค่าคอมมิชชั่น & แนบสลิป</h2>
+          <small id="payoutActSub">ตรวจสอบ KYC และเลขบัญชีรับโอนให้ถูกต้องก่อนบันทึกสถานะการโอนเงิน</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closePayoutActBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="settings-body" style="display:grid; gap:14px;">
+        <div id="payoutActSummary" style="background:var(--green-50); border:1px solid var(--border); border-radius:14px; padding:14px 16px; display:grid; gap:6px; font-size:0.86rem;"></div>
+
+        <!-- Strict KYC & Bank Account Lock Banner -->
+        <div id="payoutLockBox" style="display:none; background:#fef2f2; border:1.5px solid #f87171; border-radius:14px; padding:14px 16px; color:#991b1b;">
+          <div style="font-family:'Prompt',sans-serif; font-weight:700; font-size:0.92rem; margin-bottom:4px;">🔒 ล็อกการโอนค่าคอมมิชชั่น (ยังไม่ผ่าน KYC หรือยังไม่ผูกบัญชีธนาคาร)</div>
+          <div id="payoutLockDetail" style="font-size:0.82rem; line-height:1.55; margin-bottom:10px;"></div>
+          <button type="button" class="btn btn-xs" id="payoutJumpEditMemberBtn" style="background:#dc2626; color:#fff; padding:8px 14px; font-size:0.82rem;">✏️ เปิดหน้าอนุมัติ KYC / ผูกเลขบัญชีผู้แนะนำนี้ทันที →</button>
+        </div>
+
+        <!-- Mode Toggle: Success + Slip vs Mark Failed -->
+        <div class="filter-pills" id="payoutActModeTabs">
+          <button type="button" class="filter-pill active" data-pmode="success" id="pmodeSuccessBtn">✓ โอนสำเร็จ & แนบสลิป</button>
+          <button type="button" class="filter-pill" data-pmode="failed" id="pmodeFailedBtn">⚠️ บันทึก "โอนไม่สำเร็จ"</button>
+        </div>
+
+        <!-- Pane 1: Confirm Paid + Attach Payout Slip -->
+        <div id="payoutSuccessPane" style="display:grid; gap:12px;">
+          <div class="f-group">
+            <label for="payoutSlipFileInput">🧾 แนบรูปสลิปโอนค่าคอมมิชชั่น (เพื่อเป็นหลักฐานให้ทั้งแอดมินและสมาชิกตรวจสอบได้)</label>
+            <input type="file" id="payoutSlipFileInput" accept="image/*" style="padding:8px; background:#fff; border:1.5px dashed #16a34a; border-radius:10px;" />
+            <small style="color:var(--ink-500); font-size:0.75rem;">รองรับไฟล์ .jpg / .png / .webp (ระบบจะย่อขนาดอัตโนมัติและบันทึกวัน-เวลาโอนทันที)</small>
+          </div>
+          <div id="payoutSlipPreviewWrap" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center;">
+            <img id="payoutSlipPreviewImg" src="" alt="ตัวอย่างสลิปโอนค่าคอมมิชชั่น" style="max-height:220px; max-width:100%; border-radius:8px; border:1px solid #e2e8f0;" />
+            <div style="margin-top:6px; display:flex; align-items:center; justify-content:center; gap:10px; font-size:0.78rem;">
+              <span id="payoutSlipFileName" style="color:var(--green-800); font-weight:600;"></span>
+              <button type="button" class="btn btn-xs btn-cancel" id="clearPayoutSlipBtn">ลบสลิป</button>
+            </div>
+          </div>
+          <div class="f-group">
+            <label for="payoutNoteInput">หมายเหตุการโอน (ไม่บังคับ)</label>
+            <input type="text" id="payoutNoteInput" placeholder="เช่น โอนจากบัญชี KBANK รอบวันที่... / Ref ..." />
+          </div>
+          <div class="settings-footer" style="margin-top:4px;">
+            <button type="button" class="btn btn-outline" id="cancelPayoutActBtn1" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
+            <button type="button" class="btn btn-paid" id="confirmPayoutPaidBtn" style="padding:10px 18px; font-size:0.88rem;">💸 ยืนยันโอนค่าคอมมิชชั่นเรียบร้อยแล้ว</button>
+          </div>
+        </div>
+
+        <!-- Pane 2: Mark Payout Failed + Reason -->
+        <div id="payoutFailedPane" style="display:none; gap:12px;">
+          <div style="background:#fff7ed; border:1px solid #fdba74; border-radius:12px; padding:12px 14px; font-size:0.8rem; color:#9a3412; line-height:1.5;">
+            ⚠️ เมื่อบันทึก <strong>"โอนไม่สำเร็จ"</strong> รายการจะย้ายไปแท็บ <strong>⚠️ โอนไม่สำเร็จ</strong> และระบบจะแสดงแถบแจ้งเตือนสีแดงที่หน้าพอร์ทัลของสมาชิกให้แก้ไขเลขบัญชีธนาคารทันที พร้อมปุ่มให้แอดมินกดโอนซ้ำได้ตลอดเวลา
+          </div>
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; color:var(--ink-700); margin-bottom:7px;">เลือกสาเหตุที่พบบ่อย:</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;" id="payoutReasonPresets">
+              <button type="button" class="payout-reason-chip" data-preason="เลขบัญชีธนาคารไม่ถูกต้อง">เลขบัญชีธนาคารไม่ถูกต้อง</button>
+              <button type="button" class="payout-reason-chip" data-preason="ชื่อบัญชีไม่ตรงกับชื่อ KYC">ชื่อบัญชีไม่ตรงกับชื่อ KYC</button>
+              <button type="button" class="payout-reason-chip" data-preason="บัญชีธนาคารปิด/ถูกระงับ">บัญชีธนาคารปิด/ถูกระงับ</button>
+              <button type="button" class="payout-reason-chip" data-preason="โอนตีกลับ / ระบบธนาคารขัดข้อง">โอนตีกลับ / ระบบธนาคารขัดข้อง</button>
+            </div>
+          </div>
+          <div class="f-group">
+            <label for="payoutFailedReasonInput">ระบุสาเหตุที่โอนไม่สำเร็จ (จะแจ้งให้สมาชิกเห็นด้วย) *</label>
+            <input type="text" id="payoutFailedReasonInput" placeholder="เช่น เลขบัญชีธนาคารไม่ถูกต้อง กรุณาตรวจสอบเลขบัญชี 10 หลัก" />
+          </div>
+          <div class="settings-footer" style="margin-top:4px;">
+            <button type="button" class="btn btn-outline" id="cancelPayoutActBtn2" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
+            <button type="button" class="btn btn-retry-payout" id="confirmPayoutFailedBtn" style="padding:10px 18px; font-size:0.88rem;">⚠️ บันทึกสถานะ "โอนไม่สำเร็จ"</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commission Payout Slip Viewer Modal (Solid White Sheet) -->
+  <div class="modal-backdrop" id="payoutSlipViewModal" style="z-index:125;" role="dialog" aria-modal="true" aria-label="ดูหลักฐานสลิปโอนค่าคอมมิชชั่น">
+    <div class="modal-sheet" style="max-width:560px; width:100%;">
+      <div class="modal-head">
+        <div>
+          <h2 id="psvTitle">🧾 หลักฐานสลิปโอนค่าคอมมิชชั่น</h2>
+          <small id="psvSub">ตรวจสอบวัน-เวลาโอนและภาพสลิปสำหรับตอบคำถามสมาชิก</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closePsvBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="settings-body" style="display:grid; gap:14px;">
+        <div id="psvMeta" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px 14px; font-size:0.84rem; display:grid; gap:4px;"></div>
+        <div id="psvImgBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center;">
+          <img id="psvImg" src="" alt="สลิปโอนค่าคอมมิชชั่น" style="max-height:420px; max-width:100%; border-radius:10px; box-shadow:0 4px 16px rgba(15,23,42,0.1);" />
+          <div id="psvNoImg" style="display:none; padding:28px 12px; color:var(--ink-500); font-size:0.86rem;">ยังไม่ได้แนบไฟล์ภาพสลิปสำหรับรายการนี้</div>
+        </div>
+        <div class="settings-footer" style="margin-top:0;">
+          <button type="button" class="btn btn-outline" id="psvAttachMoreBtn" style="color:var(--green-900); border-color:var(--border); background:var(--green-50);">📎 อัปโหลด/เปลี่ยนสลิปโอน</button>
+          <button type="button" class="btn btn-primary" id="closePsvBtn2">ปิดหน้าต่าง</button>
         </div>
       </div>
     </div>
@@ -3707,7 +3889,8 @@
       const map = {
         pending: ['รออนุมัติ', 'b-pending'],
         approved: ['อนุมัติแล้ว (พร้อมโอน)', 'b-approved'],
-        paid: ['โอนค่าแนะนำแล้ว', 'b-paid'],
+        failed: ['⚠️ โอนไม่สำเร็จ', 'b-cancelled'],
+        paid: ['✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว', 'b-paid'],
         blocked_self_ref: ['บล็อก (แนะนำตัวเอง)', 'b-blocked'],
         cancelled: ['ยกเลิก', 'b-cancelled'],
         none: ['ไม่มีผู้แนะนำ', 'b-none']
@@ -3866,13 +4049,23 @@
       const commOrders = (latestData.orders || []).filter((o) => o.order_status !== 'cancelled' && Number(o.referrer_commission_baht || 0) > 0 && !o.self_referral_blocked);
       const cPend = commOrders.filter((o) => o.commission_status === 'pending').length;
       const cApp = commOrders.filter((o) => o.commission_status === 'approved').length;
+      const cFail = commOrders.filter((o) => o.commission_status === 'failed').length;
       const cPaid = commOrders.filter((o) => o.commission_status === 'paid').length;
       const pmEl = document.getElementById('pipePendingMeta');
       const amEl = document.getElementById('pipeApprovedMeta');
       const pdmEl = document.getElementById('pipePaidMeta');
       if (pmEl) pmEl.textContent = `${cPend} รายการ • คลิกเช็ก & อนุมัติ →`;
       if (amEl) amEl.textContent = `${cApp} รายการ • คลิกดูบัญชี & โอน →`;
-      if (pdmEl) pdmEl.textContent = `${cPaid} รายการ • คลิกดูประวัติโอน →`;
+      if (pdmEl) pdmEl.textContent = `${cPaid} รายการ • คลิกดูประวัติ & สลิป →`;
+      const failBanner = document.getElementById('pipeFailedBanner');
+      if (failBanner) {
+        if (cFail > 0) {
+          failBanner.style.display = 'flex';
+          document.getElementById('pipeFailedBannerText').textContent = `⚠️ พบค่าคอมมิชชั่นโอนไม่สำเร็จ ${cFail} รายการ (รวม ${fmtBaht(s.failedCommissionBaht || 0)}) — คลิกแก้เลขบัญชีผู้แนะนำ & กดโอนซ้ำทันที`;
+        } else {
+          failBanner.style.display = 'none';
+        }
+      }
 
       updateMainNavBadges();
       renderSalesAnalytics();
@@ -4196,10 +4389,14 @@
             <td><strong>${fmtBaht(item.totalEarnedBaht)}</strong></td>
             <td>
               ${item.approvedBaht > 0
-                ? `<button type="button" class="btn btn-xs btn-paid" data-pay-referrer="${esc(item.code)}">💸 โอนยอดค้างจ่าย (${fmtBaht(item.approvedBaht)})</button>`
-                : (item.paidBaht > 0 && item.pendingBaht === 0
-                    ? '<span class="badge b-paid">โอนครบแล้ว ✓</span>'
-                    : '<span class="badge b-pending">รอจัดส่งสำเร็จ</span>')}
+                ? (item.kycStatus === 'verified' && item.bankName && item.bankAccountNumber
+                    ? `<button type="button" class="btn btn-xs btn-paid" data-pay-referrer="${esc(item.code)}">💸 โอนยอดค้างจ่าย (${fmtBaht(item.approvedBaht)})</button>`
+                    : `<button type="button" class="btn btn-xs btn-lock-warn" data-pay-referrer="${esc(item.code)}" title="ล็อกการโอน: กรุณาอนุมัติ KYC และผูกบัญชีธนาคารก่อน">🔒 รอ KYC/บัญชี (${fmtBaht(item.approvedBaht)})</button>`)
+                : (item.paidBaht > 0 && item.pendingBaht === 0 && !(item.failedBaht > 0)
+                    ? '<span class="badge b-paid">✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</span>'
+                    : (item.failedBaht > 0
+                        ? `<button type="button" class="btn btn-xs btn-retry-payout" data-open-failed-drill="1">⚠️ โอนไม่สำเร็จ (${fmtBaht(item.failedBaht)})</button>`
+                        : '<span class="badge b-pending">รอจัดส่งสำเร็จ</span>'))}
             </td>
           </tr>
         `;
@@ -4238,25 +4435,32 @@
     });
 
     document.getElementById('payoutSummaryBody').addEventListener('click', async (e) => {
+      const failBtn = e.target.closest('button[data-open-failed-drill]');
+      if (failBtn) { openCommDrillModal('failed'); return; }
       const btn = e.target.closest('button[data-pay-referrer]');
       if (!btn) return;
       const code = btn.dataset.payReferrer;
       let ok = false;
+      let errMsg = '';
       if (useStaticDemo && window.SynergyDemoStore) {
         const r = window.SynergyDemoStore.payAllApprovedForReferrer(code);
         ok = Boolean(r && r.ok);
+        errMsg = (r && r.error) || '';
       } else {
         const r = await fetch('/api/admin/payouts/pay-referrer', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code })
         });
-        const j = await r.json();
+        const j = await r.json().catch(() => ({}));
         ok = Boolean(r.ok && j.ok);
+        errMsg = j.error || '';
       }
       if (ok) {
-        showToast(`บันทึกการโอนยอดโบนัสค้างจ่ายทั้งหมดของรหัส ${code} เรียบร้อยแล้ว ✓`);
+        showToast(`✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้วสำหรับรหัส ${code}`);
         loadReport();
+      } else if (errMsg) {
+        showToast(errMsg);
       }
     });
 
@@ -5501,7 +5705,11 @@
               </div>
             ` : ''}
           </td>
-          <td>${commStatusBadge(o.commission_status)}</td>
+          <td>
+            ${commStatusBadge(o.commission_status)}
+            ${o.commission_status === 'paid' && o.payout_paid_at ? `<div style="font-size:0.7rem; color:var(--ink-500); margin-top:3px;">📅 โอนเมื่อ: ${esc(o.payout_paid_at)}</div>` : ''}
+            ${o.commission_status === 'failed' && o.payout_failed_reason ? `<div style="font-size:0.7rem; color:#dc2626; margin-top:3px;">⚠️ ${esc(o.payout_failed_reason)}</div>` : ''}
+          </td>
           <td class="col-actions">
             <div class="actions-cell">
               ${o.order_status !== 'cancelled'
@@ -5512,8 +5720,11 @@
               ${(o.order_status === 'pending' || o.order_status === 'shipped')
                 ? `<button type="button" class="btn btn-xs btn-approve" data-order="${esc(o.order_id)}" data-action="approve_delivery">✓ ส่งสำเร็จ</button>`
                 : ''}
-              ${o.referrer_commission_baht > 0 && (o.commission_status === 'pending' || o.commission_status === 'approved')
-                ? `<button type="button" class="btn btn-xs btn-paid" data-order="${esc(o.order_id)}" data-action="mark_paid">💸 โอนค่าแนะนำ</button>`
+              ${o.referrer_commission_baht > 0 && (o.commission_status === 'pending' || o.commission_status === 'approved' || o.commission_status === 'failed')
+                ? `<button type="button" class="btn btn-xs ${o.commission_status === 'failed' ? 'btn-retry-payout' : 'btn-paid'}" data-order="${esc(o.order_id)}" data-action="mark_paid">${o.commission_status === 'failed' ? '🔁 กดโอนซ้ำ' : '💸 โอนค่าแนะนำ'}</button>`
+                : ''}
+              ${o.commission_status === 'paid' && o.payout_slip_data
+                ? `<button type="button" class="btn btn-xs btn-receipt" data-view-payout-slip="${esc(o.order_id)}">🧾 ดูสลิปโอนค่าคอม</button>`
                 : ''}
               ${o.order_status !== 'cancelled' && o.commission_status !== 'paid'
                 ? `<button type="button" class="btn btn-xs btn-cancel" data-order="${esc(o.order_id)}" data-action="cancel_order">ยกเลิก</button>`
@@ -6084,15 +6295,26 @@
         }
         return;
       }
+      const viewPayoutBtn = e.target.closest('button[data-view-payout-slip]');
+      if (viewPayoutBtn) {
+        openPayoutSlipViewModal(viewPayoutBtn.dataset.viewPayoutSlip);
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const orderId = btn.dataset.order;
       const action = btn.dataset.action;
+      if (action === 'mark_paid') {
+        openCommPayoutActionModal(orderId);
+        return;
+      }
       if (useStaticDemo && window.SynergyDemoStore) {
         const result = window.SynergyDemoStore.updateOrder(orderId, action);
         if (result.ok) {
           showToast(`อัปเดตออเดอร์ ${orderId} เรียบร้อยแล้ว (โหมดเดโม)`);
           loadReport();
+        } else if (result.error) {
+          showToast(result.error);
         }
         return;
       }
@@ -6101,10 +6323,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action })
       });
-      const result = await res.json();
-      if (result.ok) {
+      const result = await res.json().catch(() => ({}));
+      if (res.ok && result.ok) {
         showToast(`อัปเดตออเดอร์ ${orderId} เรียบร้อยแล้ว`);
         loadReport();
+      } else if (result.error) {
+        showToast(result.error);
       }
     });
 
@@ -8058,12 +8282,31 @@
       showToast('ดาวน์โหลดรายงานกระทบยอดการชำระเงิน (.CSV) แล้ว ✓');
     });
 
-    // --- Quick Commission Drill-Down & Instant Approval Modal Logic ---
+    // --- Quick Commission Drill-Down, Payout Slip & Failed Retry Logic ---
     const commDrillModal = document.getElementById('commDrillModal');
+    const commPayoutActionModal = document.getElementById('commPayoutActionModal');
+    const payoutSlipViewModal = document.getElementById('payoutSlipViewModal');
     let currentCommDrillTab = 'pending';
+    let currentPayoutOrderId = '';
+    let stagedPayoutSlipData = '';
+    let stagedPayoutSlipName = '';
+    let currentPsvOrderId = '';
+
+    function getReferrerInfoForCode(code) {
+      const clean = String(code || '').trim().toUpperCase();
+      const lb = (latestData?.leaderboard || []).find((r) => r.code === clean) || {};
+      const mem = (latestData?.members || []).find((m) => m.referral_code === clean) || null;
+      const kycStatus = mem ? mem.kyc_status : (lb.kycStatus || 'unverified');
+      const bankName = mem ? (mem.bank_name || '') : (lb.bankName || '');
+      const bankAccountNumber = mem ? (mem.bank_account_number || '') : (lb.bankAccountNumber || '');
+      const bankAccountName = mem ? (mem.bank_account_name || '') : (lb.bankAccountName || '');
+      const promptpay = mem ? (mem.promptpay || '') : (lb.promptpay || '');
+      const eligible = Boolean(mem && kycStatus === 'verified' && bankName.trim() && bankAccountNumber.trim());
+      return { mem, lb, kycStatus, bankName, bankAccountNumber, bankAccountName, promptpay, eligible };
+    }
 
     function openCommDrillModal(tab) {
-      currentCommDrillTab = ['pending', 'approved', 'paid'].includes(tab) ? tab : 'pending';
+      currentCommDrillTab = ['pending', 'approved', 'failed', 'paid'].includes(tab) ? tab : 'pending';
       const searchEl = document.getElementById('commDrillSearch');
       if (searchEl) searchEl.value = '';
       commDrillModal.classList.add('open');
@@ -8081,10 +8324,12 @@
       );
       const cntPend = allCommOrders.filter((o) => o.commission_status === 'pending').length;
       const cntApp = allCommOrders.filter((o) => o.commission_status === 'approved').length;
+      const cntFail = allCommOrders.filter((o) => o.commission_status === 'failed').length;
       const cntPaid = allCommOrders.filter((o) => o.commission_status === 'paid').length;
 
       document.getElementById('cdTabPending').textContent = `🟡 รออนุมัติ (${cntPend})`;
       document.getElementById('cdTabApproved').textContent = `🟢 พร้อมโอน (${cntApp})`;
+      document.getElementById('cdTabFailed').textContent = `⚠️ โอนไม่สำเร็จ (${cntFail})`;
       document.getElementById('cdTabPaid').textContent = `🔵 โอนจ่ายแล้ว (${cntPaid})`;
       document.querySelectorAll('#commDrillTabs [data-cd-tab]').forEach((b) => {
         b.classList.toggle('active', b.dataset.cdTab === currentCommDrillTab);
@@ -8092,22 +8337,20 @@
 
       const titleMap = {
         pending: ['🟡 ค่าแนะนำรออนุมัติ (รอจัดส่งสำเร็จ)', 'เช็กออเดอร์แล้วกด "✓ ส่งสำเร็จ & อนุมัติค่าคอม" ได้ทันทีในหน้านี้'],
-        approved: ['🟢 ค่าแนะนำอนุมัติแล้ว (พร้อมโอนให้ผู้แนะนำ)', 'เช็กบัญชีธนาคาร/พร้อมเพย์ แล้วกด "💸 โอนจ่ายแล้ว" ได้ทันที'],
-        paid: ['🔵 ประวัติค่าแนะนำที่โอนจ่ายเรียบร้อยแล้ว', 'รายการที่ปิดรอบโอนค่าแนะนำให้ผู้แนะนำครบถ้วนแล้ว']
+        approved: ['🟢 ค่าแนะนำอนุมัติแล้ว (พร้อมโอนให้ผู้แนะนำ)', 'เช็ก KYC & บัญชีธนาคาร แล้วกด "💸 โอนจ่าย & แนบสลิป" ได้ทันที (ล็อกอัตโนมัติหากยังไม่ผ่าน KYC)'],
+        failed: ['⚠️ รายการค่าแนะนำที่โอนไม่สำเร็จ (ต้องแก้ไขบัญชี & โอนซ้ำ)', 'กด "✏️ แก้เลขบัญชี" เพื่ออัปเดตบัญชีผู้แนะนำ แล้วกด "🔁 กดโอนซ้ำ" พร้อมแนบสลิปใหม่ได้เลย'],
+        paid: ['🔵 ประวัติค่าแนะนำที่โอนค่าคอมมิชชั่นเรียบร้อยแล้ว', 'แสดงวัน-เวลาโอนและหลักฐานสลิปโอนค่าคอม สำหรับตรวจสอบและตอบคำถามสมาชิก']
       };
       const [tHead, tSub] = titleMap[currentCommDrillTab] || titleMap.pending;
       document.getElementById('commDrillTitle').textContent = tHead;
       document.getElementById('commDrillSub').textContent = tSub;
 
-      const memberByCode = {};
-      (latestData.leaderboard || []).forEach((r) => { memberByCode[r.code] = r; });
-
       const q = (document.getElementById('commDrillSearch')?.value || '').trim().toLowerCase();
       const rows = allCommOrders.filter((o) => {
         if (o.commission_status !== currentCommDrillTab) return false;
         if (!q) return true;
-        const refInfo = memberByCode[o.referral_code] || {};
-        const hay = [o.order_id, o.referral_code, o.referrer_name, o.customer_name, o.customer_phone, o.package_name, refInfo.bankName, refInfo.bankAccountNumber].join(' ').toLowerCase();
+        const ref = getReferrerInfoForCode(o.referral_code);
+        const hay = [o.order_id, o.referral_code, o.referrer_name, o.customer_name, o.customer_phone, o.package_name, ref.bankName, ref.bankAccountNumber, o.payout_failed_reason].join(' ').toLowerCase();
         return hay.includes(q);
       });
 
@@ -8124,13 +8367,13 @@
         const comm = Number(o.referrer_commission_baht || 0);
         sumComm += comm;
         sumBottles += Number(o.bottles || 0);
-        const ref = memberByCode[o.referral_code] || {};
-        const bankHtml = ref.bankName
-          ? `<div style="font-size:0.72rem; color:var(--ink-700); margin-top:3px;">🏦 ${esc(ref.bankName)} • <strong>${esc(ref.bankAccountNumber || '-')}</strong></div>`
-          : `<div style="font-size:0.71rem; color:#b45309; margin-top:3px;">⚠️ ยังไม่ผูกบัญชีธนาคาร</div>`;
+        const ref = getReferrerInfoForCode(o.referral_code);
+        const bankHtml = ref.bankName && ref.bankAccountNumber
+          ? `<div style="font-size:0.71rem; color:var(--ink-700); margin-top:3px;">🏦 ${esc(ref.bankName)}<br/><strong>${esc(ref.bankAccountNumber)}</strong></div>`
+          : `<div style="font-size:0.71rem; color:#dc2626; font-weight:600; margin-top:3px;">⚠️ ยังไม่ผูกบัญชีธนาคาร</div>`;
         const kycPill = ref.kycStatus === 'verified'
-          ? '<span class="badge b-delivered" style="font-size:0.66rem; margin-left:4px;">✓ KYC</span>'
-          : '<span class="badge b-pending" style="font-size:0.66rem; margin-left:4px;">รอ KYC</span>';
+          ? '<span class="badge b-delivered" style="font-size:0.65rem;">✓ KYC</span>'
+          : '<span class="badge b-pending" style="font-size:0.65rem;">รอ KYC</span>';
 
         let actionHtml = '';
         if (currentCommDrillTab === 'pending') {
@@ -8139,40 +8382,60 @@
             <button type="button" class="btn btn-xs btn-ship" data-cd-ship="${esc(o.order_id)}">🚚 พัสดุ</button>
           `;
         } else if (currentCommDrillTab === 'approved') {
+          actionHtml = ref.eligible
+            ? `<button type="button" class="btn btn-xs btn-paid" data-cd-payout="${esc(o.order_id)}">💸 โอนจ่าย & แนบสลิป</button>`
+            : `<button type="button" class="btn btn-xs btn-lock-warn" data-cd-payout="${esc(o.order_id)}" title="ล็อกการโอนจนกว่าจะผ่าน KYC และผูกบัญชีธนาคาร">🔒 รอ KYC/บัญชี (ตรวจ)</button>`;
+        } else if (currentCommDrillTab === 'failed') {
           actionHtml = `
-            <button type="button" class="btn btn-xs btn-paid" data-cd-action="mark_paid" data-cd-order="${esc(o.order_id)}">💸 ยืนยันโอนแล้ว</button>
+            <div style="font-size:0.71rem; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:4px 7px; margin-bottom:5px; width:100%;">⚠️ ${esc(o.payout_failed_reason || 'โอนไม่สำเร็จ')}</div>
+            <button type="button" class="btn btn-xs btn-ship" data-cd-edit-member="${esc(o.referral_code)}">✏️ แก้เลขบัญชี</button>
+            <button type="button" class="btn btn-xs btn-retry-payout" data-cd-payout="${esc(o.order_id)}">🔁 กดโอนซ้ำ</button>
           `;
         } else {
+          const paidDateStr = o.payout_paid_at || o.created_at || '-';
           actionHtml = `
-            <span class="badge b-paid">✓ ปิดรอบแล้ว</span>
-            <button type="button" class="btn btn-xs btn-receipt" data-cd-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ</button>
+            <span class="badge b-paid" style="font-size:0.68rem;">✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</span>
+            <div style="font-size:0.69rem; color:var(--ink-500); width:100%;">📅 โอนเมื่อ: ${esc(paidDateStr)}</div>
+            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:2px;">
+              ${o.payout_slip_data
+                ? `<button type="button" class="btn btn-xs btn-paid" data-cd-view-slip="${esc(o.order_id)}">🧾 ดูสลิปโอนค่าคอม</button>`
+                : `<button type="button" class="btn btn-xs btn-outline" style="color:var(--green-900); border-color:var(--border); background:#f8fafc;" data-cd-payout="${esc(o.order_id)}">📎 แนบสลิป</button>`}
+              <button type="button" class="btn btn-xs btn-receipt" data-cd-receipt="${esc(o.order_id)}">📄 ใบเสร็จ</button>
+            </div>
           `;
         }
 
+        const commColor = currentCommDrillTab === 'approved' ? 'var(--green-700)'
+          : (currentCommDrillTab === 'paid' ? 'var(--blue-600)'
+          : (currentCommDrillTab === 'failed' ? '#dc2626' : 'var(--gold-600)'));
+
         return `
           <tr>
-            <td style="white-space:nowrap;">
-              <strong>${esc(o.order_id)}</strong>
-              <div style="font-size:0.71rem; color:var(--ink-500);">${esc(o.created_at)}</div>
+            <td>
+              <strong style="font-size:0.8rem;">${esc(o.order_id)}</strong>
+              <div style="font-size:0.69rem; color:var(--ink-500); margin-top:2px;">${esc(o.created_at)}</div>
             </td>
             <td>
-              <span class="code-tag">${esc(o.referral_code)}</span> ${kycPill}
-              <div style="font-size:0.8rem; font-weight:700; color:var(--green-950); margin-top:2px;">${esc(o.referrer_name || ref.name || '-')}</div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
+                <span class="code-tag" style="font-size:0.7rem;">${esc(o.referral_code)}</span> ${kycPill}
+              </div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--green-950); margin-top:2px;">${esc(o.referrer_name || ref.lb.name || '-')}</div>
               ${bankHtml}
             </td>
             <td>
-              <strong>${esc(o.customer_name)}</strong> <span style="font-size:0.74rem; color:var(--ink-500);">(${esc(o.customer_phone)})</span>
-              <div style="font-size:0.73rem; color:var(--ink-500);">${esc(o.package_name)} (${o.bottles} ขวด)</div>
+              <strong style="font-size:0.78rem;">${esc(o.customer_name)}</strong>
+              <div style="font-size:0.7rem; color:var(--ink-500);">${esc(o.customer_phone)}</div>
+              <div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.package_name)} (${o.bottles} ขวด)</div>
             </td>
-            <td style="white-space:nowrap;">
+            <td>
               ${orderStatusBadge(o.order_status)}
-              ${o.tracking_number ? `<div style="font-size:0.7rem; color:var(--ink-500); margin-top:3px;">${esc(o.shipping_carrier || '')} ${esc(o.tracking_number)}</div>` : ''}
+              ${o.tracking_number ? `<div style="font-size:0.68rem; color:var(--ink-500); margin-top:3px;">${esc(o.shipping_carrier || '')}<br/>${esc(o.tracking_number)}</div>` : ''}
             </td>
-            <td style="white-space:nowrap;">
-              <strong style="font-size:1rem; color:${currentCommDrillTab === 'approved' ? 'var(--green-700)' : (currentCommDrillTab === 'paid' ? 'var(--blue-600)' : 'var(--gold-600)')};">${fmtBaht(comm)}</strong>
+            <td style="text-align:right;">
+              <strong style="font-size:0.95rem; color:${commColor};">${fmtBaht(comm)}</strong>
             </td>
-            <td style="white-space:nowrap;">
-              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">${actionHtml}</div>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:flex-start;">${actionHtml}</div>
             </td>
           </tr>
         `;
@@ -8183,12 +8446,295 @@
           <tr>
             <td colspan="2">รวมทั้งหมด (${rows.length} รายการ)</td>
             <td colspan="2">รวม ${sumBottles} ขวด</td>
-            <td>${fmtBaht(sumComm)}</td>
+            <td style="text-align:right;">${fmtBaht(sumComm)}</td>
             <td></td>
           </tr>
         `;
       }
     }
+
+    function setPayoutActMode(mode) {
+      const isFailed = mode === 'failed';
+      document.getElementById('pmodeSuccessBtn').classList.toggle('active', !isFailed);
+      document.getElementById('pmodeFailedBtn').classList.toggle('active', isFailed);
+      document.getElementById('payoutSuccessPane').style.display = isFailed ? 'none' : 'grid';
+      document.getElementById('payoutFailedPane').style.display = isFailed ? 'grid' : 'none';
+    }
+
+    function openCommPayoutActionModal(orderId) {
+      if (!latestData) return;
+      const o = (latestData.orders || []).find((x) => x.order_id === orderId);
+      if (!o) return;
+      currentPayoutOrderId = orderId;
+      stagedPayoutSlipData = o.payout_slip_data || '';
+      stagedPayoutSlipName = o.payout_slip_name || '';
+
+      const ref = getReferrerInfoForCode(o.referral_code);
+      const kycBadge = ref.kycStatus === 'verified'
+        ? '<span class="badge b-delivered">✓ ผ่าน KYC แล้ว</span>'
+        : `<span class="badge b-cancelled">✕ ยังไม่ผ่าน KYC (${esc(ref.kycStatus)})</span>`;
+
+      document.getElementById('payoutActTitle').textContent = o.commission_status === 'failed'
+        ? `🔁 โอนซ้ำค่าคอมมิชชั่น • ${o.order_id}`
+        : `💸 โอนจ่ายค่าคอมมิชชั่น & แนบสลิป • ${o.order_id}`;
+      document.getElementById('payoutActSummary').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <span class="code-tag">${esc(o.referral_code)}</span>
+            <strong style="font-size:0.96rem; color:var(--green-950); margin-left:6px;">${esc(o.referrer_name || ref.lb.name || '-')}</strong>
+            <span style="margin-left:6px;">${kycBadge}</span>
+          </div>
+          <div style="font-family:'Prompt',sans-serif; font-size:1.25rem; font-weight:800; color:var(--green-800);">${fmtBaht(o.referrer_commission_baht)}</div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--ink-700); display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:4px;">
+          <span>🏦 บัญชีรับเงิน: <strong>${esc(ref.bankName || 'ยังไม่ระบุธนาคาร')}</strong> • เลขบัญชี: <strong>${esc(ref.bankAccountNumber || 'ยังไม่ระบุ')}</strong> (${esc(ref.bankAccountName || o.referrer_name || '-')})</span>
+          ${ref.bankAccountNumber ? `<button type="button" class="track-copy-btn" id="copyPayoutAccBtn" data-copy-acc="${esc(ref.bankAccountNumber)}">📋 คัดลอกเลขบัญชี</button>` : ''}
+        </div>
+        ${ref.promptpay ? `<div style="font-size:0.78rem; color:var(--ink-500);">พร้อมเพย์: <strong>${esc(ref.promptpay)}</strong> • ลูกค้าออเดอร์: ${esc(o.customer_name)}</div>` : ''}
+      `;
+
+      const lockBox = document.getElementById('payoutLockBox');
+      const confirmPaidBtn = document.getElementById('confirmPayoutPaidBtn');
+      const jumpEditBtn = document.getElementById('payoutJumpEditMemberBtn');
+      if (!ref.eligible) {
+        const missingParts = [];
+        if (!ref.mem) missingParts.push(`ไม่พบบัญชีสมาชิกที่ลงทะเบียนสำหรับรหัส ${o.referral_code}`);
+        else {
+          if (ref.kycStatus !== 'verified') missingParts.push('สถานะ KYC ยังไม่ผ่านการอนุมัติ');
+          if (!ref.bankName || !ref.bankAccountNumber) missingParts.push('ยังไม่ผูกชื่อธนาคารหรือเลขที่บัญชีรับโอน');
+        }
+        document.getElementById('payoutLockDetail').textContent = `สาเหตุ: ${missingParts.join(' และ ')} — ระบบล็อกปุ่มยืนยันการโอนอัตโนมัติเพื่อป้องกันโอนผิดบัญชีครับ`;
+        lockBox.style.display = 'block';
+        confirmPaidBtn.disabled = true;
+        confirmPaidBtn.style.opacity = '0.45';
+        confirmPaidBtn.style.cursor = 'not-allowed';
+        jumpEditBtn.style.display = ref.mem ? 'inline-flex' : 'none';
+        jumpEditBtn.dataset.refCode = o.referral_code || '';
+      } else {
+        lockBox.style.display = 'none';
+        confirmPaidBtn.disabled = false;
+        confirmPaidBtn.style.opacity = '1';
+        confirmPaidBtn.style.cursor = 'pointer';
+      }
+
+      // Reset file input & preview
+      document.getElementById('payoutSlipFileInput').value = '';
+      document.getElementById('payoutNoteInput').value = o.payout_note || '';
+      document.getElementById('payoutFailedReasonInput').value = o.payout_failed_reason || '';
+      const prevWrap = document.getElementById('payoutSlipPreviewWrap');
+      if (stagedPayoutSlipData) {
+        document.getElementById('payoutSlipPreviewImg').src = stagedPayoutSlipData;
+        document.getElementById('payoutSlipFileName').textContent = stagedPayoutSlipName || 'สลิปที่แนบไว้แล้ว';
+        prevWrap.style.display = 'block';
+      } else {
+        prevWrap.style.display = 'none';
+      }
+
+      setPayoutActMode('success');
+      commPayoutActionModal.classList.add('open');
+    }
+
+    function closeCommPayoutActionModal() {
+      commPayoutActionModal.classList.remove('open');
+      currentPayoutOrderId = '';
+    }
+
+    function openPayoutSlipViewModal(orderId) {
+      if (!latestData) return;
+      const o = (latestData.orders || []).find((x) => x.order_id === orderId);
+      if (!o) return;
+      currentPsvOrderId = orderId;
+      const ref = getReferrerInfoForCode(o.referral_code);
+      document.getElementById('psvTitle').textContent = `🧾 สลิปโอนค่าคอมมิชชั่น • ${o.order_id}`;
+      document.getElementById('psvSub').textContent = `ผู้แนะนำ: ${o.referrer_name || ref.lb.name || o.referral_code} (${o.referral_code})`;
+      document.getElementById('psvMeta').innerHTML = `
+        <div><strong>สถานะ:</strong> <span class="badge b-paid">✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</span></div>
+        <div><strong>จำนวนเงินที่โอน:</strong> <span style="font-size:1.05rem; font-weight:800; color:var(--green-800);">${fmtBaht(o.referrer_commission_baht)}</span></div>
+        <div><strong>วัน-เวลาที่โอน:</strong> <strong>${esc(o.payout_paid_at || o.created_at || '-')}</strong></div>
+        <div><strong>เข้าบัญชีผู้แนะนำ:</strong> ${esc(ref.bankName || '-')} • <strong>${esc(ref.bankAccountNumber || '-')}</strong> (${esc(ref.bankAccountName || o.referrer_name || '-')})</div>
+        ${o.payout_note ? `<div><strong>หมายเหตุ:</strong> ${esc(o.payout_note)}</div>` : ''}
+      `;
+      const imgEl = document.getElementById('psvImg');
+      const noImgEl = document.getElementById('psvNoImg');
+      if (o.payout_slip_data) {
+        imgEl.src = o.payout_slip_data;
+        imgEl.style.display = 'inline-block';
+        noImgEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        noImgEl.style.display = 'block';
+      }
+      payoutSlipViewModal.classList.add('open');
+    }
+
+    function closePayoutSlipViewModal() {
+      payoutSlipViewModal.classList.remove('open');
+      currentPsvOrderId = '';
+    }
+
+    // Resize payout slip image client-side so it's fast & fits cleanly in SQLite / localStorage
+    function resizeImageToDataUrl(file, maxDim = 900) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('payoutSlipFileInput').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        stagedPayoutSlipData = await resizeImageToDataUrl(f, 900);
+        stagedPayoutSlipName = f.name || 'payout-slip.jpg';
+        document.getElementById('payoutSlipPreviewImg').src = stagedPayoutSlipData;
+        document.getElementById('payoutSlipFileName').textContent = stagedPayoutSlipName;
+        document.getElementById('payoutSlipPreviewWrap').style.display = 'block';
+      } catch {
+        showToast('ไม่สามารถอ่านไฟล์ภาพสลิปได้ กรุณาลองใหม่');
+      }
+    });
+
+    document.getElementById('clearPayoutSlipBtn').addEventListener('click', () => {
+      stagedPayoutSlipData = '';
+      stagedPayoutSlipName = '';
+      document.getElementById('payoutSlipFileInput').value = '';
+      document.getElementById('payoutSlipPreviewWrap').style.display = 'none';
+    });
+
+    document.getElementById('payoutActSummary').addEventListener('click', async (e) => {
+      const cp = e.target.closest('#copyPayoutAccBtn');
+      if (!cp) return;
+      try {
+        await navigator.clipboard.writeText(cp.dataset.copyAcc || '');
+        showToast(`คัดลอกเลขบัญชี ${cp.dataset.copyAcc} แล้ว ✓`);
+      } catch {
+        showToast('คัดลอกอัตโนมัติไม่สำเร็จ');
+      }
+    });
+
+    document.getElementById('payoutJumpEditMemberBtn').addEventListener('click', () => {
+      const refCode = document.getElementById('payoutJumpEditMemberBtn').dataset.refCode;
+      const ref = getReferrerInfoForCode(refCode);
+      if (ref.mem) {
+        closeCommPayoutActionModal();
+        openMemberEditModal(ref.mem);
+      } else {
+        showToast('ไม่พบบัญชีสมาชิกสำหรับรหัสนี้ กรุณาเพิ่มสมาชิกใหม่ในเมนูจัดการสมาชิก');
+      }
+    });
+
+    document.getElementById('payoutActModeTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-pmode]');
+      if (b) setPayoutActMode(b.dataset.pmode);
+    });
+
+    document.getElementById('payoutReasonPresets').addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-preason]');
+      if (!chip) return;
+      document.getElementById('payoutFailedReasonInput').value = chip.dataset.preason;
+      document.querySelectorAll('#payoutReasonPresets .payout-reason-chip').forEach((c) => c.classList.toggle('active', c === chip));
+    });
+
+    document.getElementById('confirmPayoutPaidBtn').addEventListener('click', async () => {
+      if (!currentPayoutOrderId) return;
+      const oid = currentPayoutOrderId;
+      const payoutNote = document.getElementById('payoutNoteInput').value.trim();
+      const payload = {
+        action: 'mark_paid',
+        payoutSlipData: stagedPayoutSlipData,
+        payoutSlipName: stagedPayoutSlipName,
+        payoutNote
+      };
+      let ok = false, errMsg = '';
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const r = window.SynergyDemoStore.updateOrder(oid, 'mark_paid', payload);
+        ok = Boolean(r && r.ok);
+        errMsg = (r && r.error) || '';
+      } else {
+        const r = await fetch(`/api/orders/${encodeURIComponent(oid)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const j = await r.json().catch(() => ({}));
+        ok = Boolean(r.ok && j.ok);
+        errMsg = j.error || '';
+      }
+      if (ok) {
+        closeCommPayoutActionModal();
+        showToast(`✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว (บิล ${oid})${stagedPayoutSlipData ? ' พร้อมแนบสลิปหลักฐาน' : ''}`);
+        await loadReport();
+      } else {
+        showToast(errMsg || 'ไม่สามารถบันทึกการโอนได้');
+      }
+    });
+
+    document.getElementById('confirmPayoutFailedBtn').addEventListener('click', async () => {
+      if (!currentPayoutOrderId) return;
+      const oid = currentPayoutOrderId;
+      const reason = document.getElementById('payoutFailedReasonInput').value.trim() || 'เลขบัญชีธนาคารไม่ถูกต้อง / โอนไม่สำเร็จ';
+      const payload = { action: 'mark_payout_failed', payoutFailedReason: reason };
+      let ok = false, errMsg = '';
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const r = window.SynergyDemoStore.updateOrder(oid, 'mark_payout_failed', payload);
+        ok = Boolean(r && r.ok);
+        errMsg = (r && r.error) || '';
+      } else {
+        const r = await fetch(`/api/orders/${encodeURIComponent(oid)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const j = await r.json().catch(() => ({}));
+        ok = Boolean(r.ok && j.ok);
+        errMsg = j.error || '';
+      }
+      if (ok) {
+        closeCommPayoutActionModal();
+        currentCommDrillTab = 'failed';
+        showToast(`⚠️ บันทึก "โอนไม่สำเร็จ" บิล ${oid} แล้ว — แจ้งเตือนสมาชิกให้แก้ไขเลขบัญชีทันที`);
+        await loadReport();
+      } else {
+        showToast(errMsg || 'ไม่สามารถบันทึกสถานะได้');
+      }
+    });
+
+    document.getElementById('closePayoutActBtn').addEventListener('click', closeCommPayoutActionModal);
+    document.getElementById('cancelPayoutActBtn1').addEventListener('click', closeCommPayoutActionModal);
+    document.getElementById('cancelPayoutActBtn2').addEventListener('click', closeCommPayoutActionModal);
+    commPayoutActionModal.addEventListener('click', (e) => { if (e.target === commPayoutActionModal) closeCommPayoutActionModal(); });
+
+    document.getElementById('closePsvBtn').addEventListener('click', closePayoutSlipViewModal);
+    document.getElementById('closePsvBtn2').addEventListener('click', closePayoutSlipViewModal);
+    payoutSlipViewModal.addEventListener('click', (e) => { if (e.target === payoutSlipViewModal) closePayoutSlipViewModal(); });
+    document.getElementById('psvAttachMoreBtn').addEventListener('click', () => {
+      const oid = currentPsvOrderId;
+      closePayoutSlipViewModal();
+      if (oid) openCommPayoutActionModal(oid);
+    });
+
+    document.getElementById('pipeFailedBanner')?.addEventListener('click', () => openCommDrillModal('failed'));
 
     document.getElementById('commPipelineGrid').addEventListener('click', (e) => {
       const card = e.target.closest('button[data-comm-drill]');
@@ -8205,7 +8751,7 @@
     document.getElementById('cancelCommDrillBtn').addEventListener('click', closeCommDrillModal);
     commDrillModal.addEventListener('click', (e) => { if (e.target === commDrillModal) closeCommDrillModal(); });
     document.getElementById('jumpBonusPanelBtn').addEventListener('click', () => {
-      const filterTarget = currentCommDrillTab;
+      const filterTarget = currentCommDrillTab === 'failed' ? 'all' : currentCommDrillTab;
       closeCommDrillModal();
       const pill = document.querySelector(`#payoutStatusFilters button[data-payout-filter="${filterTarget}"]`);
       if (pill) pill.click();
@@ -8213,6 +8759,17 @@
     });
 
     document.getElementById('commDrillBody').addEventListener('click', async (e) => {
+      const payoutBtn = e.target.closest('button[data-cd-payout]');
+      if (payoutBtn) { openCommPayoutActionModal(payoutBtn.dataset.cdPayout); return; }
+      const viewSlipBtn = e.target.closest('button[data-cd-view-slip]');
+      if (viewSlipBtn) { openPayoutSlipViewModal(viewSlipBtn.dataset.cdViewSlip); return; }
+      const editMemBtn = e.target.closest('button[data-cd-edit-member]');
+      if (editMemBtn) {
+        const ref = getReferrerInfoForCode(editMemBtn.dataset.cdEditMember);
+        if (ref.mem) openMemberEditModal(ref.mem);
+        else showToast('ไม่พบบัญชีสมาชิกสำหรับรหัสนี้');
+        return;
+      }
       const actBtn = e.target.closest('button[data-cd-action]');
       if (actBtn) {
         const oid = actBtn.dataset.cdOrder;
@@ -8233,7 +8790,7 @@
         if (ok) {
           showToast(action === 'approve_delivery'
             ? `✓ อนุมัติจัดส่ง & ปลดล็อกค่าแนะนำบิล ${oid} พร้อมโอนแล้ว!`
-            : `💸 บันทึกโอนจ่ายค่าแนะนำบิล ${oid} เรียบร้อยแล้ว!`);
+            : `✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว (บิล ${oid})`);
           await loadReport();
         }
         return;
