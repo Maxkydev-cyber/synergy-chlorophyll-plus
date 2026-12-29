@@ -692,8 +692,65 @@ window.SynergyDemoStore = (function () {
     save(db);
   }
 
+  function buildDemoPayoutSlipSvgDataUrl(amountBaht, recipientName, bankLabel, accNo, refCode, dateStr) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460">
+      <rect width="360" height="460" rx="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+      <rect width="360" height="74" rx="18" fill="#0f5132"/>
+      <rect y="52" width="360" height="22" fill="#0f5132"/>
+      <text x="24" y="34" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="700">สลิปโอนจ่ายค่าคอมมิชชั่น • K PLUS</text>
+      <text x="24" y="56" fill="#d1fae5" font-family="sans-serif" font-size="12">✓ โอนเงินสำเร็จ • ${dateStr}</text>
+      <circle cx="318" cy="38" r="16" fill="#22c55e"/>
+      <text x="318" y="44" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="800" text-anchor="middle">✓</text>
+      <text x="180" y="114" fill="#64748b" font-family="sans-serif" font-size="12" text-anchor="middle">ยอดโอนค่าคอมมิชชั่นให้ผู้แนะนำ</text>
+      <text x="180" y="152" fill="#0f5132" font-family="sans-serif" font-size="32" font-weight="800" text-anchor="middle">฿${Number(amountBaht || 0).toLocaleString('th-TH')}.00</text>
+      <line x1="28" y1="176" x2="332" y2="176" stroke="#e2e8f0" stroke-dasharray="5 5"/>
+      <text x="28" y="206" fill="#64748b" font-family="sans-serif" font-size="11">จากบัญชีร้านค้า</text>
+      <text x="332" y="206" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="end">บจก. ซินเนอร์จี้ เวลเนส ไทยแลนด์</text>
+      <text x="28" y="238" fill="#64748b" font-family="sans-serif" font-size="11">ไปยังผู้แนะนำ</text>
+      <text x="332" y="238" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="end">${recipientName}</text>
+      <text x="28" y="268" fill="#64748b" font-family="sans-serif" font-size="11">ธนาคาร / เลขบัญชี</text>
+      <text x="332" y="268" fill="#0f5132" font-family="monospace" font-size="11" font-weight="700" text-anchor="end">${bankLabel} • ${accNo}</text>
+      <text x="28" y="300" fill="#64748b" font-family="sans-serif" font-size="11">เลขที่อ้างอิง (Ref)</text>
+      <text x="332" y="300" fill="#0f172a" font-family="monospace" font-size="11" font-weight="700" text-anchor="end">${refCode}</text>
+      <rect x="28" y="330" width="304" height="92" rx="12" fill="#f0fdf4" stroke="#bbf7d0"/>
+      <text x="180" y="366" fill="#15803d" font-family="sans-serif" font-size="13" font-weight="800" text-anchor="middle">✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</text>
+      <text x="180" y="388" fill="#166534" font-family="sans-serif" font-size="11" text-anchor="middle">บันทึกหลักฐานและวันเวลาโอนเข้าระบบอัตโนมัติ</text>
+      <text x="180" y="408" fill="#475569" font-family="monospace" font-size="10" text-anchor="middle">${dateStr}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function ensureDemoPayoutSlipsSeeded(db) {
+    if (!db || !Array.isArray(db.orders)) return;
+    const paidOrders = db.orders.filter((o) => o.commission_status === 'paid' && Number(o.referrer_commission_baht || 0) > 0);
+    if (!paidOrders.length) return;
+    const memberByCode = {};
+    (db.members || []).forEach((m) => { memberByCode[m.referral_code] = m; });
+    let changed = false;
+    paidOrders.forEach((o) => {
+      if (!o.payout_paid_at) {
+        o.payout_paid_at = o.created_at || nowStr();
+        changed = true;
+      }
+      if (!o.payout_slip_data) {
+        const m = memberByCode[o.referral_code] || {};
+        const bankShort = (m.bank_name || 'KBANK').replace(/^ธนาคาร/, '').slice(0, 18);
+        const acc = m.bank_account_number || '0982445671';
+        const rName = m.bank_account_name || o.referrer_name || o.referral_code;
+        o.payout_slip_data = buildDemoPayoutSlipSvgDataUrl(
+          o.referrer_commission_baht, rName, bankShort, acc, `PAY-${o.order_id.replace('ORD-', '')}`, o.payout_paid_at
+        );
+        o.payout_slip_name = `payout-slip-${o.order_id}.png`;
+        o.payout_note = o.payout_note || 'โอนค่าคอมมิชชั่นรอบปกติเรียบร้อยแล้ว';
+        changed = true;
+      }
+    });
+    if (changed) save(db);
+  }
+
   function ensurePointsSeeded(db) {
     ensureDemoSlipsSeeded(db);
+    ensureDemoPayoutSlipsSeeded(db);
     if (!Array.isArray(db.pointTransactions) || !Array.isArray(db.vouchers)) {
       const ts = nowStr();
       db.pointTransactions = db.pointTransactions || [];
@@ -819,6 +876,22 @@ window.SynergyDemoStore = (function () {
     return { ok: true, phoneDigits: pdig, points: pts, newBalance };
   }
 
+  function checkReferrerPayoutEligible(db, refCode) {
+    const code = String(refCode || '').trim().toUpperCase();
+    if (!code) return { eligible: false, error: '🔒 ไม่พบรหัสผู้แนะนำสำหรับออเดอร์นี้' };
+    const m = (db.members || []).find((x) => x.referral_code === code);
+    if (!m) {
+      return { eligible: false, error: `🔒 ล็อกการโอน: ไม่พบบัญชีสมาชิกที่ลงทะเบียน KYC สำหรับรหัส ${code} กรุณาสร้างบัญชีสมาชิกและยืนยัน KYC ก่อนโอนครับ` };
+    }
+    if (m.kyc_status !== 'verified') {
+      return { eligible: false, error: `🔒 ล็อกการโอน: ผู้แนะนำ ${m.name} (${code}) ยังไม่ผ่านการยืนยันตัวตน KYC กรุณาอนุมัติ KYC ก่อนโอนค่าคอมครับ` };
+    }
+    if (!String(m.bank_name || '').trim() || !String(m.bank_account_number || '').trim()) {
+      return { eligible: false, error: `🔒 ล็อกการโอน: ผู้แนะนำ ${m.name} (${code}) ยังไม่ได้ผูกชื่อธนาคารและเลขที่บัญชีรับเงิน กรุณาระบุเลขบัญชีก่อนโอนครับ` };
+    }
+    return { eligible: true, member: m };
+  }
+
   function updateOrder(orderId, action, extra = {}) {
     const db = load();
     const row = db.orders.find((o) => o.order_id === orderId);
@@ -842,8 +915,27 @@ window.SynergyDemoStore = (function () {
       row.order_status = 'delivered';
       if (row.referrer_commission_baht > 0 && row.commission_status !== 'paid') row.commission_status = 'approved';
     } else if (action === 'mark_paid') {
+      if (Number(row.referrer_commission_baht || 0) > 0) {
+        const chk = checkReferrerPayoutEligible(db, row.referral_code);
+        if (!chk.eligible) return { ok: false, code: 'PAYOUT_LOCKED_KYC_BANK', error: chk.error };
+        row.commission_status = 'paid';
+      }
       row.order_status = 'delivered';
-      if (row.referrer_commission_baht > 0) row.commission_status = 'paid';
+      if (extra.payoutSlipData && String(extra.payoutSlipData).startsWith('data:image/')) {
+        row.payout_slip_data = String(extra.payoutSlipData).slice(0, 900000);
+      }
+      if (extra.payoutSlipName) row.payout_slip_name = String(extra.payoutSlipName).slice(0, 120);
+      if ('payoutNote' in extra) row.payout_note = String(extra.payoutNote || '').trim().slice(0, 300);
+      row.payout_paid_at = nowStr();
+      row.payout_failed_reason = '';
+    } else if (action === 'mark_payout_failed') {
+      const reason = String(extra.payoutFailedReason || '').trim().slice(0, 240) || 'เลขบัญชีธนาคารไม่ถูกต้อง / โอนไม่สำเร็จ';
+      if (Number(row.referrer_commission_baht || 0) > 0) row.commission_status = 'failed';
+      row.payout_failed_reason = reason;
+      row.payout_paid_at = '';
+    } else if (action === 'retry_payout') {
+      if (Number(row.referrer_commission_baht || 0) > 0) row.commission_status = 'approved';
+      row.payout_failed_reason = '';
     } else if (action === 'cancel_order') {
       row.order_status = 'cancelled';
       if (row.referrer_commission_baht > 0) row.commission_status = 'cancelled';
@@ -863,6 +955,11 @@ window.SynergyDemoStore = (function () {
       trackingUrl: row.tracking_url || '',
       paymentVerified: Boolean(row.payment_verified),
       paymentVerifiedAt: row.payment_verified_at || '',
+      hasPayoutSlip: Boolean(row.payout_slip_data),
+      payoutSlipName: row.payout_slip_name || '',
+      payoutPaidAt: row.payout_paid_at || '',
+      payoutNote: row.payout_note || '',
+      payoutFailedReason: row.payout_failed_reason || '',
       pointsCredited
     };
   }
@@ -970,6 +1067,7 @@ window.SynergyDemoStore = (function () {
       totalCouponDiscountBaht: active.reduce((s, o) => s + o.coupon_discount_baht, 0),
       pendingCommissionBaht: orders.filter((o) => o.commission_status === 'pending').reduce((s, o) => s + o.referrer_commission_baht, 0),
       approvedCommissionBaht: orders.filter((o) => o.commission_status === 'approved').reduce((s, o) => s + o.referrer_commission_baht, 0),
+      failedCommissionBaht: orders.filter((o) => o.commission_status === 'failed').reduce((s, o) => s + o.referrer_commission_baht, 0),
       paidCommissionBaht: orders.filter((o) => o.commission_status === 'paid').reduce((s, o) => s + o.referrer_commission_baht, 0),
       totalReferrers: referrers.length,
       todayDate: todayStr,
@@ -983,7 +1081,7 @@ window.SynergyDemoStore = (function () {
       refMap[r.code] = {
         code: r.code, name: r.name, contact: r.contact,
         clicks: 0, orders: 0, bottles: 0,
-        pendingBaht: 0, approvedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
+        pendingBaht: 0, approvedBaht: 0, failedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
       };
     });
     clicks.forEach((c) => {
@@ -991,7 +1089,7 @@ window.SynergyDemoStore = (function () {
         refMap[c.referral_code] = {
           code: c.referral_code, name: c.referrer_name || c.referral_code, contact: '-',
           clicks: 0, orders: 0, bottles: 0,
-          pendingBaht: 0, approvedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
+          pendingBaht: 0, approvedBaht: 0, failedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
         };
       }
       refMap[c.referral_code].clicks += 1;
@@ -1002,7 +1100,7 @@ window.SynergyDemoStore = (function () {
         refMap[o.referral_code] = {
           code: o.referral_code, name: o.referrer_name || o.referral_code, contact: '-',
           clicks: 0, orders: 0, bottles: 0,
-          pendingBaht: 0, approvedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
+          pendingBaht: 0, approvedBaht: 0, failedBaht: 0, paidBaht: 0, totalEarnedBaht: 0, blockedAttempts: 0
         };
       }
       const entry = refMap[o.referral_code];
@@ -1012,8 +1110,9 @@ window.SynergyDemoStore = (function () {
       entry.bottles += o.bottles;
       if (o.commission_status === 'pending') entry.pendingBaht += o.referrer_commission_baht;
       else if (o.commission_status === 'approved') entry.approvedBaht += o.referrer_commission_baht;
+      else if (o.commission_status === 'failed') entry.failedBaht += o.referrer_commission_baht;
       else if (o.commission_status === 'paid') entry.paidBaht += o.referrer_commission_baht;
-      entry.totalEarnedBaht = entry.pendingBaht + entry.approvedBaht + entry.paidBaht;
+      entry.totalEarnedBaht = entry.pendingBaht + entry.approvedBaht + entry.failedBaht + entry.paidBaht;
     });
 
     const memberByCode = {};
@@ -1052,6 +1151,7 @@ window.SynergyDemoStore = (function () {
         refOrdersCount: refEntry ? refEntry.orders : 0,
         pendingBaht: refEntry ? refEntry.pendingBaht : 0,
         approvedBaht: refEntry ? refEntry.approvedBaht : 0,
+        failedBaht: refEntry ? refEntry.failedBaht : 0,
         paidBaht: refEntry ? refEntry.paidBaht : 0,
         totalEarnedBaht: refEntry ? refEntry.totalEarnedBaht : 0,
         availablePoints: Math.max(0, ptsByMem[m.phone_digits] || 0),
@@ -1295,7 +1395,12 @@ window.SynergyDemoStore = (function () {
         const c = {
           orderId: o.order_id, createdAt: o.created_at, friendName: maskFriendName(o.customer_name),
           bottles: o.bottles, packageName: o.package_name, commissionBaht: Number(o.referrer_commission_baht) || 0,
-          orderStatus: o.order_status, commissionStatus: o.commission_status
+          orderStatus: o.order_status, commissionStatus: o.commission_status,
+          payoutSlipData: o.payout_slip_data || '',
+          payoutSlipName: o.payout_slip_name || '',
+          payoutPaidAt: o.payout_paid_at || '',
+          payoutNote: o.payout_note || '',
+          payoutFailedReason: o.payout_failed_reason || ''
         };
         commissions.push(c);
         if (o.order_status !== 'cancelled') {
@@ -1309,6 +1414,7 @@ window.SynergyDemoStore = (function () {
     const activeRef = commissions.filter((c) => c.orderStatus !== 'cancelled');
     const pendingComm = commissions.filter((c) => c.commissionStatus === 'pending').reduce((s, c) => s + c.commissionBaht, 0);
     const approvedComm = commissions.filter((c) => c.commissionStatus === 'approved').reduce((s, c) => s + c.commissionBaht, 0);
+    const failedComm = commissions.filter((c) => c.commissionStatus === 'failed').reduce((s, c) => s + c.commissionBaht, 0);
     const paidComm = commissions.filter((c) => c.commissionStatus === 'paid').reduce((s, c) => s + c.commissionBaht, 0);
 
     const memTxs = (db.pointTransactions || []).filter((t) => t.phone_digits === digits);
@@ -1337,8 +1443,9 @@ window.SynergyDemoStore = (function () {
         conversionRate: clicks.length > 0 ? Math.round((activeRef.length / clicks.length) * 1000) / 10 : 0,
         pendingCommBaht: pendingComm,
         approvedCommBaht: approvedComm,
+        failedCommBaht: failedComm,
         paidCommBaht: paidComm,
-        totalEarnedBaht: pendingComm + approvedComm + paidComm,
+        totalEarnedBaht: pendingComm + approvedComm + failedComm + paidComm,
         discountPerBottle: st.discountPerBottle,
         commissionPerBottle: st.commissionPerBottle
       },
@@ -1466,19 +1573,29 @@ window.SynergyDemoStore = (function () {
     return { ok: true, product: target };
   }
 
-  function payAllApprovedForReferrer(code) {
+  function payAllApprovedForReferrer(code, extra = {}) {
     const clean = String(code || '').trim().toUpperCase();
     const db = load();
+    const chk = checkReferrerPayoutEligible(db, clean);
+    if (!chk.eligible) return { ok: false, code: 'PAYOUT_LOCKED_KYC_BANK', error: chk.error };
+    const paidAt = nowStr();
     let paidOrders = 0;
     (db.orders || []).forEach((o) => {
-      if (o.referral_code === clean && o.commission_status === 'approved' && !o.self_referral_blocked) {
+      if (o.referral_code === clean && (o.commission_status === 'approved' || o.commission_status === 'failed') && !o.self_referral_blocked) {
         o.commission_status = 'paid';
         o.order_status = 'delivered';
+        o.payout_paid_at = paidAt;
+        o.payout_failed_reason = '';
+        if (extra.payoutSlipData && String(extra.payoutSlipData).startsWith('data:image/')) {
+          o.payout_slip_data = String(extra.payoutSlipData).slice(0, 900000);
+        }
+        if (extra.payoutSlipName) o.payout_slip_name = String(extra.payoutSlipName).slice(0, 120);
+        if (extra.payoutNote) o.payout_note = String(extra.payoutNote).trim().slice(0, 300);
         paidOrders += 1;
       }
     });
     save(db);
-    return { ok: true, code: clean, paidOrders };
+    return { ok: true, code: clean, paidOrders, payoutPaidAt: paidAt };
   }
 
   return {
