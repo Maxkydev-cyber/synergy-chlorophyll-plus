@@ -162,6 +162,43 @@
     .pipe-pending strong { color: var(--gold-600); }
     .pipe-approved strong { color: var(--green-700); }
     .pipe-paid strong { color: var(--blue-600); }
+    button.pipe-card.pipe-clickable {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    button.pipe-card.pipe-clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(13, 66, 39, 0.12);
+    }
+    button.pipe-card.pipe-pending.pipe-clickable:hover {
+      border-color: var(--gold-500);
+      background: #fffdf5;
+    }
+    button.pipe-card.pipe-approved.pipe-clickable:hover {
+      border-color: var(--green-500);
+      background: #f2fbf5;
+    }
+    button.pipe-card.pipe-paid.pipe-clickable:hover {
+      border-color: #60a5fa;
+      background: #f3f8ff;
+    }
+    .pipe-cta-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .pipe-pending .pipe-cta-hint { background: #fef3c7; color: #92400e; }
+    .pipe-approved .pipe-cta-hint { background: #dcfce7; color: #166534; }
+    .pipe-paid .pipe-cta-hint { background: #dbeafe; color: #1e40af; }
 
     /* Panels */
     .panel {
@@ -2019,29 +2056,32 @@
       </div>
     </section>
 
-    <!-- Commission Payout Pipeline -->
-    <section class="pipeline-grid" aria-label="สถานะค่าแนะนำ">
-      <div class="pipe-card pipe-pending">
+    <!-- Commission Payout Pipeline (Interactive Drill-Down Cards) -->
+    <section class="pipeline-grid" id="commPipelineGrid" aria-label="สถานะค่าแนะนำ">
+      <button type="button" class="pipe-card pipe-pending pipe-clickable" data-comm-drill="pending" title="คลิกเพื่อเปิดรายการค่าแนะนำรออนุมัติและกดอนุมัติได้ทันที">
         <div>
-          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำรออนุมัติ (รอจัดส่งสำเร็จ)</div>
-          <small style="color:var(--ink-500);">จะอนุมัติเมื่อแอดมินกดยืนยันจัดส่ง</small>
+          <div style="font-size:0.82rem; color:var(--ink-500); font-weight:600;">ค่าแนะนำรออนุมัติ (รอจัดส่งสำเร็จ)</div>
+          <small style="color:var(--ink-500); display:block;">จะอนุมัติเมื่อแอดมินกดยืนยันจัดส่ง</small>
+          <span class="pipe-cta-hint" id="pipePendingMeta">0 รายการ • คลิกเช็ก & อนุมัติ →</span>
         </div>
         <strong id="pipePending">฿0</strong>
-      </div>
-      <div class="pipe-card pipe-approved">
+      </button>
+      <button type="button" class="pipe-card pipe-approved pipe-clickable" data-comm-drill="approved" title="คลิกเพื่อเปิดรายการค่าแนะนำพร้อมโอนและกดโอนจ่ายได้ทันที">
         <div>
-          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำอนุมัติแล้ว (พร้อมโอน)</div>
-          <small style="color:var(--ink-500);">จัดส่งสำเร็จ รอโอนให้ผู้แนะนำ</small>
+          <div style="font-size:0.82rem; color:var(--ink-500); font-weight:600;">ค่าแนะนำอนุมัติแล้ว (พร้อมโอน)</div>
+          <small style="color:var(--ink-500); display:block;">จัดส่งสำเร็จ รอโอนให้ผู้แนะนำ</small>
+          <span class="pipe-cta-hint" id="pipeApprovedMeta">0 รายการ • คลิกดูบัญชี & โอน →</span>
         </div>
         <strong id="pipeApproved">฿0</strong>
-      </div>
-      <div class="pipe-card pipe-paid">
+      </button>
+      <button type="button" class="pipe-card pipe-paid pipe-clickable" data-comm-drill="paid" title="คลิกเพื่อดูประวัติรายการค่าแนะนำที่โอนจ่ายเรียบร้อยแล้ว">
         <div>
-          <div style="font-size:0.82rem; color:var(--ink-500);">ค่าแนะนำโอนจ่ายเรียบร้อยแล้ว</div>
-          <small style="color:var(--ink-500);">ปิดรอบจ่ายค่าแนะนำแล้ว</small>
+          <div style="font-size:0.82rem; color:var(--ink-500); font-weight:600;">ค่าแนะนำโอนจ่ายเรียบร้อยแล้ว</div>
+          <small style="color:var(--ink-500); display:block;">ปิดรอบจ่ายค่าแนะนำแล้ว</small>
+          <span class="pipe-cta-hint" id="pipePaidMeta">0 รายการ • คลิกดูประวัติโอน →</span>
         </div>
         <strong id="pipePaid">฿0</strong>
-      </div>
+      </button>
     </section>
 
     <!-- Daily & Monthly Sales Revenue Summary Panel -->
@@ -3553,6 +3593,53 @@
     </div>
   </div>
 
+  <!-- Quick Commission Drill-Down & Instant Approval Modal (From Dashboard Pipeline Cards) -->
+  <div class="modal-backdrop" id="commDrillModal" role="dialog" aria-modal="true" aria-label="ตรวจเช็กและอนุมัติรายการค่าแนะนำด่วน">
+    <div class="modal-sheet" style="max-width:1040px;">
+      <div class="modal-head">
+        <div>
+          <h2 id="commDrillTitle">💸 รายการค่าแนะนำรออนุมัติ</h2>
+          <small id="commDrillSub">ไล่เช็กและกดอนุมัติหรือยืนยันการโอนจ่ายได้ทันทีจากหน้านี้โดยไม่ต้องสลับเมนู</small>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeCommDrillBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="settings-body" style="display:grid; gap:14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="filter-pills" id="commDrillTabs">
+            <button type="button" class="filter-pill" data-cd-tab="pending" id="cdTabPending">🟡 รออนุมัติ (0)</button>
+            <button type="button" class="filter-pill" data-cd-tab="approved" id="cdTabApproved">🟢 พร้อมโอน (0)</button>
+            <button type="button" class="filter-pill" data-cd-tab="paid" id="cdTabPaid">🔵 โอนจ่ายแล้ว (0)</button>
+          </div>
+          <input type="search" id="commDrillSearch" class="member-search-input" style="max-width:340px; padding:8px 12px; font-size:0.84rem;" placeholder="🔍 ค้นหาเลขบิล, รหัส CHLO-..., ชื่อผู้แนะนำ หรือลูกค้า..." />
+        </div>
+
+        <div class="table-wrap" style="border:1px solid var(--border); border-radius:14px; max-height:54vh; overflow:auto;">
+          <table style="min-width:820px;">
+            <thead>
+              <tr>
+                <th>เลขบิล / วันที่</th>
+                <th>ผู้แนะนำ & บัญชีรับโอน</th>
+                <th>ลูกค้า & แพ็กเกจ</th>
+                <th>สถานะจัดส่ง</th>
+                <th>ค่าแนะนำ (฿)</th>
+                <th>ดำเนินการด่วน</th>
+              </tr>
+            </thead>
+            <tbody id="commDrillBody">
+              <tr><td colspan="6" class="empty-state">กำลังโหลดรายการ...</td></tr>
+            </tbody>
+            <tfoot id="commDrillFoot"></tfoot>
+          </table>
+        </div>
+
+        <div class="settings-footer" style="margin-top:0;">
+          <button type="button" class="btn btn-outline" id="jumpBonusPanelBtn" style="color:var(--green-900); border-color:var(--border); background:var(--green-50);">📊 ดูกราฟ & ตารางโบนัสฉบับเต็ม →</button>
+          <button type="button" class="btn btn-outline" id="cancelCommDrillBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="demo-store.js"></script>
   <script src="theme-engine.js"></script>
   <script src="promptpay-qr.js"></script>
@@ -3776,6 +3863,17 @@
       document.getElementById('pipeApproved').textContent = fmtBaht(s.approvedCommissionBaht);
       document.getElementById('pipePaid').textContent = fmtBaht(s.paidCommissionBaht);
 
+      const commOrders = (latestData.orders || []).filter((o) => o.order_status !== 'cancelled' && Number(o.referrer_commission_baht || 0) > 0 && !o.self_referral_blocked);
+      const cPend = commOrders.filter((o) => o.commission_status === 'pending').length;
+      const cApp = commOrders.filter((o) => o.commission_status === 'approved').length;
+      const cPaid = commOrders.filter((o) => o.commission_status === 'paid').length;
+      const pmEl = document.getElementById('pipePendingMeta');
+      const amEl = document.getElementById('pipeApprovedMeta');
+      const pdmEl = document.getElementById('pipePaidMeta');
+      if (pmEl) pmEl.textContent = `${cPend} รายการ • คลิกเช็ก & อนุมัติ →`;
+      if (amEl) amEl.textContent = `${cApp} รายการ • คลิกดูบัญชี & โอน →`;
+      if (pdmEl) pdmEl.textContent = `${cPaid} รายการ • คลิกดูประวัติโอน →`;
+
       updateMainNavBadges();
       renderSalesAnalytics();
       renderBonusPayoutDashboard();
@@ -3785,6 +3883,9 @@
       renderOrders();
       renderPaymentReport();
       updateMemberManagerBadge();
+      if (document.getElementById('commDrillModal')?.classList.contains('open')) {
+        renderCommDrillModal();
+      }
       if (document.getElementById('memberManagerModal').classList.contains('open')) {
         renderMembersTable();
       }
@@ -7955,6 +8056,192 @@
       a.remove();
       URL.revokeObjectURL(url);
       showToast('ดาวน์โหลดรายงานกระทบยอดการชำระเงิน (.CSV) แล้ว ✓');
+    });
+
+    // --- Quick Commission Drill-Down & Instant Approval Modal Logic ---
+    const commDrillModal = document.getElementById('commDrillModal');
+    let currentCommDrillTab = 'pending';
+
+    function openCommDrillModal(tab) {
+      currentCommDrillTab = ['pending', 'approved', 'paid'].includes(tab) ? tab : 'pending';
+      const searchEl = document.getElementById('commDrillSearch');
+      if (searchEl) searchEl.value = '';
+      commDrillModal.classList.add('open');
+      renderCommDrillModal();
+    }
+
+    function closeCommDrillModal() {
+      commDrillModal.classList.remove('open');
+    }
+
+    function renderCommDrillModal() {
+      if (!latestData) return;
+      const allCommOrders = (latestData.orders || []).filter(
+        (o) => o.order_status !== 'cancelled' && Number(o.referrer_commission_baht || 0) > 0 && !o.self_referral_blocked
+      );
+      const cntPend = allCommOrders.filter((o) => o.commission_status === 'pending').length;
+      const cntApp = allCommOrders.filter((o) => o.commission_status === 'approved').length;
+      const cntPaid = allCommOrders.filter((o) => o.commission_status === 'paid').length;
+
+      document.getElementById('cdTabPending').textContent = `🟡 รออนุมัติ (${cntPend})`;
+      document.getElementById('cdTabApproved').textContent = `🟢 พร้อมโอน (${cntApp})`;
+      document.getElementById('cdTabPaid').textContent = `🔵 โอนจ่ายแล้ว (${cntPaid})`;
+      document.querySelectorAll('#commDrillTabs [data-cd-tab]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cdTab === currentCommDrillTab);
+      });
+
+      const titleMap = {
+        pending: ['🟡 ค่าแนะนำรออนุมัติ (รอจัดส่งสำเร็จ)', 'เช็กออเดอร์แล้วกด "✓ ส่งสำเร็จ & อนุมัติค่าคอม" ได้ทันทีในหน้านี้'],
+        approved: ['🟢 ค่าแนะนำอนุมัติแล้ว (พร้อมโอนให้ผู้แนะนำ)', 'เช็กบัญชีธนาคาร/พร้อมเพย์ แล้วกด "💸 โอนจ่ายแล้ว" ได้ทันที'],
+        paid: ['🔵 ประวัติค่าแนะนำที่โอนจ่ายเรียบร้อยแล้ว', 'รายการที่ปิดรอบโอนค่าแนะนำให้ผู้แนะนำครบถ้วนแล้ว']
+      };
+      const [tHead, tSub] = titleMap[currentCommDrillTab] || titleMap.pending;
+      document.getElementById('commDrillTitle').textContent = tHead;
+      document.getElementById('commDrillSub').textContent = tSub;
+
+      const memberByCode = {};
+      (latestData.leaderboard || []).forEach((r) => { memberByCode[r.code] = r; });
+
+      const q = (document.getElementById('commDrillSearch')?.value || '').trim().toLowerCase();
+      const rows = allCommOrders.filter((o) => {
+        if (o.commission_status !== currentCommDrillTab) return false;
+        if (!q) return true;
+        const refInfo = memberByCode[o.referral_code] || {};
+        const hay = [o.order_id, o.referral_code, o.referrer_name, o.customer_name, o.customer_phone, o.package_name, refInfo.bankName, refInfo.bankAccountNumber].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = document.getElementById('commDrillBody');
+      const tfoot = document.getElementById('commDrillFoot');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">ไม่มีรายการค่าแนะนำในสถานะนี้ครับ</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        return;
+      }
+
+      let sumComm = 0, sumBottles = 0;
+      tbody.innerHTML = rows.map((o) => {
+        const comm = Number(o.referrer_commission_baht || 0);
+        sumComm += comm;
+        sumBottles += Number(o.bottles || 0);
+        const ref = memberByCode[o.referral_code] || {};
+        const bankHtml = ref.bankName
+          ? `<div style="font-size:0.72rem; color:var(--ink-700); margin-top:3px;">🏦 ${esc(ref.bankName)} • <strong>${esc(ref.bankAccountNumber || '-')}</strong></div>`
+          : `<div style="font-size:0.71rem; color:#b45309; margin-top:3px;">⚠️ ยังไม่ผูกบัญชีธนาคาร</div>`;
+        const kycPill = ref.kycStatus === 'verified'
+          ? '<span class="badge b-delivered" style="font-size:0.66rem; margin-left:4px;">✓ KYC</span>'
+          : '<span class="badge b-pending" style="font-size:0.66rem; margin-left:4px;">รอ KYC</span>';
+
+        let actionHtml = '';
+        if (currentCommDrillTab === 'pending') {
+          actionHtml = `
+            <button type="button" class="btn btn-xs btn-approve" data-cd-action="approve_delivery" data-cd-order="${esc(o.order_id)}">✓ ส่งสำเร็จ & อนุมัติ</button>
+            <button type="button" class="btn btn-xs btn-ship" data-cd-ship="${esc(o.order_id)}">🚚 พัสดุ</button>
+          `;
+        } else if (currentCommDrillTab === 'approved') {
+          actionHtml = `
+            <button type="button" class="btn btn-xs btn-paid" data-cd-action="mark_paid" data-cd-order="${esc(o.order_id)}">💸 ยืนยันโอนแล้ว</button>
+          `;
+        } else {
+          actionHtml = `
+            <span class="badge b-paid">✓ ปิดรอบแล้ว</span>
+            <button type="button" class="btn btn-xs btn-receipt" data-cd-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ</button>
+          `;
+        }
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">
+              <strong>${esc(o.order_id)}</strong>
+              <div style="font-size:0.71rem; color:var(--ink-500);">${esc(o.created_at)}</div>
+            </td>
+            <td>
+              <span class="code-tag">${esc(o.referral_code)}</span> ${kycPill}
+              <div style="font-size:0.8rem; font-weight:700; color:var(--green-950); margin-top:2px;">${esc(o.referrer_name || ref.name || '-')}</div>
+              ${bankHtml}
+            </td>
+            <td>
+              <strong>${esc(o.customer_name)}</strong> <span style="font-size:0.74rem; color:var(--ink-500);">(${esc(o.customer_phone)})</span>
+              <div style="font-size:0.73rem; color:var(--ink-500);">${esc(o.package_name)} (${o.bottles} ขวด)</div>
+            </td>
+            <td style="white-space:nowrap;">
+              ${orderStatusBadge(o.order_status)}
+              ${o.tracking_number ? `<div style="font-size:0.7rem; color:var(--ink-500); margin-top:3px;">${esc(o.shipping_carrier || '')} ${esc(o.tracking_number)}</div>` : ''}
+            </td>
+            <td style="white-space:nowrap;">
+              <strong style="font-size:1rem; color:${currentCommDrillTab === 'approved' ? 'var(--green-700)' : (currentCommDrillTab === 'paid' ? 'var(--blue-600)' : 'var(--gold-600)')};">${fmtBaht(comm)}</strong>
+            </td>
+            <td style="white-space:nowrap;">
+              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">${actionHtml}</div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2">รวมทั้งหมด (${rows.length} รายการ)</td>
+            <td colspan="2">รวม ${sumBottles} ขวด</td>
+            <td>${fmtBaht(sumComm)}</td>
+            <td></td>
+          </tr>
+        `;
+      }
+    }
+
+    document.getElementById('commPipelineGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('button[data-comm-drill]');
+      if (card) openCommDrillModal(card.dataset.commDrill);
+    });
+    document.getElementById('commDrillTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('button[data-cd-tab]');
+      if (!tab) return;
+      currentCommDrillTab = tab.dataset.cdTab;
+      renderCommDrillModal();
+    });
+    document.getElementById('commDrillSearch').addEventListener('input', renderCommDrillModal);
+    document.getElementById('closeCommDrillBtn').addEventListener('click', closeCommDrillModal);
+    document.getElementById('cancelCommDrillBtn').addEventListener('click', closeCommDrillModal);
+    commDrillModal.addEventListener('click', (e) => { if (e.target === commDrillModal) closeCommDrillModal(); });
+    document.getElementById('jumpBonusPanelBtn').addEventListener('click', () => {
+      const filterTarget = currentCommDrillTab;
+      closeCommDrillModal();
+      const pill = document.querySelector(`#payoutStatusFilters button[data-payout-filter="${filterTarget}"]`);
+      if (pill) pill.click();
+      document.getElementById('bonusPayoutPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('commDrillBody').addEventListener('click', async (e) => {
+      const actBtn = e.target.closest('button[data-cd-action]');
+      if (actBtn) {
+        const oid = actBtn.dataset.cdOrder;
+        const action = actBtn.dataset.cdAction;
+        let ok = false;
+        if (useStaticDemo && window.SynergyDemoStore) {
+          const r = window.SynergyDemoStore.updateOrder(oid, action);
+          ok = Boolean(r && r.ok);
+        } else {
+          const r = await fetch(`/api/orders/${encodeURIComponent(oid)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action })
+          });
+          const j = await r.json().catch(() => ({}));
+          ok = Boolean(r.ok && j.ok);
+        }
+        if (ok) {
+          showToast(action === 'approve_delivery'
+            ? `✓ อนุมัติจัดส่ง & ปลดล็อกค่าแนะนำบิล ${oid} พร้อมโอนแล้ว!`
+            : `💸 บันทึกโอนจ่ายค่าแนะนำบิล ${oid} เรียบร้อยแล้ว!`);
+          await loadReport();
+        }
+        return;
+      }
+      const shipBtn = e.target.closest('button[data-cd-ship]');
+      if (shipBtn) { closeCommDrillModal(); openShippingModal(shipBtn.dataset.cdShip); return; }
+      const rcBtn = e.target.closest('button[data-cd-receipt]');
+      if (rcBtn) { closeCommDrillModal(); openReceiptModal(rcBtn.dataset.cdReceipt); }
     });
 
     checkAuthOnLoad();
