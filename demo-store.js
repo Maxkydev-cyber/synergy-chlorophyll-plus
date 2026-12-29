@@ -130,6 +130,18 @@ window.SynergyDemoStore = (function () {
         excelImport: true
       }
     },
+    payment: {
+      enableCod: true,
+      enableTransfer: true,
+      bankName: 'ธนาคารกสิกรไทย (KBANK)',
+      bankAccountName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
+      bankAccountNumber: '0982445671',
+      promptpayId: '0891234567',
+      promptpayName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
+      customQrImage: '',
+      requireSlip: true,
+      paymentNote: 'โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.'
+    },
     categories: [
       'คลอโรฟิลล์ & ดีท็อกซ์',
       'ชุดเซตสุดคุ้ม & ของขวัญ',
@@ -166,6 +178,10 @@ window.SynergyDemoStore = (function () {
               ...DEFAULT_SETTINGS.theme.features,
               ...(parsed.theme && parsed.theme.features ? parsed.theme.features : {})
             }
+          },
+          payment: {
+            ...DEFAULT_SETTINGS.payment,
+            ...(parsed.payment && typeof parsed.payment === 'object' ? parsed.payment : {})
           },
           categories: cats,
           packages: (Array.isArray(parsed.packages) && parsed.packages.length >= 1)
@@ -237,6 +253,11 @@ window.SynergyDemoStore = (function () {
           ...((cur.theme && cur.theme.features) || {}),
           ...((next.theme && next.theme.features) || {})
         }
+      },
+      payment: {
+        ...DEFAULT_SETTINGS.payment,
+        ...(cur.payment || {}),
+        ...(next.payment && typeof next.payment === 'object' ? next.payment : {})
       },
       categories: cats,
       discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
@@ -462,6 +483,10 @@ window.SynergyDemoStore = (function () {
       voucher_code_used: voucherCode,
       points_discount_baht: pointsDiscount,
       member_phone_digits: memberOwnerDigits,
+      payment_slip_data: String(payload.paymentSlipData || '').startsWith('data:image/') ? String(payload.paymentSlipData).slice(0, 900000) : '',
+      payment_slip_name: String(payload.paymentSlipName || '').trim().slice(0, 120),
+      payment_verified: 0,
+      payment_verified_at: '',
       created_at: createdAt
     });
     save(db);
@@ -488,6 +513,8 @@ window.SynergyDemoStore = (function () {
       pointsDiscountBaht: pointsDiscount,
       memberPhoneDigits: memberOwnerDigits,
       memberName: ownerMember ? ownerMember.name : null,
+      hasPaymentSlip: Boolean(String(payload.paymentSlipData || '').startsWith('data:image/')),
+      paymentSlipName: String(payload.paymentSlipName || '').trim().slice(0, 120),
       createdAt
     };
   }
@@ -622,7 +649,10 @@ window.SynergyDemoStore = (function () {
     const db = load();
     const row = db.orders.find((o) => o.order_id === orderId);
     if (!row) return { ok: false, error: 'ไม่พบออเดอร์' };
-    if (action === 'update_shipping') {
+    if (action === 'verify_payment') {
+      row.payment_verified = 1;
+      row.payment_verified_at = nowStr();
+    } else if (action === 'update_shipping') {
       row.shipping_carrier = String(extra.shippingCarrier || '').trim();
       row.tracking_number = String(extra.trackingNumber || '').trim();
       row.tracking_url = String(extra.trackingUrl || '').trim();
@@ -657,6 +687,8 @@ window.SynergyDemoStore = (function () {
       shippingCarrier: row.shipping_carrier || '',
       trackingNumber: row.tracking_number || '',
       trackingUrl: row.tracking_url || '',
+      paymentVerified: Boolean(row.payment_verified),
+      paymentVerifiedAt: row.payment_verified_at || '',
       pointsCredited
     };
   }
