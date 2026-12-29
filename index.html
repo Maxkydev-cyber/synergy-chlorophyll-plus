@@ -2416,7 +2416,7 @@
         <a href="#problem">เช็กสมดุลร่างกาย</a>
         <a href="#benefits">7 ประโยชน์</a>
         <a href="#ingredients">ส่วนประกอบ</a>
-        <a href="member.html" style="color:var(--green-800); font-weight:700;">👤 สมาชิก / เช็กพัสดุ</a>
+        <a href="member.html" id="navMemberLink" style="color:var(--green-800); font-weight:700;">👤 สมาชิก / เช็กพัสดุ</a>
       </nav>
       <div class="nav-cta-group">
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavDrawer">☰ เมนู</button>
@@ -2425,7 +2425,7 @@
       </div>
     </div>
     <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-label="เมนูมือถือ">
-      <a href="member.html" style="background:var(--green-900); color:#fff;">👤 เข้าสู่ระบบสมาชิก (เช็กพัสดุ • ค่าคอม • KYC)</a>
+      <a href="member.html" id="mobileMemberLink" style="background:var(--green-900); color:#fff;">👤 เข้าสู่ระบบสมาชิก (เช็กพัสดุ • ค่าคอม • KYC)</a>
       <a href="#referral">🎁 แนะนำเพื่อนรับรายได้</a>
       <a href="#problem">🩺 เช็กสมดุลร่างกาย</a>
       <a href="#benefits">🌿 7 คุณประโยชน์</a>
@@ -3185,6 +3185,15 @@
           <form id="orderForm" class="form-grid" novalidate>
             <input type="hidden" id="pkgInput" name="package" value="ชุดดูแลต่อเนื่อง (ยอดนิยม) — 2 ขวด (1,460 มล.)" />
             <input type="hidden" id="bottlesInput" name="bottles" value="2" />
+
+            <!-- Active Logged-In Member Auto-Bind Banner -->
+            <div id="memberOrderBindingBanner" style="display:none; background:linear-gradient(135deg,#e7f7ed,#f4fbf7); border:1.5px solid #2c8a56; border-radius:14px; padding:12px 15px; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:0.84rem; color:#0b3b22;">
+              <div style="min-width:0; flex:1 1 220px;">
+                <strong id="memberOrderBindingTitle" style="display:block; font-family:'Prompt',sans-serif; font-size:0.9rem; color:#0a4225;">✓ กำลังสั่งซื้อในนามสมาชิก</strong>
+                <span id="memberOrderBindingSub" style="display:block; color:#2b5940; font-size:0.78rem;">ระบบดึงข้อมูลของคุณให้อัตโนมัติ ออเดอร์และแต้ม S-Stamp จะบันทึกเข้าบัญชีทันที</span>
+              </div>
+              <a href="member.html#orders" class="btn btn-secondary btn-sm" style="white-space:nowrap; font-size:0.78rem; padding:6px 12px;">👤 ดูบัญชีสมาชิก →</a>
+            </div>
 
             <!-- Coupon / Referral Code Input -->
             <div class="field">
@@ -4049,9 +4058,10 @@
 
       const lines = [
         `เลขที่คำสั่งซื้อ: ${orderId}`,
+        loggedInMember ? `บัญชีผู้สั่งซื้อ (บันทึกประวัติ & แต้ม): ${loggedInMember.name} (${loggedInMember.phoneDigits})` : '',
         `สินค้า: ${payload.product}`,
         `แพ็กเกจ: ${payload.package}`,
-        `ผู้รับ: ${payload.customerName} (${payload.customerPhone})`,
+        `ผู้รับพัสดุ: ${payload.customerName} (${payload.customerPhone})`,
         `ที่อยู่จัดส่ง: ${payload.customerAddress}`,
         `วิธีชำระเงิน: ${payload.paymentMethod}`,
         selfReferralBlocked
@@ -4072,6 +4082,19 @@
       ].filter(Boolean);
 
       orderReceipt.textContent = lines.join('\n');
+      if (loggedInMember) {
+        try {
+          localStorage.setItem(`synergy_member_last_address_${loggedInMember.phoneDigits}`, address);
+        } catch { /* ignore */ }
+      }
+      const goPortalBtn = document.getElementById('goMemberPortalBtn');
+      if (goPortalBtn) {
+        if (loggedInMember) {
+          goPortalBtn.textContent = `👤 ดูบิล & ประวัติออเดอร์ของ ${loggedInMember.name} →`;
+        } else {
+          goPortalBtn.textContent = '👤 ดูสถานะออเดอร์ & หน้าสมาชิก →';
+        }
+      }
       confirmModal.classList.add('open');
       copyOrderBtn.textContent = 'คัดลอกสรุปออเดอร์';
       if (selfReferralBlocked) {
@@ -4089,6 +4112,11 @@
     });
 
     document.getElementById('goMemberPortalBtn').addEventListener('click', () => {
+      if (loggedInMember) {
+        const target = new URL('member.html#orders', window.location.href);
+        window.location.href = target.toString();
+        return;
+      }
       const target = new URL('member.html', window.location.href);
       if (lastCustomerInfo.phone) target.searchParams.set('phone', lastCustomerInfo.phone);
       if (lastCustomerInfo.name) target.searchParams.set('name', lastCustomerInfo.name);
@@ -4347,11 +4375,105 @@
       });
     }
 
+    // --- Detect Active Logged-In Member & Auto-Fill Order Form + Upline Referrer ---
+    let loggedInMember = null;
+
+    async function detectLoggedInMember() {
+      let data = null;
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/member/me', { cache: 'no-store' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.ok) data = json;
+          }
+        } catch { /* fallback to static demo */ }
+      }
+      if (!data && window.SynergyDemoStore) {
+        data = window.SynergyDemoStore.getMemberMe();
+      }
+      if (!data || !data.authenticated || !data.member) return;
+
+      loggedInMember = data.member;
+      const memberOrders = Array.isArray(data.myOrders) ? data.myOrders : [];
+      const cleanDigits = String(loggedInMember.phoneDigits || loggedInMember.phone || '').replace(/\D+/g, '');
+
+      // 1. Update Navbar & Mobile Drawer to show logged-in member identity
+      const navMemberLink = document.getElementById('navMemberLink');
+      if (navMemberLink) {
+        navMemberLink.textContent = `👤 ${loggedInMember.name} (บัญชีของฉัน)`;
+        navMemberLink.style.background = '#e7f7ed';
+        navMemberLink.style.padding = '5px 12px';
+        navMemberLink.style.borderRadius = '999px';
+        navMemberLink.style.border = '1px solid rgba(25,116,69,0.28)';
+      }
+      const mobileMemberLink = document.getElementById('mobileMemberLink');
+      if (mobileMemberLink) {
+        mobileMemberLink.textContent = `👤 บัญชีของ ${loggedInMember.name} (ดูออเดอร์ • แต้ม • ค่าคอม)`;
+      }
+
+      // 2. Auto-fill Customer Name, Phone, and Latest Address in Order Form
+      const nameInput = document.getElementById('customerName');
+      const phoneInput = document.getElementById('customerPhone');
+      const addrInput = document.getElementById('customerAddress');
+      if (nameInput && !nameInput.value.trim()) nameInput.value = loggedInMember.name || '';
+      if (phoneInput && !phoneInput.value.trim()) phoneInput.value = cleanDigits;
+
+      let savedAddr = '';
+      const latestOrderWithAddr = memberOrders.find((o) => o && o.customer_address && String(o.customer_address).trim());
+      if (latestOrderWithAddr) {
+        savedAddr = String(latestOrderWithAddr.customer_address).trim();
+      } else {
+        try {
+          savedAddr = localStorage.getItem(`synergy_member_last_address_${cleanDigits}`) || '';
+        } catch { /* ignore */ }
+      }
+      if (addrInput && !addrInput.value.trim() && savedAddr) {
+        addrInput.value = savedAddr;
+      }
+
+      // 3. Preserve Upline Referrer so member's sponsor earns commission on repeat orders (and avoid accidental self-ref)
+      const myOwnCode = String(loggedInMember.referralCode || '').trim().toUpperCase();
+      let uplineNote = '';
+      if (activeReferral && String(activeReferral.code || '').trim().toUpperCase() === myOwnCode) {
+        activeReferral = null;
+        try { localStorage.removeItem(REFERRAL_CONFIG.storageKey); } catch { /* ignore */ }
+      }
+      if (!activeReferral) {
+        const sponsorOrder = memberOrders.find(
+          (o) => o && o.referral_code && !o.self_referral_blocked && String(o.referral_code).trim().toUpperCase() !== myOwnCode
+        );
+        if (sponsorOrder) {
+          saveReferral({
+            code: String(sponsorOrder.referral_code).trim().toUpperCase(),
+            owner: sponsorOrder.referrer_name || 'ผู้แนะนำของคุณ',
+            savedAt: Date.now()
+          });
+          uplineNote = ` • ผูกสิทธิ์ผู้แนะนำเดิม (${sponsorOrder.referral_code}) อัตโนมัติ`;
+        }
+      }
+
+      // 4. Show Green Member Auto-Bind Banner inside Order Form
+      const bindBanner = document.getElementById('memberOrderBindingBanner');
+      const bindTitle = document.getElementById('memberOrderBindingTitle');
+      const bindSub = document.getElementById('memberOrderBindingSub');
+      if (bindBanner && bindTitle && bindSub) {
+        bindTitle.textContent = `✓ กำลังสั่งซื้อในนามสมาชิก: ${loggedInMember.name} (${cleanDigits})`;
+        bindSub.textContent = `ดึงชื่อ-เบอร์โทร${savedAddr ? 'และที่อยู่ล่าสุด' : ''}ให้อัตโนมัติ • บิลและแต้ม S-Stamp จะบันทึกเข้าบัญชี "${loggedInMember.name}" โดยตรง (แม้เปลี่ยนชื่อ/เบอร์ผู้รับส่งให้คนอื่น ประวัติก็ยังอยู่ในบัญชีคุณครับ)${uplineNote}`;
+        bindBanner.style.display = 'flex';
+      }
+
+      // 5. Refresh Referral UI & Catalog prices if sponsor code changed
+      if (liveProductSettings) renderStoreCatalogGrid();
+      else syncReferralUI();
+    }
+
     // --- Init ---
     loadSavedReferral();
     renderGeneratedRef(false);
     syncReferralUI();
     loadLiveProductSettings();
+    detectLoggedInMember();
     const initVoucherParam = new URLSearchParams(window.location.search).get('voucher');
     if (initVoucherParam && initVoucherParam.trim()) {
       validateAndApplyPointsVoucher(initVoucherParam.trim(), true);
