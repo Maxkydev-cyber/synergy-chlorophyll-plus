@@ -109,11 +109,27 @@ window.SynergyDemoStore = (function () {
     return { ok: true, authenticated: false, username: null };
   }
   const DEFAULT_SETTINGS = {
+    storeId: 'default',
     productName: 'Synergy Health & Wellness Store',
     productSubtitle: 'คลอโรฟิลล์ พลัส และผลิตภัณฑ์ดูแลสุขภาพมาตรฐาน USA',
     topBarNote: 'ผลิตจากโรงงาน Synergy สหรัฐอเมริกา • อย. 10-3-03142-1-0023',
     discountPerBottle: 100,
     commissionPerBottle: 100,
+    theme: {
+      themeId: 'health',
+      customPrimaryHex: '',
+      brandName: 'Chlorophyll Plus',
+      brandTagline: 'Synergy Health & Wellness Store',
+      brandLogoEmoji: '🌿',
+      brandLogoUrl: '',
+      contactPhone: '089-999-8888',
+      contactLine: '@synergyofficial',
+      features: {
+        affiliate: true,
+        loyalty: true,
+        excelImport: true
+      }
+    },
     categories: [
       'คลอโรฟิลล์ & ดีท็อกซ์',
       'ชุดเซตสุดคุ้ม & ของขวัญ',
@@ -143,6 +159,14 @@ window.SynergyDemoStore = (function () {
         return {
           ...DEFAULT_SETTINGS,
           ...parsed,
+          theme: {
+            ...DEFAULT_SETTINGS.theme,
+            ...(parsed.theme && typeof parsed.theme === 'object' ? parsed.theme : {}),
+            features: {
+              ...DEFAULT_SETTINGS.theme.features,
+              ...(parsed.theme && parsed.theme.features ? parsed.theme.features : {})
+            }
+          },
           categories: cats,
           packages: (Array.isArray(parsed.packages) && parsed.packages.length >= 1)
             ? parsed.packages.map((p, idx) => ({
@@ -204,6 +228,16 @@ window.SynergyDemoStore = (function () {
     const merged = {
       ...cur,
       ...next,
+      theme: {
+        ...DEFAULT_SETTINGS.theme,
+        ...(cur.theme || {}),
+        ...(next.theme && typeof next.theme === 'object' ? next.theme : {}),
+        features: {
+          ...DEFAULT_SETTINGS.theme.features,
+          ...((cur.theme && cur.theme.features) || {}),
+          ...((next.theme && next.theme.features) || {})
+        }
+      },
       categories: cats,
       discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
       commissionPerBottle: Math.max(0, Number(next.commissionPerBottle ?? 100) || 0),
