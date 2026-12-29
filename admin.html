@@ -7322,9 +7322,10 @@
         ok = Boolean(r.ok && j.ok);
       }
       if (ok) {
+        const verifiedId = currentSlipOrderId;
         closeSlipVerifyModal();
         await loadReport();
-        showToast(`✓ ยืนยันยอดโอนจากสลิปออเดอร์ ${currentSlipOrderId} เรียบร้อยแล้ว!`);
+        showToast(`✓ ยืนยันยอดโอนจากสลิปออเดอร์ ${verifiedId} เรียบร้อยแล้ว!`);
       }
     });
 
