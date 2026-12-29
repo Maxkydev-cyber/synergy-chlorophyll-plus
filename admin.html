@@ -4905,18 +4905,20 @@
 
       document.getElementById('salesPeriodColHead').textContent = currentSalesPeriod === 'monthly' ? 'เดือน' : 'วันที่';
 
-      // Build chart series
+      // Build chart series accurately respecting Date-to-Date filter
       const byPeriod = {};
       rows.forEach((r) => { byPeriod[r.period] = r; });
       const chartSeries = [];
-      if (hasRange && rows.length > 0) {
-        [...rows].reverse().slice(-14).forEach((r) => {
-          chartSeries.push({
-            label: formatThaiPeriod(r.period, currentSalesPeriod),
-            netBaht: r.netBaht,
-            orders: r.orders
+      if (hasRange) {
+        if (rows.length > 0) {
+          [...rows].reverse().slice(-14).forEach((r) => {
+            chartSeries.push({
+              label: formatThaiPeriod(r.period, currentSalesPeriod),
+              netBaht: r.netBaht,
+              orders: r.orders
+            });
           });
-        });
+        }
       } else {
         const baseDate = s.todayDate ? new Date(`${s.todayDate}T12:00:00`) : new Date();
         if (currentSalesPeriod === 'daily') {
@@ -4944,20 +4946,34 @@
       }
 
       const maxVal = Math.max(1, ...chartSeries.map((c) => c.netBaht));
+      const rangeText = hasRange
+        ? (dateFrom && dateFrom === dateTo
+            ? `วันที่ ${formatThaiPeriod(dateFrom, 'daily')}`
+            : `ช่วง ${dateFrom ? formatThaiPeriod(dateFrom, 'daily') : 'เริ่มต้น'} ถึง ${dateTo ? formatThaiPeriod(dateTo, 'daily') : 'ปัจจุบัน'}`)
+        : '';
       document.getElementById('salesChartBars').innerHTML = chartSeries.length
         ? chartSeries.map((c) => {
-            const pct = c.netBaht > 0 ? Math.max(12, Math.round((c.netBaht / maxVal) * 100)) : 4;
+            const pct = c.netBaht > 0 ? Math.max(14, Math.round((c.netBaht / maxVal) * 100)) : 4;
             return `
               <div class="chart-bar-col" title="${esc(c.label)}: ${fmtBaht(c.netBaht)} (${c.orders} ออเดอร์)">
                 <div class="chart-bar-val">${c.netBaht > 0 ? fmtBaht(c.netBaht) : '฿0'}</div>
-                <div class="chart-bar-track">
+                <div class="chart-bar-track" style="background:#f1f5f3; border:1px solid #e2ebe5;">
                   <div class="chart-bar-fill ${c.netBaht === 0 ? 'zero' : ''}" style="height:${pct}%;"></div>
                 </div>
                 <div class="chart-bar-lbl">${esc(c.label)}</div>
               </div>
             `;
           }).join('')
-        : '<div style="width:100%; text-align:center; color:var(--ink-500); font-size:0.86rem; align-self:center;">ไม่พบยอดขายในช่วงวันที่ที่เลือก</div>';
+        : `<div style="width:100%; text-align:center; padding:26px 14px; color:var(--ink-500); font-size:0.88rem; align-self:center;">
+            <div style="font-size:1.4rem; margin-bottom:6px;">📅</div>
+            <strong style="color:var(--green-950); display:block; margin-bottom:4px;">ยังไม่มียอดขายใน${esc(rangeText || 'ช่วงวันที่ที่เลือก')} (฿0)</strong>
+            <div style="margin-bottom:10px; font-size:0.8rem;">ลองสลับดูช่วง 7 วันล่าสุด หรือเดือนนี้เพื่อดูกราฟยอดขายจริงครับ</div>
+            <div style="display:inline-flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="preset-pill" onclick="document.querySelector('#salesDatePresets [data-preset=\\'7d\\']')?.click()">📊 ดู 7 วันล่าสุด</button>
+              <button type="button" class="preset-pill" onclick="document.querySelector('#salesDatePresets [data-preset=\\'month\\']')?.click()">🗓️ ดูเดือนนี้</button>
+              <button type="button" class="preset-pill clear-btn" onclick="document.querySelector('#salesDatePresets [data-preset=\\'clear\\']')?.click()">ดูทั้งหมด</button>
+            </div>
+          </div>`;
 
       const topStrip = document.getElementById('salesTopSummary');
       const tbody = document.getElementById('salesSummaryBody');
@@ -7176,7 +7192,7 @@
       lastAdminActivityMark = 0;
       resetAdminIdleTimer();
       const hashView = (window.location.hash || '').replace(/^#/, '');
-      if (['orders', 'referrers', 'stock', 'points', 'dashboard'].includes(hashView)) {
+      if (['orders', 'payments', 'referrers', 'stock', 'points', 'dashboard'].includes(hashView)) {
         switchAdminView(hashView, false);
       } else {
         switchAdminView('dashboard', false);
