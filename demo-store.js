@@ -11,6 +11,8 @@ window.SynergyDemoStore = (function () {
   const STAMP_TARGET = 10;
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
+  const ADMIN_SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes Admin idle timeout
+  const MEMBER_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours Member session timeout
   const AUTH_SALT = 'synergy-pabop-2026';
   const ADMIN_USER = 'admin';
   const ADMIN_HASH = 'bc7c3e8c18782d241a3825fa7197ba92c597b619e150c354c0fc39e6b01935cc';
@@ -34,6 +36,37 @@ window.SynergyDemoStore = (function () {
     return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  function setMemberSession(digits) {
+    try {
+      sessionStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify({
+        phoneDigits: digits,
+        expiresAt: Date.now() + MEMBER_SESSION_TTL_MS
+      }));
+    } catch { /* ignore */ }
+  }
+
+  function getMemberSessionDigits() {
+    try {
+      const raw = sessionStorage.getItem(MEMBER_SESSION_KEY);
+      if (!raw) return null;
+      if (raw.startsWith('{')) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.phoneDigits) return null;
+        if (parsed.expiresAt && Date.now() > Number(parsed.expiresAt)) {
+          sessionStorage.removeItem(MEMBER_SESSION_KEY);
+          return null;
+        }
+        // Sliding expiration on activity
+        setMemberSession(parsed.phoneDigits);
+        return parsed.phoneDigits;
+      }
+      // Backward compatibility for plain phoneDigits string
+      setMemberSession(raw);
+      return raw;
+    } catch { /* ignore */ }
+    return null;
+  }
+
   async function login(username, password) {
     const u = String(username || '').trim();
     const p = String(password || '');
@@ -41,9 +74,14 @@ window.SynergyDemoStore = (function () {
     const hash = await sha256Hex(`${AUTH_SALT}:${p}`);
     if (hash !== ADMIN_HASH) return { ok: false, error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' };
     try {
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ username: u, loggedInAt: Date.now() }));
+      const now = Date.now();
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        username: u,
+        loggedInAt: now,
+        expiresAt: now + ADMIN_SESSION_TTL_MS
+      }));
     } catch { /* ignore */ }
-    return { ok: true, authenticated: true, username: u };
+    return { ok: true, authenticated: true, username: u, sessionTimeoutMinutes: 30 };
   }
 
   function logout() {
@@ -57,7 +95,14 @@ window.SynergyDemoStore = (function () {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.username === ADMIN_USER) {
-          return { ok: true, authenticated: true, username: parsed.username };
+          if (parsed.expiresAt && Date.now() > Number(parsed.expiresAt)) {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            return { ok: true, authenticated: false, username: null, expired: true };
+          }
+          // Sliding expiration on active check
+          parsed.expiresAt = Date.now() + ADMIN_SESSION_TTL_MS;
+          sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(parsed));
+          return { ok: true, authenticated: true, username: parsed.username, sessionTimeoutMinutes: 30 };
         }
       }
     } catch { /* ignore */ }
@@ -489,8 +534,7 @@ window.SynergyDemoStore = (function () {
   }
 
   function memberRedeemPoints(pointsCost, customTitle) {
-    let digits = null;
-    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    const digits = getMemberSessionDigits();
     if (!digits) return { ok: false, error: 'กรุณาเข้าสู่ระบบสมาชิกก่อนแลกแต้มครับ' };
     const pts = Math.round(Number(pointsCost) || 0);
     if (pts < 200 || pts % POINTS_PER_BAHT !== 0) {
@@ -826,7 +870,7 @@ window.SynergyDemoStore = (function () {
       bank_name: '', bank_account_name: '', bank_account_number: '', promptpay: '', created_at: ts, updated_at: ts
     });
     save(db);
-    try { sessionStorage.setItem(MEMBER_SESSION_KEY, digits); } catch { /* ignore */ }
+    setMemberSession(digits);
     return { ok: true, authenticated: true, phone, name: cleanName, referralCode: refCode };
   }
 
@@ -839,7 +883,7 @@ window.SynergyDemoStore = (function () {
     if (!m || m.password_hash !== hash) {
       return { ok: false, error: 'เบอร์โทรศัพท์หรือรหัสผ่านไม่ถูกต้อง' };
     }
-    try { sessionStorage.setItem(MEMBER_SESSION_KEY, digits); } catch { /* ignore */ }
+    setMemberSession(digits);
     return { ok: true, authenticated: true, phone: m.phone_display, name: m.name, referralCode: m.referral_code };
   }
 
@@ -849,8 +893,7 @@ window.SynergyDemoStore = (function () {
   }
 
   function memberSaveKycBank(payload) {
-    let digits = null;
-    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    const digits = getMemberSessionDigits();
     if (!digits) return { ok: false, error: 'กรุณาเข้าสู่ระบบสมาชิกก่อนครับ' };
     const db = load();
     const m = (db.members || []).find((x) => x.phone_digits === digits);
@@ -956,7 +999,7 @@ window.SynergyDemoStore = (function () {
       m.password_hash = await sha256Hex(`${AUTH_SALT}:${payload.newPassword}`);
       passwordReset = true;
       try {
-        if (sessionStorage.getItem(MEMBER_SESSION_KEY) === digits) {
+        if (getMemberSessionDigits() === digits) {
           sessionStorage.removeItem(MEMBER_SESSION_KEY);
         }
       } catch { /* ignore */ }
@@ -977,8 +1020,7 @@ window.SynergyDemoStore = (function () {
   }
 
   function getMemberMe() {
-    let digits = null;
-    try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
+    const digits = getMemberSessionDigits();
     if (!digits) return { ok: true, authenticated: false };
     const db = ensurePointsSeeded(load());
     const m = (db.members || []).find((x) => x.phone_digits === digits);
