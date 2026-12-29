@@ -445,6 +445,125 @@
       font-weight: 700;
     }
 
+    /* Dynamic PromptPay QR & Slip Upload Checkout Panel */
+    .transfer-pay-panel {
+      display: none;
+      background: linear-gradient(180deg, #f3faf6 0%, #ffffff 100%);
+      border: 1.5px solid var(--green-600);
+      border-radius: 18px;
+      padding: 18px;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(13, 66, 39, 0.08);
+    }
+    .transfer-pay-panel.show {
+      display: grid;
+    }
+    .transfer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .transfer-amount-pill {
+      background: var(--green-900);
+      color: #ffe396;
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .transfer-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .qr-card-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .qr-card-wrap canvas {
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+      border-radius: 10px;
+      border: 1px solid #e2ece6;
+    }
+    .bank-info-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .bank-copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--green-50);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+    }
+    .bank-copy-row strong {
+      font-family: 'Prompt', monospace;
+      font-size: 0.96rem;
+      color: var(--green-950);
+      letter-spacing: 0.04em;
+    }
+    .slip-upload-zone {
+      background: #fffdf5;
+      border: 2px dashed rgba(184, 135, 40, 0.55);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .slip-upload-zone.has-slip {
+      background: #f0faf4;
+      border-color: var(--green-600);
+      border-style: solid;
+    }
+    .slip-preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+    .slip-preview-box.show {
+      display: flex;
+    }
+    .slip-preview-box img {
+      width: 68px;
+      height: 86px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .transfer-grid { grid-template-columns: 1fr; }
+    }
+
     /* Hero Section */
     .hero {
       position: relative;
@@ -3328,14 +3447,70 @@
             <div class="field">
               <label>ช่องทางชำระเงินที่สะดวก</label>
               <div class="payment-options">
-                <label class="pay-choice">
+                <label class="pay-choice" id="payChoiceCod">
                   <input type="radio" name="payment" value="เก็บเงินปลายทาง (COD)" checked />
                   เก็บเงินปลายทาง (COD)
                 </label>
-                <label class="pay-choice">
+                <label class="pay-choice" id="payChoiceTransfer">
                   <input type="radio" name="payment" value="โอนชำระผ่านธนาคาร / พร้อมเพย์" />
-                  โอนชำระ / พร้อมเพย์
+                  📲 โอนชำระ / พร้อมเพย์ QR
                 </label>
+              </div>
+            </div>
+
+            <!-- Dynamic PromptPay QR + Bank Details + Slip Upload Panel -->
+            <div class="transfer-pay-panel" id="transferPaymentPanel" aria-label="ข้อมูลการโอนเงินและสแกนพร้อมเพย์ QR">
+              <div class="transfer-head">
+                <div>
+                  <strong style="display:block; font-family:'Prompt',sans-serif; font-size:0.96rem; color:var(--green-950);">📲 สแกน PromptPay QR หรือโอนเข้าบัญชีร้านค้า</strong>
+                  <small id="transferPayNote" style="color:var(--ink-500); font-size:0.78rem;">โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.</small>
+                </div>
+                <span class="transfer-amount-pill" id="transferNetAmountPill">ยอดโอน ฿0.00</span>
+              </div>
+
+              <div class="transfer-grid">
+                <div class="qr-card-wrap">
+                  <canvas id="checkoutPromptpayCanvas"></canvas>
+                  <button type="button" class="btn btn-secondary btn-sm" id="downloadQrBtn" style="width:100%; border-radius:10px; font-size:0.8rem;">💾 บันทึก QR เพื่อสแกนในแอปธนาคาร</button>
+                </div>
+
+                <div class="bank-info-box">
+                  <div>
+                    <small style="color:var(--ink-500); display:block;">ธนาคารของร้านค้า</small>
+                    <strong id="storePayBankName" style="color:var(--green-950); font-size:0.92rem;">ธนาคารกสิกรไทย (KBANK)</strong>
+                    <div id="storePayAccountName" style="color:var(--ink-700); font-size:0.82rem; margin-top:2px;">บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)</div>
+                  </div>
+                  <div class="bank-copy-row">
+                    <div>
+                      <small style="display:block; font-size:0.72rem; color:var(--ink-500);">เลขที่บัญชีธนาคาร</small>
+                      <strong id="storePayAccountNumber">0982445671</strong>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="copyBankAccBtn" style="padding:5px 10px; font-size:0.76rem; border-radius:8px;">📋 คัดลอก</button>
+                  </div>
+                  <div class="bank-copy-row">
+                    <div>
+                      <small style="display:block; font-size:0.72rem; color:var(--ink-500);">พร้อมเพย์ (PromptPay ID)</small>
+                      <strong id="storePayPromptpayId">0891234567</strong>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="copyPromptpayBtn" style="padding:5px 10px; font-size:0.76rem; border-radius:8px;">📋 คัดลอก</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="slip-upload-zone" id="slipUploadZone">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                  <strong style="font-family:'Prompt',sans-serif; font-size:0.9rem; color:var(--green-950);">📎 แนบสลิปยืนยันการโอนเงิน <span id="slipReqStar" style="color:#c83a3a;">*</span></strong>
+                  <small style="color:var(--ink-500); font-size:0.76rem;">รองรับไฟล์รูป JPG / PNG / WebP</small>
+                </div>
+                <input type="file" id="paymentSlipInput" accept="image/*" style="background:#fff; padding:9px; border:1px solid var(--border); border-radius:10px; font-size:0.84rem;" />
+                <div class="slip-preview-box" id="slipPreviewBox">
+                  <img id="checkoutSlipThumb" src="" alt="ตัวอย่างสลิปโอนเงิน" class="zoomable" />
+                  <div style="flex:1; min-width:140px;">
+                    <strong id="checkoutSlipName" style="display:block; font-size:0.84rem; color:var(--green-900);">✓ แนบสลิปเรียบร้อยแล้ว</strong>
+                    <small style="color:var(--ink-500); font-size:0.76rem;">กดที่รูปเพื่อขยาย หรือกดยืนยันสั่งซื้อด้านล่างได้เลยครับ</small>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="removeSlipBtn" style="padding:5px 10px; font-size:0.76rem; border-radius:8px;">✕ ลบสลิป</button>
+                </div>
               </div>
             </div>
 
@@ -3415,6 +3590,7 @@
   <script src="demo-store.js"></script>
   <script src="theme-engine.js"></script>
   <script src="voucher-card.js"></script>
+  <script src="promptpay-qr.js"></script>
   <script>
     // =========================================================================
     // REFERRAL_CONFIG: ตั้งค่าส่วนลดคูปองเพื่อน ค่าแนะนำ และ Webhook หลังบ้านที่นี่
@@ -3442,9 +3618,83 @@
     let activeReferral = null; // { code: 'CHLO-XXXX', owner: 'คุณนัท', savedAt: timestamp }
     let activePointsVoucher = null; // { voucherCode: 'PTS-...', discountBaht: 50, title: '...' }
     let selectedBottles = 2;
+    let selectedProductPrice = 2200;
     let selectedProductDiscount = null;
     let selectedProductCommission = null;
     let selectedProductPoints = 500;
+    let uploadedSlipData = '';
+    let uploadedSlipName = '';
+
+    function getActivePaymentConfig() {
+      const def = {
+        enableCod: true,
+        enableTransfer: true,
+        requireSlip: true,
+        bankName: 'ธนาคารกสิกรไทย (KBANK)',
+        bankAccountName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
+        bankAccountNumber: '0982445671',
+        promptpayId: '0891234567',
+        promptpayName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
+        customQrImage: '',
+        paymentNote: 'โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.'
+      };
+      return (liveProductSettings && liveProductSettings.payment)
+        ? { ...def, ...liveProductSettings.payment }
+        : def;
+    }
+
+    function getCurrentCheckoutNetBaht() {
+      const gross = Math.max(0, Number(selectedProductPrice) || (selectedBottles * 1100));
+      const refDisc = activeReferral
+        ? (selectedProductDiscount !== null ? selectedProductDiscount : (selectedBottles * REFERRAL_CONFIG.discountPerBottle))
+        : 0;
+      const ptsDisc = activePointsVoucher ? Math.max(0, Number(activePointsVoucher.discountBaht) || 0) : 0;
+      return Math.max(0, gross - refDisc - ptsDisc);
+    }
+
+    function renderCheckoutPaymentPanel() {
+      const panel = document.getElementById('transferPaymentPanel');
+      if (!panel) return;
+      const payCfg = getActivePaymentConfig();
+      const codChoice = document.getElementById('payChoiceCod');
+      const trChoice = document.getElementById('payChoiceTransfer');
+      if (codChoice) codChoice.style.display = payCfg.enableCod === false ? 'none' : 'flex';
+      if (trChoice) trChoice.style.display = payCfg.enableTransfer === false ? 'none' : 'flex';
+
+      const checkedRadio = document.querySelector('#orderForm input[name="payment"]:checked');
+      if (checkedRadio && checkedRadio.closest('label')?.style.display === 'none') {
+        const firstVisible = document.querySelector('#orderForm .pay-choice:not([style*="display: none"]) input[name="payment"]');
+        if (firstVisible) firstVisible.checked = true;
+      }
+
+      const activeRadio = document.querySelector('#orderForm input[name="payment"]:checked');
+      const isTransfer = Boolean(activeRadio && activeRadio.value.includes('โอนชำระ'));
+      panel.classList.toggle('show', isTransfer && payCfg.enableTransfer !== false);
+      if (!isTransfer) return;
+
+      const netBaht = getCurrentCheckoutNetBaht();
+      const pill = document.getElementById('transferNetAmountPill');
+      if (pill) pill.textContent = `ยอดโอนสุทธิ ฿${netBaht.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      document.getElementById('storePayBankName').textContent = payCfg.bankName || 'ธนาคารกสิกรไทย (KBANK)';
+      document.getElementById('storePayAccountName').textContent = payCfg.bankAccountName || 'บัญชีร้านค้า';
+      document.getElementById('storePayAccountNumber').textContent = String(payCfg.bankAccountNumber || '-').replace(/\D+/g, '') || '-';
+      document.getElementById('storePayPromptpayId').textContent = String(payCfg.promptpayId || '-').replace(/\D+/g, '') || '-';
+      document.getElementById('transferPayNote').textContent = payCfg.paymentNote || '';
+      const reqStar = document.getElementById('slipReqStar');
+      if (reqStar) reqStar.textContent = payCfg.requireSlip !== false ? '* (จำเป็น)' : '(ไม่บังคับ)';
+
+      const canvas = document.getElementById('checkoutPromptpayCanvas');
+      if (canvas && window.SynergyPromptPay) {
+        window.SynergyPromptPay.renderPromptPayCard(canvas, {
+          promptpayId: payCfg.promptpayId,
+          amount: netBaht,
+          accountName: payCfg.promptpayName || payCfg.bankAccountName,
+          bankName: payCfg.bankName,
+          customQrImage: payCfg.customQrImage
+        });
+      }
+    }
 
     function trackReferralClickApi(code, owner, source = 'link') {
       if (!code) return;
@@ -3585,6 +3835,7 @@
         submitOrderBtn.textContent = ptsDisc > 0 ? `🛒 ยืนยันสั่งซื้อ (ใช้คูปองแต้มลด ฿${ptsDisc.toLocaleString('th-TH')}) →` : '🛒 ยืนยันการสั่งซื้อ →';
         heroOrderBtn.textContent = '🛒 สั่งซื้อตอนนี้ / เลือกชุดสุดคุ้ม →';
       }
+      renderCheckoutPaymentPanel();
     }
 
     function escapeHtml(str) {
@@ -4007,6 +4258,7 @@
       }
 
       selectedBottles = Number(card.dataset.bottles) || 1;
+      selectedProductPrice = card.dataset.prodPrice !== undefined ? Number(card.dataset.prodPrice) : (selectedBottles * 1100);
       selectedProductDiscount = card.dataset.prodDiscount !== undefined ? Number(card.dataset.prodDiscount) : null;
       selectedProductCommission = card.dataset.prodCommission !== undefined ? Number(card.dataset.prodCommission) : null;
       selectedProductPoints = card.dataset.prodPoints !== undefined ? Number(card.dataset.prodPoints) : (selectedBottles * 240);
@@ -4057,6 +4309,15 @@
         return;
       }
 
+      const payCfg = getActivePaymentConfig();
+      const isTransferPay = payment.includes('โอนชำระ');
+      if (isTransferPay && payCfg.requireSlip !== false && !uploadedSlipData) {
+        showToast('กรุณาแนบรูปสลิปการโอนเงินก่อนกดยืนยันสั่งซื้อครับ 🧾');
+        const slipZone = document.getElementById('slipUploadZone');
+        if (slipZone) slipZone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
       lastCustomerInfo = { name, phone };
 
       let orderId = `ORD-${Date.now().toString().slice(-6)}`;
@@ -4085,6 +4346,8 @@
         couponDiscountBaht: discount,
         referrerCommissionBaht: commission,
         voucherCode: voucherCodeUsed,
+        paymentSlipData: isTransferPay ? uploadedSlipData : '',
+        paymentSlipName: isTransferPay ? uploadedSlipName : '',
         createdAt: new Date().toISOString()
       };
 
@@ -4161,6 +4424,7 @@
         `ผู้รับพัสดุ: ${payload.customerName} (${payload.customerPhone})`,
         `ที่อยู่จัดส่ง: ${payload.customerAddress}`,
         `วิธีชำระเงิน: ${payload.paymentMethod}`,
+        isTransferPay && uploadedSlipData ? `🧾 สลิปโอนเงิน: แนบเรียบร้อยแล้ว (${uploadedSlipName || 'slip.jpg'}) • รอแอดมินตรวจสอบยอด` : '',
         selfReferralBlocked
           ? `⚠️ ระบบป้องกันการแนะนำตัวเอง (Self-Referral): เบอร์ผู้สั่งซื้อตรงกับเจ้าของโค้ด ${activeReferral.code} จึงไม่หักส่วนลด/ไม่คิดค่าแนะนำ`
           : activeReferral
@@ -4179,6 +4443,14 @@
       ].filter(Boolean);
 
       orderReceipt.textContent = lines.join('\n');
+      if (isTransferPay && uploadedSlipData) {
+        uploadedSlipData = '';
+        uploadedSlipName = '';
+        const slipInput = document.getElementById('paymentSlipInput');
+        if (slipInput) slipInput.value = '';
+        document.getElementById('slipPreviewBox')?.classList.remove('show');
+        document.getElementById('slipUploadZone')?.classList.remove('has-slip');
+      }
       if (loggedInMember) {
         try {
           localStorage.setItem(`synergy_member_last_address_${loggedInMember.phoneDigits}`, address);
@@ -4358,7 +4630,7 @@
         const isPopular = Boolean(p.badge);
         const isSelected = !isOut && idx === defaultIdx;
         return `
-          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-img="${escapeHtml(imgUrl)}" data-prod-discount="${itemDiscount}" data-prod-commission="${itemCommission}" data-prod-points="${itemPoints}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
+          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-price="${price}" data-prod-img="${escapeHtml(imgUrl)}" data-prod-discount="${itemDiscount}" data-prod-commission="${itemCommission}" data-prod-points="${itemPoints}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
             ${p.badge ? `<span class="pkg-ribbon">${escapeHtml(p.badge)}</span>` : ''}
             <div class="pkg-img-wrap">
               <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" class="zoomable" loading="lazy" onerror="this.src='300788_0.jpg'" />
@@ -4429,6 +4701,7 @@
       });
 
       renderStoreCatalogGrid();
+      renderCheckoutPaymentPanel();
     }
 
     async function loadLiveProductSettings() {
@@ -4564,6 +4837,79 @@
       if (liveProductSettings) renderStoreCatalogGrid();
       else syncReferralUI();
     }
+
+    // --- Wire Payment Radio Toggle, Copy Buttons, QR Download & Slip Upload ---
+    document.querySelectorAll('#orderForm input[name="payment"]').forEach((r) => {
+      r.addEventListener('change', renderCheckoutPaymentPanel);
+    });
+
+    document.getElementById('copyBankAccBtn')?.addEventListener('click', async () => {
+      const num = document.getElementById('storePayAccountNumber')?.textContent.trim() || '';
+      if (!num || num === '-') return;
+      try {
+        await navigator.clipboard.writeText(num);
+        showToast(`คัดลอกเลขบัญชี ${num} เรียบร้อยแล้ว ✓`);
+      } catch {
+        showToast(`เลขบัญชีร้านค้า: ${num}`);
+      }
+    });
+
+    document.getElementById('copyPromptpayBtn')?.addEventListener('click', async () => {
+      const pp = document.getElementById('storePayPromptpayId')?.textContent.trim() || '';
+      if (!pp || pp === '-') return;
+      try {
+        await navigator.clipboard.writeText(pp);
+        showToast(`คัดลอกพร้อมเพย์ ${pp} เรียบร้อยแล้ว ✓`);
+      } catch {
+        showToast(`พร้อมเพย์ร้านค้า: ${pp}`);
+      }
+    });
+
+    document.getElementById('downloadQrBtn')?.addEventListener('click', () => {
+      const canvas = document.getElementById('checkoutPromptpayCanvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.download = `promptpay-qr-${Math.round(getCurrentCheckoutNetBaht())}thb.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('บันทึกภาพ PromptPay QR เรียบร้อยแล้ว เปิดแอปธนาคารสแกนจากอัลบั้มได้เลยครับ ✓');
+    });
+
+    document.getElementById('paymentSlipInput')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          uploadedSlipData = c.toDataURL('image/jpeg', 0.78);
+          uploadedSlipName = file.name || 'payment-slip.jpg';
+          document.getElementById('checkoutSlipThumb').src = uploadedSlipData;
+          document.getElementById('checkoutSlipName').textContent = `✓ แนบสลิปแล้ว: ${uploadedSlipName}`;
+          document.getElementById('slipPreviewBox').classList.add('show');
+          document.getElementById('slipUploadZone').classList.add('has-slip');
+          showToast('แนบรูปสลิปโอนเงินเรียบร้อยแล้ว กดยืนยันการสั่งซื้อได้เลยครับ ✓');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('removeSlipBtn')?.addEventListener('click', () => {
+      uploadedSlipData = '';
+      uploadedSlipName = '';
+      const inp = document.getElementById('paymentSlipInput');
+      if (inp) inp.value = '';
+      document.getElementById('slipPreviewBox').classList.remove('show');
+      document.getElementById('slipUploadZone').classList.remove('has-slip');
+      showToast('ลบไฟล์สลิปแล้ว สามารถอัปโหลดรูปใหม่ได้ครับ');
+    });
 
     // --- Init ---
     loadSavedReferral();
