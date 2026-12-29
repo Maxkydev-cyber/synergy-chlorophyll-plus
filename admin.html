@@ -2401,8 +2401,8 @@
               <input id="newMemName" type="text" placeholder="เช่น คุณสมหญิง รักดี" required />
             </div>
             <div class="f-group">
-              <label for="newMemPhone">เบอร์โทรศัพท์ (9-10 หลัก) *</label>
-              <input id="newMemPhone" type="tel" placeholder="เช่น 089-555-1234" required />
+              <label for="newMemPhone">เบอร์โทรศัพท์ (ตัวเลข 9-10 หลักติดกัน ไม่มีขีด) *</label>
+              <input id="newMemPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="เช่น 0895551234" required />
             </div>
           </div>
           <div class="settings-grid-2">
@@ -2525,8 +2525,8 @@
             </select>
           </div>
           <div class="f-group">
-            <label for="editMemBankAccNum">เลขที่บัญชีธนาคาร</label>
-            <input id="editMemBankAccNum" type="text" placeholder="เช่น 098-2-44567-1" />
+            <label for="editMemBankAccNum">เลขที่บัญชีธนาคาร (ตัวเลขติดกัน ไม่มีขีด)</label>
+            <input id="editMemBankAccNum" type="text" inputmode="numeric" maxlength="16" placeholder="เช่น 0982445671" />
           </div>
         </div>
 
@@ -2536,8 +2536,8 @@
             <input id="editMemBankAccName" type="text" placeholder="ชื่อบัญชีต้องตรงกับ KYC" />
           </div>
           <div class="f-group">
-            <label for="editMemPromptpay">พร้อมเพย์ (PromptPay)</label>
-            <input id="editMemPromptpay" type="text" placeholder="เบอร์โทร หรือเลขพร้อมเพย์" />
+            <label for="editMemPromptpay">พร้อมเพย์ (ตัวเลขติดกัน ไม่มีขีด)</label>
+            <input id="editMemPromptpay" type="text" inputmode="numeric" maxlength="13" placeholder="เช่น 0891234567" />
           </div>
         </div>
 
@@ -5706,9 +5706,9 @@
       document.getElementById('editMemKycStatus').value = m.kyc_status || 'unverified';
       document.getElementById('editMemKycFullName').value = m.kyc_full_name || '';
       document.getElementById('editMemBankName').value = m.bank_name || '';
-      document.getElementById('editMemBankAccNum').value = m.bank_account_number || '';
+      document.getElementById('editMemBankAccNum').value = String(m.bank_account_number || '').replace(/\D+/g, '');
       document.getElementById('editMemBankAccName').value = m.bank_account_name || '';
-      document.getElementById('editMemPromptpay').value = m.promptpay || '';
+      document.getElementById('editMemPromptpay').value = String(m.promptpay || '').replace(/\D+/g, '');
       memberEditModal.classList.add('open');
     }
 
@@ -5730,9 +5730,9 @@
         kycStatus: document.getElementById('editMemKycStatus').value,
         kycFullName: document.getElementById('editMemKycFullName').value.trim(),
         bankName: document.getElementById('editMemBankName').value,
-        bankAccountNumber: document.getElementById('editMemBankAccNum').value.trim(),
+        bankAccountNumber: document.getElementById('editMemBankAccNum').value.replace(/\D+/g, ''),
         bankAccountName: document.getElementById('editMemBankAccName').value.trim(),
-        promptpay: document.getElementById('editMemPromptpay').value.trim()
+        promptpay: document.getElementById('editMemPromptpay').value.replace(/\D+/g, '')
       };
       const res = await patchAdminMember(digits, payload);
       if (res && res.ok) {
