@@ -3499,6 +3499,7 @@
                 <input id="svApiKey" type="password" autocomplete="off" placeholder="วาง API Key (เก็บปลอดภัยในเซิร์ฟเวอร์ ไม่เปิดเผยหน้าเว็บ)" style="flex:1;" />
                 <button type="button" class="btn btn-xs btn-cancel" id="svClearKeyBtn" title="ล้าง API Key ที่บันทึกไว้">ล้างคีย์</button>
               </div>
+              <small style="display:block; margin-top:5px; color:#c83a3a; font-size:0.73rem; font-weight:600; line-height:1.45;">* หมายเหตุ: ต้องกรอก API Key ของจริงจากผู้ให้บริการ (SlipOK / EasySlip / Thunder) แล้วกดบันทึกก่อน ปุ่ม "ตรวจผ่าน API ธนาคาร" จึงจะตรวจยอดจริงกับธนาคารได้ครับ</small>
               <input type="hidden" id="svClearKeyFlag" value="0" />
             </div>
             <div style="display:grid; gap:8px; align-content:center;">
@@ -3544,6 +3545,9 @@
             <button type="button" class="btn btn-xs btn-ship" id="recheckSlipApiBtn" style="padding:9px 14px; font-size:0.8rem;">🔍 ตรวจผ่าน API ธนาคาร</button>
           </div>
           <button type="button" class="btn btn-primary" id="confirmVerifySlipBtn" style="padding:10px 20px;">✓ ยืนยันยอดโอนถูกต้อง</button>
+        </div>
+        <div id="slipApiRedNote" style="font-size:0.74rem; color:#c83a3a; font-weight:600; line-height:1.45; margin-top:-4px;">
+          * หมายเหตุ: ปุ่ม "ตรวจผ่าน API ธนาคาร" จะใช้งานได้จริงเมื่อกรอก API Key (SlipOK / EasySlip / Thunder) ในเมนู 💳 ตั้งค่าชำระเงิน / QR แล้วเท่านั้น (หากยังไม่เชื่อมต่อ ให้ตรวจยอดสลิปด้วยตาแล้วกด "✓ ยืนยันยอดโอนถูกต้อง" ได้เลยครับ)
         </div>
       </div>
     </div>
@@ -6982,6 +6986,8 @@
       showToast('ลบรายการสินค้าออกจากแบบร่างแล้ว (กดบันทึกเพื่อยืนยัน)');
     });
 
+    let latestSettingsCache = null;
+
     async function loadSettingsForm() {
       let st = null;
       try {
@@ -7000,6 +7006,7 @@
         document.getElementById('settingsModeHint').textContent = '✓ โหมด Static Demo (GitHub Pages) — รองรับอัปโหลดรูปภาพและบันทึกสินค้าทันทีในเบราว์เซอร์';
       }
       if (!st) return;
+      latestSettingsCache = st;
 
       document.getElementById('stProductName').value = st.productName || '';
       document.getElementById('stTopBarNote').value = st.topBarNote || '';
@@ -7586,6 +7593,7 @@
       }
       if (ok) {
         closePaymentConfigModal();
+        loadSettingsForm();
         showToast('💳 บันทึกบัญชีร้านค้า & PromptPay QR เรียบร้อย! อัปเดตหน้าสั่งซื้อทันที ✓');
       } else {
         showToast('ไม่สามารถบันทึกการตั้งค่าชำระเงินได้ กรุณาลองใหม่');
@@ -7629,6 +7637,18 @@
       confirmBtn.style.display = o.payment_verified ? 'none' : 'inline-flex';
       const recheckBtn = document.getElementById('recheckSlipApiBtn');
       if (recheckBtn) recheckBtn.style.display = useStaticDemo ? 'none' : 'inline-flex';
+      const apiNoteEl = document.getElementById('slipApiRedNote');
+      if (apiNoteEl) {
+        const paySet = (latestSettingsCache && latestSettingsCache.payment && latestSettingsCache.payment.slipVerify) || {};
+        const apiReady = !useStaticDemo && paySet.provider && paySet.provider !== 'none' && Boolean(paySet.apiKeyConfigured || paySet.apiKey);
+        if (apiReady) {
+          apiNoteEl.style.color = '#15803d';
+          apiNoteEl.textContent = `✓ เชื่อมต่อ ${String(paySet.provider).toUpperCase()} API เรียบร้อยแล้ว — กด "🔍 ตรวจผ่าน API ธนาคาร" เพื่อตรวจยอดเงินจริงกับธนาคารได้ทันที`;
+        } else {
+          apiNoteEl.style.color = '#c83a3a';
+          apiNoteEl.textContent = '* หมายเหตุ: ปุ่ม "ตรวจผ่าน API ธนาคาร" จะใช้งานได้จริงเมื่อกรอก API Key (SlipOK / EasySlip / Thunder) ในเมนู 💳 ตั้งค่าชำระเงิน / QR แล้วเท่านั้น (หากยังไม่เชื่อมต่อ ให้ตรวจยอดสลิปด้วยตาแล้วกด "✓ ยืนยันยอดโอนถูกต้อง" ได้เลยครับ)';
+        }
+      }
       slipVerifyModal.classList.add('open');
     }
 
