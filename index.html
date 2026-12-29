@@ -311,10 +311,10 @@
     }
 
     .btn-primary {
-      background: linear-gradient(180deg, #32bc72 0%, var(--green-700) 100%);
+      background: linear-gradient(180deg, var(--green-500) 0%, var(--green-700) 100%);
       color: var(--white);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-bottom: 4px solid #0b4a2a;
+      border-bottom: 4px solid var(--green-900);
       box-shadow:
         0 10px 22px rgba(13, 66, 39, 0.28),
         0 3px 6px rgba(13, 66, 39, 0.18),
@@ -323,7 +323,7 @@
     }
 
     .btn-primary:hover {
-      background: linear-gradient(180deg, #38c97b 0%, #1c834e 100%);
+      filter: brightness(1.06);
       transform: translateY(-2px);
       box-shadow:
         0 14px 28px rgba(13, 66, 39, 0.36),
@@ -422,7 +422,7 @@
       font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: 0.01em;
-      border-bottom: 5px solid #083d22;
+      border-bottom: 5px solid var(--green-950);
       box-shadow:
         0 12px 26px rgba(13, 66, 39, 0.34),
         0 4px 10px rgba(13, 66, 39, 0.22),
