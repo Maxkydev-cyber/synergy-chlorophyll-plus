@@ -3522,7 +3522,8 @@
                   <img id="checkoutSlipThumb" src="" alt="ตัวอย่างสลิปโอนเงิน" class="zoomable" />
                   <div style="flex:1; min-width:140px;">
                     <strong id="checkoutSlipName" style="display:block; font-size:0.84rem; color:var(--green-900);">✓ แนบสลิปเรียบร้อยแล้ว</strong>
-                    <small style="color:var(--ink-500); font-size:0.76rem;">กดที่รูปเพื่อขยาย หรือกดยืนยันสั่งซื้อด้านล่างได้เลยครับ</small>
+                    <small id="slipScanStatusPill" style="display:block; color:var(--green-800); font-size:0.75rem; font-weight:600; margin-top:2px;">🛡️ สแกนตรวจสลิปเบื้องต้นแล้ว</small>
+                    <small style="color:var(--ink-500); font-size:0.74rem;">กดที่รูปเพื่อขยาย หรือกดยืนยันสั่งซื้อด้านล่างได้เลยครับ</small>
                   </div>
                   <button type="button" class="btn btn-secondary btn-sm" id="removeSlipBtn" style="padding:5px 10px; font-size:0.76rem; border-radius:8px;">✕ ลบสลิป</button>
                 </div>
@@ -3606,6 +3607,7 @@
   <script src="theme-engine.js"></script>
   <script src="voucher-card.js"></script>
   <script src="promptpay-qr.js"></script>
+  <script src="slip-guard.js"></script>
   <script>
     // =========================================================================
     // REFERRAL_CONFIG: ตั้งค่าส่วนลดคูปองเพื่อน ค่าแนะนำ และ Webhook หลังบ้านที่นี่
@@ -3639,6 +3641,7 @@
     let selectedProductPoints = 500;
     let uploadedSlipData = '';
     let uploadedSlipName = '';
+    let uploadedSlipScan = null;
 
     function getActivePaymentConfig() {
       const def = {
@@ -4363,11 +4366,17 @@
         voucherCode: voucherCodeUsed,
         paymentSlipData: isTransferPay ? uploadedSlipData : '',
         paymentSlipName: isTransferPay ? uploadedSlipName : '',
+        slipRawHash: (isTransferPay && uploadedSlipScan) ? uploadedSlipScan.rawHash : '',
+        slipQrPayload: (isTransferPay && uploadedSlipScan) ? uploadedSlipScan.qrPayload : '',
+        slipTransRef: (isTransferPay && uploadedSlipScan) ? uploadedSlipScan.transRef : '',
+        slipSendingBank: (isTransferPay && uploadedSlipScan) ? uploadedSlipScan.sendingBank : '',
+        slipEditors: (isTransferPay && uploadedSlipScan) ? uploadedSlipScan.editors : [],
         createdAt: new Date().toISOString()
       };
 
       // Save to backend API if available, otherwise seamless Static Demo Store
       let savedViaApi = false;
+      let autoVerifiedByBankApi = false;
       if (window.location.protocol.startsWith('http')) {
         try {
           const res = await fetch('/api/orders', {
@@ -4385,6 +4394,7 @@
             voucherCodeUsed = saved.voucherCodeUsed || '';
             pointsDiscountBaht = saved.pointsDiscountBaht || 0;
             selfReferralBlocked = Boolean(saved.selfReferralBlocked);
+            autoVerifiedByBankApi = Boolean(saved.paymentVerified);
             if (saved.referrerName) resolvedRefName = saved.referrerName;
           } else if (res.status === 400 && saved && saved.error) {
             showToast(saved.error);
@@ -4439,7 +4449,11 @@
         `ผู้รับพัสดุ: ${payload.customerName} (${payload.customerPhone})`,
         `ที่อยู่จัดส่ง: ${payload.customerAddress}`,
         `วิธีชำระเงิน: ${payload.paymentMethod}`,
-        isTransferPay && uploadedSlipData ? `🧾 สลิปโอนเงิน: แนบเรียบร้อยแล้ว (${uploadedSlipName || 'slip.jpg'}) • รอแอดมินตรวจสอบยอด` : '',
+        isTransferPay && uploadedSlipData
+          ? (autoVerifiedByBankApi
+              ? `🛡️ สลิปโอนเงิน: ยืนยันผ่าน API ธนาคารอัตโนมัติเรียบร้อยแล้ว ✓ (${uploadedSlipName || 'slip.jpg'})`
+              : `🧾 สลิปโอนเงิน: แนบเรียบร้อยแล้ว (${uploadedSlipName || 'slip.jpg'}) • ผ่านตรวจกันซ้ำเบื้องต้น (รอแอดมินยืนยันยอด)`)
+          : '',
         selfReferralBlocked
           ? `⚠️ ระบบป้องกันการแนะนำตัวเอง (Self-Referral): เบอร์ผู้สั่งซื้อตรงกับเจ้าของโค้ด ${activeReferral.code} จึงไม่หักส่วนลด/ไม่คิดค่าแนะนำ`
           : activeReferral
@@ -4461,6 +4475,7 @@
       if (isTransferPay && uploadedSlipData) {
         uploadedSlipData = '';
         uploadedSlipName = '';
+        uploadedSlipScan = null;
         const slipInput = document.getElementById('paymentSlipInput');
         if (slipInput) slipInput.value = '';
         document.getElementById('slipPreviewBox')?.classList.remove('show');
@@ -4896,7 +4911,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const maxDim = 900;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           const c = document.createElement('canvas');
@@ -4905,11 +4920,27 @@
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           uploadedSlipData = c.toDataURL('image/jpeg', 0.78);
           uploadedSlipName = file.name || 'payment-slip.jpg';
+          uploadedSlipScan = window.SynergySlipGuard
+            ? await window.SynergySlipGuard.analyzeSlipFile(file, img, uploadedSlipData)
+            : null;
           document.getElementById('checkoutSlipThumb').src = uploadedSlipData;
           document.getElementById('checkoutSlipName').textContent = `✓ แนบสลิปแล้ว: ${uploadedSlipName}`;
+          const pill = document.getElementById('slipScanStatusPill');
+          if (pill && uploadedSlipScan) {
+            if (uploadedSlipScan.editors && uploadedSlipScan.editors.length) {
+              pill.style.color = '#b91c1c';
+              pill.textContent = `⚠️ พบร่องรอยโปรแกรมแต่งภาพ (${uploadedSlipScan.editors.join(', ')}) — ระบบจะส่งแจ้งเตือนแอดมินตรวจละเอียด`;
+            } else if (uploadedSlipScan.isValidMiniQr) {
+              pill.style.color = '#0f6a3c';
+              pill.textContent = `🛡️ พบ Mini-QR ${uploadedSlipScan.sendingBank} (Ref: ${uploadedSlipScan.transRef}) • พร้อมตรวจกันซ้ำ`;
+            } else {
+              pill.style.color = '#197445';
+              pill.textContent = '🛡️ สแกนลายนิ้วมือไฟล์ (SHA-256) แล้ว • พร้อมส่งตรวจกันสลิปซ้ำ';
+            }
+          }
           document.getElementById('slipPreviewBox').classList.add('show');
           document.getElementById('slipUploadZone').classList.add('has-slip');
-          showToast('แนบรูปสลิปโอนเงินเรียบร้อยแล้ว กดยืนยันการสั่งซื้อได้เลยครับ ✓');
+          showToast('แนบรูปและสแกนสลิปเรียบร้อยแล้ว กดยืนยันการสั่งซื้อได้เลยครับ ✓');
         };
         img.src = reader.result;
       };
@@ -4919,6 +4950,7 @@
     document.getElementById('removeSlipBtn')?.addEventListener('click', () => {
       uploadedSlipData = '';
       uploadedSlipName = '';
+      uploadedSlipScan = null;
       const inp = document.getElementById('paymentSlipInput');
       if (inp) inp.value = '';
       document.getElementById('slipPreviewBox').classList.remove('show');
