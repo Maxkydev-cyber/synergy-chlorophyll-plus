@@ -581,6 +581,57 @@
     }
     .toast.show { opacity: 1; }
 
+    /* Member Payout Slip Modal & Failed Alert Banner */
+    .comm-failed-alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 1.5px solid #f87171;
+      background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+      color: #991b1b;
+    }
+    .comm-failed-alert.show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .m-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 31, 20, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 220;
+    }
+    .m-modal-backdrop.open { display: flex; }
+    .m-modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(11, 31, 20, 0.34);
+      border: 1px solid var(--border);
+    }
+    .m-modal-head {
+      background: linear-gradient(135deg, var(--green-950) 0%, var(--green-800) 100%);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .m-modal-close {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
     /* Loyalty Points Wallet, S-Stamp Card & Voucher Vault */
     .pts-hero-card {
       background: linear-gradient(135deg, #0b3d24 0%, #16653c 60%, #1c7c4a 100%);
@@ -1106,11 +1157,19 @@
           </div>
           <div class="pipe-box">
             <div>
-              <div style="font-size:0.8rem; color:var(--ink-500);">โอนเข้าบัญชีแล้ว</div>
-              <small style="color:var(--ink-500);">ยอดค่าคอมที่รับเรียบร้อย</small>
+              <div style="font-size:0.8rem; color:var(--ink-500);">โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</div>
+              <small style="color:var(--ink-500);">ยอดค่าคอมที่รับเรียบร้อย (ดูสลิป & วันที่โอนได้)</small>
             </div>
             <strong id="cPipePaid" style="color:var(--blue-600);">฿0</strong>
           </div>
+        </div>
+
+        <div class="comm-failed-alert" id="memberCommFailedAlert" role="alert">
+          <div>
+            <div style="font-family:'Prompt',sans-serif; font-weight:700; font-size:0.96rem; margin-bottom:4px;">⚠️ แจ้งเตือน: พบรายการโอนค่าคอมมิชชั่นไม่สำเร็จ!</div>
+            <div id="memberCommFailedAlertText" style="font-size:0.84rem; line-height:1.5;"></div>
+          </div>
+          <button type="button" class="btn btn-sm" data-jump-tab="kyc" style="background:#dc2626; color:#fff;">🏦 แก้ไขเลขบัญชีรับเงินทันที →</button>
         </div>
 
         <div class="panel">
@@ -1245,6 +1304,28 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Member Commission Payout Slip Viewer Modal -->
+  <div class="m-modal-backdrop" id="memberPayoutSlipModal" role="dialog" aria-modal="true" aria-label="สลิปโอนค่าคอมมิชชั่น">
+    <div class="m-modal-sheet">
+      <div class="m-modal-head">
+        <div>
+          <h3 id="mpsTitle" style="font-size:1.02rem; margin:0;">🧾 สลิปโอนค่าคอมมิชชั่น</h3>
+          <small id="mpsSub" style="opacity:0.88; font-size:0.78rem;">หลักฐานการโอนเงินจากทางร้าน</small>
+        </div>
+        <button type="button" class="m-modal-close" id="closeMpsBtn" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div style="padding:18px 20px; display:grid; gap:14px;">
+        <div id="mpsMeta" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px 14px; font-size:0.84rem; display:grid; gap:4px;"></div>
+        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center;">
+          <img id="mpsImg" src="" alt="สลิปโอนค่าคอมมิชชั่น" style="max-height:380px; max-width:100%; border-radius:8px; box-shadow:0 4px 14px rgba(15,23,42,0.1);" />
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary btn-sm" id="closeMpsBtn2">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="demo-store.js"></script>
   <script src="theme-engine.js"></script>
   <script src="voucher-card.js"></script>
@@ -1294,7 +1375,8 @@
       const map = {
         pending: ['รออนุมัติ', 'b-pending'],
         approved: ['อนุมัติแล้ว (พร้อมโอน)', 'b-approved'],
-        paid: ['โอนเข้าบัญชีแล้ว ✓', 'b-paid'],
+        failed: ['⚠️ โอนไม่สำเร็จ', 'b-cancelled'],
+        paid: ['✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว', 'b-paid'],
         cancelled: ['ยกเลิก', 'b-cancelled']
       };
       const [label, cls] = map[status] || [status, 'b-unverified'];
@@ -1345,7 +1427,29 @@
     });
     document.addEventListener('click', (e) => {
       const jump = e.target.closest('[data-jump-tab]');
-      if (jump) switchPortalTab(jump.dataset.jumpTab);
+      if (jump) { switchPortalTab(jump.dataset.jumpTab); return; }
+      const slipBtn = e.target.closest('button[data-member-view-slip]');
+      if (slipBtn && memberPayload) {
+        const oid = slipBtn.dataset.memberViewSlip;
+        const c = (memberPayload.commissions || []).find((x) => x.orderId === oid);
+        if (c && c.payoutSlipData) {
+          document.getElementById('mpsTitle').textContent = `🧾 สลิปโอนค่าคอมมิชชั่น • ${c.orderId}`;
+          document.getElementById('mpsSub').textContent = `ออเดอร์จากเพื่อน: ${c.friendName}`;
+          document.getElementById('mpsMeta').innerHTML = `
+            <div><strong>สถานะ:</strong> <span class="badge b-paid">✓ โอนค่าคอมมิชชั่นเรียบร้อยแล้ว</span></div>
+            <div><strong>จำนวนเงินที่โอนเข้าบัญชี:</strong> <strong style="color:var(--green-800); font-size:1.05rem;">${fmtBaht(c.commissionBaht)}</strong></div>
+            <div><strong>วัน-เวลาที่โอน:</strong> <strong>${esc(c.payoutPaidAt || c.createdAt || '-')}</strong></div>
+            ${c.payoutNote ? `<div><strong>หมายเหตุจากร้าน:</strong> ${esc(c.payoutNote)}</div>` : ''}
+          `;
+          document.getElementById('mpsImg').src = c.payoutSlipData;
+          document.getElementById('memberPayoutSlipModal').classList.add('open');
+        }
+      }
+    });
+    document.getElementById('closeMpsBtn').addEventListener('click', () => document.getElementById('memberPayoutSlipModal').classList.remove('open'));
+    document.getElementById('closeMpsBtn2').addEventListener('click', () => document.getElementById('memberPayoutSlipModal').classList.remove('open'));
+    document.getElementById('memberPayoutSlipModal').addEventListener('click', (e) => {
+      if (e.target.id === 'memberPayoutSlipModal') document.getElementById('memberPayoutSlipModal').classList.remove('open');
     });
 
     // --- Member 8-Hour Idle Session Timeout Watchdog ---
@@ -1675,21 +1779,55 @@
       document.getElementById('cPipeApproved').textContent = fmtBaht(s.approvedCommBaht);
       document.getElementById('cPipePaid').textContent = fmtBaht(s.paidCommBaht);
 
+      const failedComms = comms.filter((c) => c.commissionStatus === 'failed');
+      const failAlertEl = document.getElementById('memberCommFailedAlert');
+      if (failAlertEl) {
+        if (failedComms.length > 0) {
+          const totalFail = failedComms.reduce((sum, c) => sum + Number(c.commissionBaht || 0), 0);
+          const reasons = Array.from(new Set(failedComms.map((c) => c.payoutFailedReason).filter(Boolean))).join(' • ');
+          document.getElementById('memberCommFailedAlertText').innerHTML =
+            `พบรายการโอนไม่สำเร็จ <strong>${failedComms.length} รายการ (รวม ${fmtBaht(totalFail)})</strong>` +
+            (reasons ? ` — สาเหตุ: <strong>${esc(reasons)}</strong>` : '') +
+            ` กรุณาตรวจสอบและแก้ไขเลขบัญชีธนาคารให้ถูกต้อง เพื่อให้แอดมินดำเนินการโอนซ้ำครับ`;
+          failAlertEl.classList.add('show');
+        } else {
+          failAlertEl.classList.remove('show');
+        }
+      }
+
       const commBody = document.getElementById('commHistoryBody');
       if (!comms.length) {
         commBody.innerHTML = '<tr><td colspan="7" class="empty-box">ยังไม่มีรายการค่าคอมมิชชั่น ลองแชร์ลิงก์ส่วนตัวให้เพื่อนรับคูปองส่วนลดได้เลยครับ!</td></tr>';
       } else {
-        commBody.innerHTML = comms.map((c) => `
-          <tr>
-            <td><strong>${esc(c.orderId)}</strong><div style="font-size:0.74rem; color:var(--ink-500);">${esc(c.createdAt)}</div></td>
-            <td>${esc(c.friendName)}</td>
-            <td style="font-size:0.8rem;">${esc(c.packageName)}</td>
-            <td>${c.bottles} ขวด</td>
-            <td><strong style="color:var(--green-800);">+${fmtBaht(c.commissionBaht)}</strong></td>
-            <td>${orderStatusLabel(c.orderStatus)}</td>
-            <td>${commStatusLabel(c.commissionStatus)}</td>
-          </tr>
-        `).join('');
+        commBody.innerHTML = comms.map((c) => {
+          let extraStatusHtml = '';
+          if (c.commissionStatus === 'paid') {
+            const paidDt = c.payoutPaidAt || c.createdAt || '';
+            extraStatusHtml = `
+              ${paidDt ? `<div style="font-size:0.72rem; color:var(--ink-500); margin-top:4px;">📅 โอนเมื่อ: <strong>${esc(paidDt)}</strong></div>` : ''}
+              ${c.payoutSlipData ? `<button type="button" class="btn btn-soft btn-sm" style="margin-top:5px; padding:4px 10px; font-size:0.74rem;" data-member-view-slip="${esc(c.orderId)}">🧾 ดูสลิปโอนค่าคอม</button>` : ''}
+            `;
+          } else if (c.commissionStatus === 'failed') {
+            extraStatusHtml = `
+              <div style="font-size:0.74rem; color:#dc2626; margin-top:4px;">สาเหตุ: ${esc(c.payoutFailedReason || 'กรุณาตรวจสอบเลขบัญชีธนาคาร')}</div>
+              <button type="button" class="btn btn-sm" data-jump-tab="kyc" style="margin-top:5px; padding:4px 10px; font-size:0.74rem; background:#dc2626; color:#fff;">🏦 แก้ไขบัญชี →</button>
+            `;
+          }
+          return `
+            <tr>
+              <td><strong>${esc(c.orderId)}</strong><div style="font-size:0.74rem; color:var(--ink-500);">${esc(c.createdAt)}</div></td>
+              <td>${esc(c.friendName)}</td>
+              <td style="font-size:0.8rem;">${esc(c.packageName)}</td>
+              <td>${c.bottles} ขวด</td>
+              <td><strong style="color:var(--green-800);">+${fmtBaht(c.commissionBaht)}</strong></td>
+              <td>${orderStatusLabel(c.orderStatus)}</td>
+              <td>
+                ${commStatusLabel(c.commissionStatus)}
+                ${extraStatusHtml}
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
       // KYC & Bank Form
