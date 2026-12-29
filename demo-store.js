@@ -397,13 +397,16 @@ window.SynergyDemoStore = (function () {
     const refCode = payload.referralCode ? String(payload.referralCode).trim().toUpperCase() : null;
     let refName = payload.referrerName || null;
     let blocked = 0;
+    const custDigits = normPhone(payload.customerPhone);
+    const loggedInDigits = getMemberSessionDigits();
+    const memberOwnerDigits = loggedInDigits || custDigits;
+    const ownerMember = loggedInDigits ? (db.members || []).find((x) => x.phone_digits === loggedInDigits) : null;
 
     if (refCode) {
       const refRow = db.referrers.find((r) => r.code === refCode);
       if (refRow) {
         refName = refRow.name;
-        const custDigits = normPhone(payload.customerPhone);
-        if (custDigits && refRow.contact_digits && custDigits === refRow.contact_digits) {
+        if (refRow.contact_digits && ((custDigits && custDigits === refRow.contact_digits) || (memberOwnerDigits && memberOwnerDigits === refRow.contact_digits))) {
           blocked = 1;
         }
       }
@@ -458,6 +461,7 @@ window.SynergyDemoStore = (function () {
       points_earned: pointsEarned,
       voucher_code_used: voucherCode,
       points_discount_baht: pointsDiscount,
+      member_phone_digits: memberOwnerDigits,
       created_at: createdAt
     });
     save(db);
@@ -482,6 +486,8 @@ window.SynergyDemoStore = (function () {
       pointsEarned,
       voucherCodeUsed: voucherCode,
       pointsDiscountBaht: pointsDiscount,
+      memberPhoneDigits: memberOwnerDigits,
+      memberName: ownerMember ? ownerMember.name : null,
       createdAt
     };
   }
@@ -541,7 +547,7 @@ window.SynergyDemoStore = (function () {
     ensurePointsSeeded(db);
     const pts = Number(row.points_earned) || (Number(row.bottles || 1) * 240);
     if (pts <= 0) return 0;
-    const pdig = normPhone(row.customer_phone);
+    const pdig = normPhone(row.member_phone_digits || row.customer_phone);
     if (!pdig) return 0;
     if (db.pointTransactions.some((t) => t.tx_type === 'earn' && t.ref_id === row.order_id)) return 0;
     db.pointTransactions.unshift({
@@ -1077,7 +1083,8 @@ window.SynergyDemoStore = (function () {
       const gross = priceByBottles[b] || (b * defaultUnit);
       const disc = Number(o.coupon_discount_baht) || 0;
       const enriched = { ...o, gross_baht: gross, net_baht: Math.max(0, gross - disc) };
-      if (normPhone(o.customer_phone) === digits) myOrders.push(enriched);
+      const ownerDig = normPhone(o.member_phone_digits || '');
+      if (ownerDig ? ownerDig === digits : normPhone(o.customer_phone) === digits) myOrders.push(enriched);
       if (o.referral_code === m.referral_code && !o.self_referral_blocked) {
         const c = {
           orderId: o.order_id, createdAt: o.created_at, friendName: maskFriendName(o.customer_name),
