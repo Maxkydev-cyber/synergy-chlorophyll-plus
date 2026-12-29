@@ -1920,6 +1920,9 @@
         <button type="button" class="admin-nav-tab" data-view="orders" id="navTabOrders">
           🧾 รายการสั่งซื้อ <span class="nav-badge" id="navBadgeOrders">0</span>
         </button>
+        <button type="button" class="admin-nav-tab" data-view="payments" id="navTabPayments">
+          💳 รายงานชำระเงิน & สลิป <span class="nav-badge" id="navBadgePayments">0</span>
+        </button>
         <button type="button" class="admin-nav-tab" data-view="referrers" id="navTabReferrers">
           🏆 ยอดผู้แนะนำ <span class="nav-badge" id="navBadgeReferrers">0</span>
         </button>
@@ -2309,6 +2312,9 @@
           <button type="button" class="filter-pill" data-filter="pending_ship">📦 รอจัดส่ง</button>
           <button type="button" class="filter-pill" data-filter="shipped">🚚 กำลังจัดส่ง</button>
           <button type="button" class="filter-pill" data-filter="delivered">✓ จัดส่งสำเร็จ</button>
+          <button type="button" class="filter-pill" data-filter="slip_pending">⏳ สลิปรอตรวจ</button>
+          <button type="button" class="filter-pill" data-filter="transfer">📲 โอน/พร้อมเพย์</button>
+          <button type="button" class="filter-pill" data-filter="cod">🚚 COD</button>
         </div>
       </div>
 
@@ -2334,6 +2340,96 @@
             <tr><td colspan="10" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
           <tfoot id="ordersFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <!-- ==================== VIEW 4B: PAYMENT & SLIP RECONCILIATION REPORT ==================== -->
+    <div class="admin-view" id="view-payments">
+    <section class="panel" id="paymentReportPanel">
+      <div class="panel-head">
+        <div>
+          <h2>💳 รายงานการรับชำระเงิน & กระทบยอดสลิปโอน (Payment & Slip Reconciliation)</h2>
+          <small>สรุปยอดโอน/พร้อมเพย์ เทียบเก็บเงินปลายทาง (COD) พร้อมค้นหา กรองช่วงวันที่ ตรวจสลิป และสรุปยอดรวมทุกช่อง</small>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-xs btn-ship" id="openPayCfgFromReportBtn" style="padding:7px 14px; font-size:0.8rem;">⚙️ ตั้งค่าบัญชี / QR ร้านค้า</button>
+          <button type="button" class="btn btn-xs btn-print" id="printPaymentReportBtn" style="padding:7px 14px; font-size:0.8rem;">🖨️ พิมพ์รายงานกระทบยอด</button>
+          <button type="button" class="btn btn-xs btn-receipt" id="exportPaymentCsvBtn" style="padding:7px 14px; font-size:0.8rem;">⬇️ Export การชำระเงิน (.CSV)</button>
+        </div>
+      </div>
+
+      <div class="stock-kpi-grid">
+        <div class="stock-kpi">
+          <small>📲 ยอดโอน / พร้อมเพย์รวม</small>
+          <strong id="payKpiTransfer" style="color:var(--blue-600);">฿0</strong>
+          <div id="payKpiTransferSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
+        </div>
+        <div class="stock-kpi">
+          <small>✅ ยืนยันสลิปแล้ว (เงินเข้าชัวร์)</small>
+          <strong id="payKpiVerified" style="color:var(--green-700);">฿0</strong>
+          <div id="payKpiVerifiedSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
+        </div>
+        <div class="stock-kpi warn">
+          <small>⏳ สลิปรอแอดมินตรวจยอด</small>
+          <strong id="payKpiPendingSlip">฿0</strong>
+          <div id="payKpiPendingSlipSub" style="font-size:0.74rem; color:#9a3412; margin-top:2px;">0 บิล</div>
+        </div>
+        <div class="stock-kpi">
+          <small>🚚 ยอดเก็บเงินปลายทาง (COD)</small>
+          <strong id="payKpiCod" style="color:var(--green-950);">฿0</strong>
+          <div id="payKpiCodSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
+        </div>
+      </div>
+
+      <div class="filter-toolbar" style="margin-top:14px;">
+        <input type="search" id="paySearchInput" class="toolbar-search" placeholder="🔍 ค้นหาเลขที่ออเดอร์ (ORD-...), ชื่อลูกค้า, เบอร์โทร, ช่องทางชำระเงิน หรือชื่อไฟล์สลิป..." />
+        <div class="date-range-group">
+          <label for="payDateFrom">📅 ช่วงวันที่:</label>
+          <input type="date" id="payDateFrom" aria-label="วันที่เริ่มต้นรายงานชำระเงิน" />
+          <span>ถึง</span>
+          <input type="date" id="payDateTo" aria-label="วันที่สิ้นสุดรายงานชำระเงิน" />
+        </div>
+        <div class="preset-pills" id="payDatePresets">
+          <button type="button" class="preset-pill" data-preset="today">วันนี้</button>
+          <button type="button" class="preset-pill" data-preset="7d">7 วัน</button>
+          <button type="button" class="preset-pill" data-preset="month">เดือนนี้</button>
+          <button type="button" class="preset-pill clear-btn" data-preset="clear">ล้าง</button>
+        </div>
+      </div>
+
+      <div style="padding:10px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="filter-pills" id="payMethodFilters">
+          <button type="button" class="filter-pill active" data-pay-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-pay-filter="slip_pending">⏳ สลิปรอตรวจ</button>
+          <button type="button" class="filter-pill" data-pay-filter="slip_verified">✓ ยืนยันสลิปแล้ว</button>
+          <button type="button" class="filter-pill" data-pay-filter="transfer">📲 โอน/พร้อมเพย์</button>
+          <button type="button" class="filter-pill" data-pay-filter="cod">🚚 เก็บเงินปลายทาง (COD)</button>
+        </div>
+      </div>
+
+      <div class="table-summary-strip" id="payTopSummary"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>เลขบิล / วัน-เวลา</th>
+              <th>ลูกค้า / เบอร์โทร</th>
+              <th>สินค้า / แพ็กเกจ</th>
+              <th>ช่องทางชำระเงิน</th>
+              <th>ยอดก่อนลด</th>
+              <th>ส่วนลดรวม</th>
+              <th>ยอดรับสุทธิ</th>
+              <th>สถานะสลิป & ยืนยันยอด</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="payReportBody">
+            <tr><td colspan="9" class="empty-state">กำลังโหลดรายงานการชำระเงิน...</td></tr>
+          </tbody>
+          <tfoot id="payReportFoot"></tfoot>
         </table>
       </div>
     </section>
@@ -3510,10 +3606,17 @@
       const lowOrOut = prods.filter((p) => p.status !== 'hidden' && Number(p.stock ?? 0) <= Number(p.minStock ?? 10)).length;
 
       const bOrders = document.getElementById('navBadgeOrders');
+      const bPayments = document.getElementById('navBadgePayments');
       const bRefs = document.getElementById('navBadgeReferrers');
       const bStock = document.getElementById('navBadgeStock');
       const bPoints = document.getElementById('navBadgePoints');
       if (bOrders) bOrders.textContent = ordersCount;
+      if (bPayments) {
+        const pendingSlips = (latestData.orders || []).filter((o) => o.order_status !== 'cancelled' && o.payment_slip_data && !o.payment_verified).length;
+        const transferCount = (latestData.orders || []).filter((o) => o.order_status !== 'cancelled' && String(o.payment_method || '').includes('โอนชำระ')).length;
+        bPayments.textContent = pendingSlips > 0 ? `⏳${pendingSlips}` : `${transferCount}`;
+        bPayments.classList.toggle('warn', pendingSlips > 0);
+      }
       if (bRefs) bRefs.textContent = refCount;
       if (bStock) {
         bStock.textContent = lowOrOut > 0 ? `${prods.length} (⚠️${lowOrOut})` : `${prods.length}`;
@@ -3546,6 +3649,7 @@
       renderPointsReport();
       renderLeaderboard();
       renderOrders();
+      renderPaymentReport();
       updateMemberManagerBadge();
       if (document.getElementById('memberManagerModal').classList.contains('open')) {
         renderMembersTable();
@@ -5067,6 +5171,9 @@
         if (currentFilter === 'pending_ship' && o.order_status !== 'pending') return false;
         if (currentFilter === 'shipped' && o.order_status !== 'shipped') return false;
         if (currentFilter === 'delivered' && o.order_status !== 'delivered') return false;
+        if (currentFilter === 'slip_pending' && !(o.order_status !== 'cancelled' && o.payment_slip_data && !o.payment_verified)) return false;
+        if (currentFilter === 'transfer' && !String(o.payment_method || '').includes('โอนชำระ')) return false;
+        if (currentFilter === 'cod' && !String(o.payment_method || '').includes('COD')) return false;
         if (!q) return true;
         const hay = [
           o.order_id, o.customer_name, o.customer_phone, o.customer_address,
@@ -7327,6 +7434,216 @@
         await loadReport();
         showToast(`✓ ยืนยันยอดโอนจากสลิปออเดอร์ ${verifiedId} เรียบร้อยแล้ว!`);
       }
+    });
+
+    // --- Payment & Slip Reconciliation Report (Search, Date-to-Date, Totals, Print & CSV) ---
+    let currentPayFilter = 'all';
+
+    function getFilteredPaymentOrders() {
+      const orders = (latestData && Array.isArray(latestData.orders)) ? latestData.orders : [];
+      const q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
+      const dateFrom = document.getElementById('payDateFrom')?.value || '';
+      const dateTo = document.getElementById('payDateTo')?.value || '';
+
+      return orders.filter((o) => {
+        if (!inDateRange(o.created_at, dateFrom, dateTo)) return false;
+        const isTransfer = String(o.payment_method || '').includes('โอนชำระ');
+        const isCod = String(o.payment_method || '').includes('COD') || !isTransfer;
+        if (currentPayFilter === 'slip_pending' && !(o.order_status !== 'cancelled' && o.payment_slip_data && !o.payment_verified)) return false;
+        if (currentPayFilter === 'slip_verified' && !(o.order_status !== 'cancelled' && o.payment_verified)) return false;
+        if (currentPayFilter === 'transfer' && !isTransfer) return false;
+        if (currentPayFilter === 'cod' && !isCod) return false;
+        if (!q) return true;
+        const hay = [
+          o.order_id, o.customer_name, o.customer_phone, o.package_name,
+          o.payment_method, o.payment_slip_name, o.order_status
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderPaymentReport() {
+      if (!latestData) return;
+      const dateFrom = document.getElementById('payDateFrom')?.value || '';
+      const dateTo = document.getElementById('payDateTo')?.value || '';
+      const q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
+
+      const baseOrders = (latestData.orders || []).filter((o) => {
+        if (o.order_status === 'cancelled') return false;
+        if (!inDateRange(o.created_at, dateFrom, dateTo)) return false;
+        if (!q) return true;
+        const hay = [o.order_id, o.customer_name, o.customer_phone, o.package_name, o.payment_method, o.payment_slip_name].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      let trAmt = 0, trCnt = 0, verAmt = 0, verCnt = 0, pendAmt = 0, pendCnt = 0, codAmt = 0, codCnt = 0;
+      baseOrders.forEach((o) => {
+        const netVal = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, Number(o.gross_baht || 0) - Number(o.coupon_discount_baht || 0) - Number(o.points_discount_baht || 0)));
+        const isTransfer = String(o.payment_method || '').includes('โอนชำระ');
+        if (isTransfer) {
+          trAmt += netVal; trCnt += 1;
+          if (o.payment_verified) { verAmt += netVal; verCnt += 1; }
+          else if (o.payment_slip_data) { pendAmt += netVal; pendCnt += 1; }
+        } else {
+          codAmt += netVal; codCnt += 1;
+        }
+      });
+
+      document.getElementById('payKpiTransfer').textContent = fmtBaht(trAmt);
+      document.getElementById('payKpiTransferSub').textContent = `${trCnt} บิล (โอนชำระ/พร้อมเพย์)`;
+      document.getElementById('payKpiVerified').textContent = fmtBaht(verAmt);
+      document.getElementById('payKpiVerifiedSub').textContent = `${verCnt} บิลที่ตรวจสลิปแล้ว`;
+      document.getElementById('payKpiPendingSlip').textContent = fmtBaht(pendAmt);
+      document.getElementById('payKpiPendingSlipSub').textContent = `${pendCnt} บิลแนบสลิปรอตรวจ`;
+      document.getElementById('payKpiCod').textContent = fmtBaht(codAmt);
+      document.getElementById('payKpiCodSub').textContent = `${codCnt} บิลเก็บเงินปลายทาง`;
+
+      const filtered = getFilteredPaymentOrders();
+      const tbody = document.getElementById('payReportBody');
+      const tfoot = document.getElementById('payReportFoot');
+      const topStrip = document.getElementById('payTopSummary');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">ไม่พบรายการชำระเงินที่ตรงกับคำค้นหาหรือช่วงวันที่ที่เลือก</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = '<span class="summary-chip">แสดง <strong>0 รายการ</strong></span>';
+        return;
+      }
+
+      let sumActive = 0, sumGross = 0, sumDisc = 0, sumNet = 0, sumTransferNet = 0, sumCodNet = 0;
+      tbody.innerHTML = filtered.map((o) => {
+        const gross = Number(o.gross_baht || 0);
+        const disc = Number(o.coupon_discount_baht || 0) + Number(o.points_discount_baht || 0);
+        const netVal = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, gross - disc));
+        const isTransfer = String(o.payment_method || '').includes('โอนชำระ');
+        if (o.order_status !== 'cancelled') {
+          sumActive += 1;
+          sumGross += gross;
+          sumDisc += disc;
+          sumNet += netVal;
+          if (isTransfer) sumTransferNet += netVal;
+          else sumCodNet += netVal;
+        }
+        const slipCell = o.order_status === 'cancelled'
+          ? '<span class="badge b-cancelled">ยกเลิก</span>'
+          : o.payment_verified
+            ? `<span class="badge b-delivered">✓ ยืนยันยอดแล้ว</span><div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_verified_at || '')}</div>`
+            : o.payment_slip_data
+              ? `<span class="badge b-pending">⏳ สลิปรอตรวจ</span><div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_slip_name || 'slip.jpg')}</div>`
+              : (isTransfer ? '<span class="badge b-none">ยังไม่แนบสลิป</span>' : '<span class="badge b-none">เก็บเงินปลายทาง</span>');
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">
+              <strong>${esc(o.order_id)}</strong>
+              <div style="font-size:0.71rem; color:var(--ink-500);">${esc(o.created_at)}</div>
+            </td>
+            <td>
+              <strong>${esc(o.customer_name)}</strong>
+              <div style="font-size:0.72rem; color:var(--ink-500);">${esc(o.customer_phone)}</div>
+            </td>
+            <td>
+              <div style="font-size:0.78rem; color:var(--ink-900);">${esc(o.package_name)}</div>
+              <small style="color:var(--ink-500);">${o.bottles} ขวด • ${orderStatusBadge(o.order_status)}</small>
+            </td>
+            <td style="white-space:nowrap;">
+              <span class="badge ${isTransfer ? 'b-paid' : 'b-none'}">${isTransfer ? '📲 โอน/พร้อมเพย์' : '🚚 COD'}</span>
+            </td>
+            <td style="white-space:nowrap;">${fmtBaht(gross)}</td>
+            <td style="white-space:nowrap; color:var(--gold-600);">${disc > 0 ? '-' + fmtBaht(disc) : '฿0'}</td>
+            <td style="white-space:nowrap;">
+              <strong style="color:${o.order_status === 'cancelled' ? 'var(--ink-500)' : 'var(--green-800)'}; ${o.order_status === 'cancelled' ? 'text-decoration:line-through;' : ''}">${fmtBaht(netVal)}</strong>
+            </td>
+            <td>${slipCell}</td>
+            <td style="white-space:nowrap;">
+              ${o.payment_slip_data
+                ? `<button type="button" class="btn btn-xs ${o.payment_verified ? 'btn-print' : 'btn-approve'}" data-open-slip="${esc(o.order_id)}">🧾 ${o.payment_verified ? 'ดูสลิป' : 'ตรวจ & ยืนยัน'}</button>`
+                : `<button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const rangeBadge = (dateFrom || dateTo) ? ` (${dateFrom || 'เริ่มต้น'} ถึง ${dateTo || 'ปัจจุบัน'})` : '';
+      if (topStrip) {
+        topStrip.innerHTML = `
+          <span class="summary-chip">แสดง <strong>${filtered.length} บิล</strong> (ใช้งาน ${sumActive})${rangeBadge}</span>
+          <span class="summary-chip">ยอดก่อนลด <strong>${fmtBaht(sumGross)}</strong></span>
+          <span class="summary-chip gold">ส่วนลดรวม <strong>-${fmtBaht(sumDisc)}</strong></span>
+          <span class="summary-chip accent">ยอดรับสุทธิรวม <strong>${fmtBaht(sumNet)}</strong></span>
+          <span class="summary-chip blue">โอน/พร้อมเพย์ <strong>${fmtBaht(sumTransferNet)}</strong></span>
+          <span class="summary-chip">COD <strong>${fmtBaht(sumCodNet)}</strong></span>
+        `;
+      }
+      if (tfoot) {
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="4">รวมยอดรายงานชำระเงิน (${filtered.length} บิล • ไม่รวมบิลยกเลิก)</td>
+            <td>${fmtBaht(sumGross)}</td>
+            <td>-${fmtBaht(sumDisc)}</td>
+            <td>${fmtBaht(sumNet)}</td>
+            <td colspan="2">โอน ${fmtBaht(sumTransferNet)} • COD ${fmtBaht(sumCodNet)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    document.getElementById('paySearchInput').addEventListener('input', renderPaymentReport);
+    wireDatePresets('payDatePresets', 'payDateFrom', 'payDateTo', renderPaymentReport);
+    document.getElementById('payMethodFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pay-filter]');
+      if (!btn) return;
+      currentPayFilter = btn.dataset.payFilter;
+      document.querySelectorAll('#payMethodFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderPaymentReport();
+    });
+    document.getElementById('payReportBody').addEventListener('click', (e) => {
+      const slipBtn = e.target.closest('button[data-open-slip]');
+      if (slipBtn) { openSlipVerifyModal(slipBtn.dataset.openSlip); return; }
+      const rcBtn = e.target.closest('button[data-print-receipt]');
+      if (rcBtn) { openReceiptModal(rcBtn.dataset.printReceipt); return; }
+    });
+    document.getElementById('openPayCfgFromReportBtn').addEventListener('click', openPaymentConfigModal);
+    document.getElementById('printPaymentReportBtn').addEventListener('click', () => {
+      const tableHtml = document.querySelector('#paymentReportPanel table').outerHTML;
+      const summaryHtml = document.getElementById('payTopSummary').innerText;
+      printOnlyArea.innerHTML = `
+        <div class="doc-sheet">
+          <div class="doc-head">
+            <div class="doc-company">
+              <h3>💳 รายงานการรับชำระเงิน & กระทบยอดสลิปโอน</h3>
+              <div>${esc(summaryHtml)}</div>
+            </div>
+            <div class="doc-title-box">
+              <div class="doc-title-badge">PAYMENT RECONCILIATION</div>
+              <div>พิมพ์เมื่อ: ${esc(getReferenceTodayStr())}</div>
+            </div>
+          </div>
+          ${tableHtml}
+        </div>
+      `;
+      window.print();
+    });
+    document.getElementById('exportPaymentCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredPaymentOrders();
+      const header = ['order_id', 'created_at', 'customer_name', 'customer_phone', 'package_name', 'payment_method', 'gross_baht', 'discount_baht', 'net_baht', 'has_slip', 'payment_verified', 'payment_verified_at', 'order_status'];
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [header.join(',')].concat(rows.map((o) => {
+        const gross = Number(o.gross_baht || 0);
+        const disc = Number(o.coupon_discount_baht || 0) + Number(o.points_discount_baht || 0);
+        const net = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, gross - disc));
+        return [o.order_id, o.created_at, o.customer_name, o.customer_phone, o.package_name, o.payment_method, gross, disc, net, o.payment_slip_data ? 'yes' : 'no', o.payment_verified ? 'verified' : 'unverified', o.payment_verified_at || '', o.order_status].map(escCsv).join(',');
+      }));
+      const blob = new Blob(['\ufeff' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'synergy_payment_reconciliation.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดรายงานกระทบยอดการชำระเงิน (.CSV) แล้ว ✓');
     });
 
     checkAuthOnLoad();
