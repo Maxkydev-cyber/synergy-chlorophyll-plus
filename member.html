@@ -270,10 +270,10 @@
     /* Portal Navigation Tabs */
     .portal-tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 20px;
+      padding-bottom: 4px;
+      margin-bottom: 18px;
     }
     .portal-tab {
       white-space: nowrap;
@@ -281,9 +281,9 @@
       background: var(--white);
       color: var(--ink-700);
       font-family: 'Prompt', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 9px 15px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -328,30 +328,89 @@
     }
     .kpi-card {
       background: var(--white);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px 15px;
+      padding: 15px 14px;
       box-shadow: var(--shadow-sm);
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      font-family: inherit;
+    }
+    button.kpi-card.kpi-clickable {
+      width: 100%;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    button.kpi-card.kpi-clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(13, 66, 39, 0.13);
+      border-color: var(--green-500);
+      background: #f6fcf8;
+    }
+    button.kpi-card.primary.kpi-clickable:hover {
+      background: linear-gradient(135deg, #0b3a22, #186b40);
+      border-color: #7ee2ab;
+      box-shadow: 0 12px 26px rgba(13, 66, 39, 0.28);
     }
     .kpi-card.primary {
       background: linear-gradient(135deg, var(--green-900), var(--green-700));
       color: #fff;
       border-color: transparent;
     }
-    .kpi-card small { display: block; font-size: 0.76rem; color: var(--ink-500); margin-bottom: 4px; }
+    .kpi-card small {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-500);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .kpi-card.primary small { color: #c7e7d4; }
     .kpi-card strong {
       display: block;
       font-family: 'Prompt', sans-serif;
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 800;
       color: var(--green-950);
-      line-height: 1.22;
+      line-height: 1.2;
+      white-space: nowrap;
     }
     .kpi-card.primary strong { color: #ffe396; }
-    .kpi-card span { display: block; font-size: 0.76rem; color: var(--ink-500); margin-top: 4px; }
-    .kpi-card.primary span { color: #d6f1e2; }
+    .kpi-sub-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 6px;
+      font-size: 0.73rem;
+      line-height: 1.4;
+      color: var(--ink-500);
+      margin-top: 2px;
+    }
+    .kpi-card.primary .kpi-sub-meta { color: #d6f1e2; }
+    .kpi-inline-tok { white-space: nowrap; }
+    .kpi-cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--green-800);
+      background: #eaf7ef;
+      padding: 2px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .kpi-card.primary .kpi-cta-pill {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffe396;
+    }
 
     /* Panels */
     .panel {
@@ -915,32 +974,47 @@
 
       <!-- TAB 1: Overview & Share Link -->
       <section class="tab-pane active" id="pane-overview">
-        <div class="kpi-grid">
-          <div class="kpi-card primary">
-            <small>💰 ค่าคอมมิชชั่นสะสมรวม</small>
-            <strong id="mKpiEarned">฿0</strong>
-            <span id="mKpiEarnedSub">โอนแล้ว ฿0 • พร้อมโอน ฿0 • รออนุมัติ ฿0</span>
-          </div>
-          <div class="kpi-card">
-            <small>📦 ประวัติการสั่งซื้อของฉัน</small>
-            <strong id="mKpiMyOrders">0 ออเดอร์</strong>
-            <span id="mKpiMyOrdersSub">รวม 0 ขวด • กำลังจัดส่ง 0</span>
-          </div>
-          <div class="kpi-card">
-            <small>🔗 คลิกลิงก์แนะนำ & ปิดการขาย</small>
-            <strong id="mKpiClicks">0 คลิก</strong>
-            <span id="mKpiConv">เพื่อนสั่งซื้อ 0 ออเดอร์ (0%)</span>
-          </div>
-          <div class="kpi-card">
-            <small>⭐ แต้มสะสม & S-Stamp คงเหลือ</small>
-            <strong id="mKpiPoints" style="color:#b45309;">0 แต้ม</strong>
-            <span id="mKpiPointsSub">แลกส่วนลดได้ ฿0 • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button></span>
-          </div>
-          <div class="kpi-card">
-            <small>🪪 สถานะ KYC & บัญชีรับโอน</small>
-            <strong id="mKpiKyc">-</strong>
-            <span id="mKpiBank">ยังไม่ระบุบัญชีธนาคาร</span>
-          </div>
+        <div class="kpi-grid" id="memberKpiGrid">
+          <button type="button" class="kpi-card primary kpi-clickable" data-jump-tab="commissions" title="คลิกดูรายงานค่าคอมมิชชั่นและสลิปโอนเงิน">
+            <div>
+              <small>💰 ค่าคอมมิชชั่นสะสมรวม</small>
+              <strong id="mKpiEarned">฿0</strong>
+              <div class="kpi-sub-meta" id="mKpiEarnedSub">โอนแล้ว ฿0 • พร้อมโอน ฿0 • รออนุมัติ ฿0</div>
+            </div>
+            <span class="kpi-cta-pill">ดูรายงาน & สลิป →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="orders" title="คลิกดูประวัติการสั่งซื้อและติดตามเลขพัสดุ">
+            <div>
+              <small>📦 ประวัติการสั่งซื้อของฉัน</small>
+              <strong id="mKpiMyOrders">0 ออเดอร์</strong>
+              <div class="kpi-sub-meta" id="mKpiMyOrdersSub">รวม 0 ขวด • กำลังจัดส่ง 0</div>
+            </div>
+            <span class="kpi-cta-pill">ติดตามพัสดุ →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="commissions" title="คลิกดูรายการเพื่อนที่สั่งซื้อผ่านลิงก์แนะนำของคุณ">
+            <div>
+              <small>🔗 คลิกลิงก์แนะนำ & ปิดขาย</small>
+              <strong id="mKpiClicks">0 คลิก</strong>
+              <div class="kpi-sub-meta" id="mKpiConv">เพื่อนสั่งซื้อ 0 ออเดอร์ (0%)</div>
+            </div>
+            <span class="kpi-cta-pill">ดูยอดเพื่อนสั่งซื้อ →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="points" title="คลิกดูแต้มสะสม S-Stamp และแลกคูปองส่วนลด">
+            <div>
+              <small>⭐ แต้มสะสม & S-Stamp</small>
+              <strong id="mKpiPoints" style="color:#b45309;">0 แต้ม</strong>
+              <div class="kpi-sub-meta" id="mKpiPointsSub">มูลค่า ฿0</div>
+            </div>
+            <span class="kpi-cta-pill" style="background:#fef3c7; color:#92400e;">แลกคูปองเลย →</span>
+          </button>
+          <button type="button" class="kpi-card kpi-clickable" data-jump-tab="kyc" title="คลิกตรวจสอบหรือแก้ไขข้อมูล KYC และบัญชีธนาคารรับโอน">
+            <div>
+              <small>🪪 สถานะ KYC & บัญชีรับโอน</small>
+              <strong id="mKpiKyc">-</strong>
+              <div class="kpi-sub-meta" id="mKpiBank">ยังไม่ระบุบัญชีธนาคาร</div>
+            </div>
+            <span class="kpi-cta-pill">ดู/แก้ไขบัญชี →</span>
+          </button>
         </div>
 
         <!-- Personal Affiliate Share Box with Luxury VIP Gift Voucher Card -->
@@ -1409,15 +1483,19 @@
 
     // --- Switch Dashboard Tabs ---
     const VALID_PORTAL_TABS = new Set(['overview', 'points', 'orders', 'commissions', 'kyc']);
-    function switchPortalTab(tabId) {
+    function switchPortalTab(tabId, syncHash = true) {
       if (!VALID_PORTAL_TABS.has(tabId)) return;
       document.querySelectorAll('.portal-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
       document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tabId}`));
+      if (syncHash && window.location.hash !== `#${tabId}`) {
+        try { history.replaceState(null, '', `#${tabId}`); } catch { /* ignore */ }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function applyHashPortalTab() {
       const h = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-      if (VALID_PORTAL_TABS.has(h)) switchPortalTab(h);
+      if (VALID_PORTAL_TABS.has(h)) switchPortalTab(h, false);
     }
     window.addEventListener('hashchange', applyHashPortalTab);
 
@@ -1625,15 +1703,21 @@
 
       // KPI Cards
       document.getElementById('mKpiEarned').textContent = fmtBaht(s.totalEarnedBaht);
-      document.getElementById('mKpiEarnedSub').textContent = `โอนแล้ว ${fmtBaht(s.paidCommBaht)} • พร้อมโอน ${fmtBaht(s.approvedCommBaht)} • รออนุมัติ ${fmtBaht(s.pendingCommBaht)}`;
+      document.getElementById('mKpiEarnedSub').innerHTML = [
+        `<span class="kpi-inline-tok">โอนแล้ว ${fmtBaht(s.paidCommBaht)}</span>`,
+        `<span class="kpi-inline-tok">• พร้อมโอน ${fmtBaht(s.approvedCommBaht)}</span>`,
+        `<span class="kpi-inline-tok">• รออนุมัติ ${fmtBaht(s.pendingCommBaht)}</span>`
+      ].join(' ');
       document.getElementById('mKpiMyOrders').textContent = `${s.myOrdersCount} ออเดอร์`;
-      document.getElementById('mKpiMyOrdersSub').textContent = `รวม ${s.myTotalBottles} ขวด • กำลังจัดส่ง ${s.myShippingCount}`;
+      document.getElementById('mKpiMyOrdersSub').innerHTML = `<span class="kpi-inline-tok">รวม ${s.myTotalBottles} ขวด</span> <span class="kpi-inline-tok">• กำลังส่ง ${s.myShippingCount}</span>`;
       document.getElementById('mKpiClicks').textContent = `${s.refClicks} คลิก`;
-      document.getElementById('mKpiConv').textContent = `เพื่อนสั่งซื้อ ${s.refOrdersCount} ออเดอร์ (Conv ${s.conversionRate}%)`;
+      document.getElementById('mKpiConv').innerHTML = `<span class="kpi-inline-tok">เพื่อนสั่ง ${s.refOrdersCount} ออเดอร์</span> <span class="kpi-inline-tok">(Conv ${s.conversionRate}%)</span>`;
 
       const kycShort = { verified: 'ผ่าน KYC ✓', pending: 'รอตรวจสอบ', rejected: 'ส่งใหม่', unverified: 'ยังไม่ยืนยัน' };
       document.getElementById('mKpiKyc').textContent = kycShort[m.kycStatus] || 'ยังไม่ยืนยัน';
-      document.getElementById('mKpiBank').textContent = hasBank ? `${m.bankName} • ${m.bankAccountNumber}` : 'ยังไม่ระบุบัญชีรับโอน';
+      document.getElementById('mKpiBank').innerHTML = hasBank
+        ? `<span class="kpi-inline-tok">${esc(m.bankName)}</span><span class="kpi-inline-tok" style="font-weight:700; color:var(--green-900);">${esc(m.bankAccountNumber)}</span>`
+        : '<span class="kpi-inline-tok">ยังไม่ระบุบัญชีรับโอน</span>';
 
       // Share card & Personalized Luxury VIP Gift Voucher Canvas
       document.getElementById('mShareDisc').textContent = fmtBaht(s.discountPerBottle || 100);
@@ -1656,7 +1740,7 @@
       const activeVCount = vouchers.filter((v) => v.status === 'active').length;
 
       document.getElementById('mKpiPoints').textContent = `${Number(ps.availablePoints || 0).toLocaleString('th-TH')} แต้ม`;
-      document.getElementById('mKpiPointsSub').innerHTML = `มูลค่า ฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 })} • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button>`;
+      document.getElementById('mKpiPointsSub').innerHTML = `<span class="kpi-inline-tok">มูลค่า ฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 })}</span> <span class="kpi-inline-tok">• สะสม ${Math.min(10, Number(ps.stampCount || 0))}/10 S-Stamp</span>`;
       document.getElementById('tabPointsBtn').textContent = `⭐ แต้ม & S-Stamp (${Number(ps.availablePoints || 0).toLocaleString('th-TH')})`;
       document.getElementById('tabOrdersBtn').textContent = `📦 ออเดอร์ & ติดตามพัสดุ (${myOrders.length})`;
       document.getElementById('tabCommBtn').textContent = `💰 รายงานค่าคอมมิชชั่น (${comms.length})`;
