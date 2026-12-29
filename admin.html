@@ -1904,6 +1904,7 @@
       <div class="top-actions">
         <button type="button" class="btn btn-members-menu" id="openMemberModalBtn">👥 จัดการสมาชิก</button>
         <button type="button" class="btn btn-add-product" id="openProductModalBtn">📦 เพิ่ม/แก้ไขสินค้า</button>
+        <button type="button" class="btn btn-outline" id="openPaymentConfigBtn" style="background:rgba(37,99,235,0.22); border-color:rgba(147,197,253,0.45); color:#fff;">💳 ตั้งค่าชำระเงิน / QR</button>
         <button type="button" class="btn btn-theme-menu" id="openThemeStudioBtn">🎨 ธีม & แบรนด์</button>
         <a href="infographics.html" class="btn btn-outline">🖼️ สื่ออินโฟกราฟิก</a>
         <a href="index.html" class="btn btn-outline">🌐 ไปหน้าเซลล์เพจ</a>
@@ -3207,8 +3208,125 @@
     </div>
   </div>
 
+  <!-- Merchant Payment & PromptPay QR Config Modal -->
+  <div class="modal-backdrop" id="paymentConfigModal" role="dialog" aria-modal="true" aria-label="ตั้งค่าช่องทางชำระเงินและพร้อมเพย์ QR">
+    <div class="modal-dialog" style="max-width:920px;">
+      <div class="modal-head">
+        <div>
+          <h2>💳 ตั้งค่าช่องทางชำระเงิน / บัญชีร้านค้า & PromptPay QR</h2>
+          <small>กำหนดเลขบัญชีธนาคารและพร้อมเพย์ของร้าน ระบบจะสร้าง Dynamic QR Code ตามยอดสุทธิให้ลูกค้าสแกนจ่ายอัตโนมัติ</small>
+        </div>
+        <button type="button" class="btn btn-outline" id="closePaymentConfigBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">✕ ปิด</button>
+      </div>
+      <form id="paymentConfigForm" class="settings-body" style="display:grid; gap:18px;">
+        <div class="feature-flag-grid">
+          <label class="feature-flag-card">
+            <input type="checkbox" id="payEnableCod" checked />
+            <div>
+              <strong style="font-size:0.86rem; color:var(--green-950); display:block;">🚚 เก็บเงินปลายทาง (COD)</strong>
+              <small style="color:var(--ink-500); font-size:0.74rem;">เปิดให้ลูกค้าเลือกชำระเงินปลายทางตอนรับสินค้า</small>
+            </div>
+          </label>
+          <label class="feature-flag-card">
+            <input type="checkbox" id="payEnableTransfer" checked />
+            <div>
+              <strong style="font-size:0.86rem; color:var(--green-950); display:block;">📲 โอนชำระ / พร้อมเพย์ QR</strong>
+              <small style="color:var(--ink-500); font-size:0.74rem;">แสดงบัญชีธนาคาร + QR Code ยอดสุทธิอัตโนมัติ</small>
+            </div>
+          </label>
+          <label class="feature-flag-card">
+            <input type="checkbox" id="payRequireSlip" checked />
+            <div>
+              <strong style="font-size:0.86rem; color:var(--green-950); display:block;">🧾 บังคับแนบสลิปโอนเงิน</strong>
+              <small style="color:var(--ink-500); font-size:0.74rem;">ต้องอัปโหลดรูปสลิปก่อนกดยืนยันสั่งซื้อ (เมื่อเลือกโอน)</small>
+            </div>
+          </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:18px; align-items:start;" class="settings-grid-2">
+          <div style="display:grid; gap:12px;">
+            <div class="f-group">
+              <label for="payBankName">ธนาคารของร้านค้า</label>
+              <select id="payBankName">
+                <option value="ธนาคารกสิกรไทย (KBANK)">ธนาคารกสิกรไทย (KBANK)</option>
+                <option value="ธนาคารไทยพาณิชย์ (SCB)">ธนาคารไทยพาณิชย์ (SCB)</option>
+                <option value="ธนาคารกรุงเทพ (BBL)">ธนาคารกรุงเทพ (BBL)</option>
+                <option value="ธนาคารกรุงไทย (KTB)">ธนาคารกรุงไทย (KTB)</option>
+                <option value="ธนาคารกรุงศรีอยุธยา (BAY)">ธนาคารกรุงศรีอยุธยา (BAY)</option>
+                <option value="ธนาคารทหารไทยธนชาต (TTB)">ธนาคารทหารไทยธนชาต (TTB)</option>
+                <option value="ธนาคารออมสิน (GSB)">ธนาคารออมสิน (GSB)</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="payAccountName">ชื่อบัญชีรับเงินของร้านค้า</label>
+              <input id="payAccountName" type="text" placeholder="เช่น บจก. ซินเนอร์จี เวลเนส" required />
+            </div>
+            <div class="settings-grid-2">
+              <div class="f-group">
+                <label for="payAccountNumber">เลขที่บัญชีธนาคาร (ตัวเลขติดกัน ไม่มีขีด)</label>
+                <input id="payAccountNumber" type="tel" inputmode="numeric" maxlength="16" placeholder="เช่น 0982445671" />
+              </div>
+              <div class="f-group">
+                <label for="payPromptpayId">เบอร์ / เลขพร้อมเพย์สร้าง QR (10 หรือ 13 หลัก)</label>
+                <input id="payPromptpayId" type="tel" inputmode="numeric" maxlength="15" placeholder="เช่น 0891234567" />
+              </div>
+            </div>
+            <div class="f-group">
+              <label for="payNote">ข้อความแนะนำการโอนชำระ (แสดงใต้ QR หน้าสั่งซื้อ)</label>
+              <textarea id="payNote" rows="2" placeholder="โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม."></textarea>
+            </div>
+            <div class="f-group">
+              <label for="payCustomQrFile">หรืออัปโหลดรูป QR Code ร้านค้าเอง (ไม่บังคับ — หากไม่อัปโหลด ระบบจะสร้าง PromptPay QR ยอดสุทธิให้อัตโนมัติ)</label>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input id="payCustomQrFile" type="file" accept="image/*" style="flex:1; min-width:180px;" />
+                <button type="button" class="btn btn-xs btn-cancel" id="clearCustomQrBtn">ล้างรูป QR เดิม (ใช้ Auto QR)</button>
+              </div>
+              <input type="hidden" id="payCustomQrData" value="" />
+            </div>
+          </div>
+
+          <div style="background:#f5faf7; border:1.5px solid var(--border); border-radius:16px; padding:16px; text-align:center;">
+            <strong style="display:block; font-family:'Prompt',sans-serif; font-size:0.9rem; color:var(--green-950); margin-bottom:6px;">📱 พรีวิว PromptPay QR (ทดสอบยอด ฿1,000.00)</strong>
+            <small style="display:block; color:var(--ink-500); font-size:0.75rem; margin-bottom:10px;">อัปเดตเรียลไทม์ตามเลขพร้อมเพย์ด้านซ้าย (มาตรฐาน EMVCo สแกนได้ทุกธนาคาร)</small>
+            <canvas id="adminQrPreviewCanvas" style="width:100%; max-width:250px; height:auto; border-radius:12px; border:1px solid var(--border); box-shadow:0 6px 18px rgba(13,66,39,0.1);"></canvas>
+            <div id="adminQrModeNote" style="margin-top:8px; font-size:0.74rem; color:var(--green-800); font-weight:600;"></div>
+          </div>
+        </div>
+
+        <div class="settings-footer" style="margin-top:4px;">
+          <button type="button" class="btn btn-outline" id="cancelPaymentConfigBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" style="padding:11px 22px;">💾 บันทึกการตั้งค่าชำระเงิน & QR ทันที</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Payment Slip Verification Modal -->
+  <div class="modal-backdrop" id="slipVerifyModal" role="dialog" aria-modal="true" aria-label="ตรวจสอบสลิปโอนเงิน">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h2>🧾 ตรวจสอบสลิปโอนเงินลูกค้า</h2>
+          <small id="slipModalSub">ตรวจยอดโอนและกดยืนยันยอดก่อนเตรียมจัดส่งสินค้า</small>
+        </div>
+        <button type="button" class="btn btn-outline" id="closeSlipVerifyBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">✕ ปิด</button>
+      </div>
+      <div class="settings-body" style="display:grid; gap:14px;">
+        <div id="slipOrderMetaBox" style="background:var(--green-50); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.84rem; color:var(--ink-900);"></div>
+        <div style="text-align:center; background:#f8faf9; border:1.5px dashed var(--border); border-radius:14px; padding:12px;">
+          <img id="slipPreviewImg" src="" alt="สลิปโอนเงินลูกค้า" style="max-width:100%; max-height:420px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.12);" />
+        </div>
+        <div class="settings-footer" style="margin-top:0;">
+          <button type="button" class="btn btn-outline" id="cancelSlipVerifyBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+          <button type="button" class="btn btn-primary" id="confirmVerifySlipBtn" style="padding:10px 20px;">✓ ยืนยันยอดโอนถูกต้อง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="demo-store.js"></script>
   <script src="theme-engine.js"></script>
+  <script src="promptpay-qr.js"></script>
   <script>
     let latestData = null;
     let currentFilter = 'all';
@@ -4992,6 +5110,7 @@
           <td class="col-cust">
             <strong>${esc(o.customer_name)}</strong> <span style="font-size:0.74rem; color:var(--ink-700);">(${esc(o.customer_phone)})</span>
             <div style="font-size:0.72rem; color:var(--ink-500);">${esc(o.payment_method)} • ${esc(o.customer_address)}</div>
+            ${o.payment_slip_data ? `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-xs" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;" data-open-slip="${esc(o.order_id)}">🧾 ดูสลิปโอนเงิน</button>${o.payment_verified ? '<span class="badge b-delivered" style="font-size:0.68rem;">✓ ยืนยันยอดแล้ว</span>' : '<span class="badge b-pending" style="font-size:0.68rem;">⏳ รอตรวจสลิป</span>'}</div>` : ''}
           </td>
           <td class="col-pkg">
             <strong>${o.bottles} ขวด</strong>
@@ -5582,6 +5701,11 @@
       if (printBtn && latestData) {
         const o = latestData.orders.find((item) => item.order_id === printBtn.dataset.printLabel);
         if (o) openPrintLabelModal([o]);
+        return;
+      }
+      const openSlipBtn = e.target.closest('button[data-open-slip]');
+      if (openSlipBtn) {
+        openSlipVerifyModal(openSlipBtn.dataset.openSlip);
         return;
       }
       const openShipBtn = e.target.closest('button[data-open-ship]');
@@ -6994,6 +7118,214 @@
       }
       lockDashboard();
       showToast('ออกจากระบบหลังบ้านเรียบร้อยแล้ว');
+    });
+
+    // --- Merchant Payment & PromptPay QR Config Modal Logic ---
+    const paymentConfigModal = document.getElementById('paymentConfigModal');
+    const slipVerifyModal = document.getElementById('slipVerifyModal');
+    let currentSlipOrderId = '';
+
+    function renderAdminQrPreview() {
+      const canvas = document.getElementById('adminQrPreviewCanvas');
+      const noteEl = document.getElementById('adminQrModeNote');
+      if (!canvas || !window.SynergyPromptPay) return;
+      const ppId = document.getElementById('payPromptpayId').value.replace(/\D+/g, '');
+      const accName = document.getElementById('payAccountName').value.trim();
+      const bankName = document.getElementById('payBankName').value;
+      const customQr = document.getElementById('payCustomQrData').value.trim();
+      const info = window.SynergyPromptPay.renderPromptPayCard(canvas, {
+        promptpayId: ppId,
+        amount: 1000,
+        accountName: accName,
+        bankName,
+        customQrImage: customQr
+      });
+      if (noteEl && info) {
+        noteEl.textContent = info.mode === 'custom_image'
+          ? '✓ กำลังใช้รูป QR ร้านค้าที่อัปโหลดเอง'
+          : (info.mode === 'emvco' ? `✓ EMVCo PromptPay QR พร้อมใช้งาน (${ppId})` : '⚠️ กรุณากรอกเลขพร้อมเพย์ 10 หรือ 13 หลัก');
+      }
+    }
+
+    async function openPaymentConfigModal() {
+      let st = null;
+      if (!useStaticDemo) {
+        try {
+          const r = await fetch('/api/settings', { cache: 'no-store' });
+          if (r.ok) { const j = await r.json(); if (j && j.ok) st = j.settings; }
+        } catch { /* fallback */ }
+      }
+      if (!st && window.SynergyDemoStore) st = window.SynergyDemoStore.getSettings();
+      const pay = (st && st.payment) ? st.payment : {
+        enableCod: true, enableTransfer: true, requireSlip: true,
+        bankName: 'ธนาคารกสิกรไทย (KBANK)',
+        bankAccountName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
+        bankAccountNumber: '0982445671',
+        promptpayId: '0891234567',
+        customQrImage: '',
+        paymentNote: 'โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.'
+      };
+      document.getElementById('payEnableCod').checked = pay.enableCod !== false;
+      document.getElementById('payEnableTransfer').checked = pay.enableTransfer !== false;
+      document.getElementById('payRequireSlip').checked = pay.requireSlip !== false;
+      document.getElementById('payBankName').value = pay.bankName || 'ธนาคารกสิกรไทย (KBANK)';
+      document.getElementById('payAccountName').value = pay.bankAccountName || '';
+      document.getElementById('payAccountNumber').value = String(pay.bankAccountNumber || '').replace(/\D+/g, '');
+      document.getElementById('payPromptpayId').value = String(pay.promptpayId || '').replace(/\D+/g, '');
+      document.getElementById('payNote').value = pay.paymentNote || '';
+      document.getElementById('payCustomQrData').value = pay.customQrImage || '';
+      document.getElementById('payCustomQrFile').value = '';
+      paymentConfigModal.classList.add('open');
+      renderAdminQrPreview();
+    }
+
+    function closePaymentConfigModal() {
+      paymentConfigModal.classList.remove('open');
+    }
+
+    document.getElementById('openPaymentConfigBtn').addEventListener('click', openPaymentConfigModal);
+    document.getElementById('closePaymentConfigBtn').addEventListener('click', closePaymentConfigModal);
+    document.getElementById('cancelPaymentConfigBtn').addEventListener('click', closePaymentConfigModal);
+    paymentConfigModal.addEventListener('click', (e) => { if (e.target === paymentConfigModal) closePaymentConfigModal(); });
+
+    ['payAccountNumber', 'payPromptpayId'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => {
+        const clean = el.value.replace(/\D+/g, '');
+        if (el.value !== clean) el.value = clean;
+        renderAdminQrPreview();
+      });
+    });
+    ['payAccountName', 'payBankName'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', renderAdminQrPreview);
+    });
+
+    document.getElementById('payCustomQrFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 560;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          document.getElementById('payCustomQrData').value = c.toDataURL('image/jpeg', 0.85);
+          renderAdminQrPreview();
+          showToast('อัปโหลดรูป QR ร้านค้าแล้ว กดบันทึกเพื่อเปิดใช้งานครับ');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('clearCustomQrBtn').addEventListener('click', () => {
+      document.getElementById('payCustomQrData').value = '';
+      document.getElementById('payCustomQrFile').value = '';
+      renderAdminQrPreview();
+      showToast('สลับกลับเป็น Auto Dynamic PromptPay QR แล้ว ✓');
+    });
+
+    document.getElementById('paymentConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enableCod = document.getElementById('payEnableCod').checked;
+      const enableTransfer = document.getElementById('payEnableTransfer').checked;
+      if (!enableCod && !enableTransfer) {
+        showToast('กรุณาเปิดช่องทางชำระเงินอย่างน้อย 1 ช่องทางครับ');
+        return;
+      }
+      const payPayload = {
+        enableCod,
+        enableTransfer,
+        requireSlip: document.getElementById('payRequireSlip').checked,
+        bankName: document.getElementById('payBankName').value,
+        bankAccountName: document.getElementById('payAccountName').value.trim(),
+        bankAccountNumber: document.getElementById('payAccountNumber').value.replace(/\D+/g, ''),
+        promptpayId: document.getElementById('payPromptpayId').value.replace(/\D+/g, ''),
+        promptpayName: document.getElementById('payAccountName').value.trim(),
+        customQrImage: document.getElementById('payCustomQrData').value.trim(),
+        paymentNote: document.getElementById('payNote').value.trim()
+      };
+      let ok = false;
+      if (!useStaticDemo) {
+        try {
+          const r = await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payment: payPayload })
+          });
+          const j = await r.json();
+          ok = Boolean(r.ok && j.ok);
+        } catch { ok = false; }
+      }
+      if (window.SynergyDemoStore) {
+        const d = window.SynergyDemoStore.saveSettings({ payment: payPayload });
+        if (useStaticDemo) ok = Boolean(d && d.ok);
+      }
+      if (ok) {
+        closePaymentConfigModal();
+        showToast('💳 บันทึกบัญชีร้านค้า & PromptPay QR เรียบร้อย! อัปเดตหน้าสั่งซื้อทันที ✓');
+      } else {
+        showToast('ไม่สามารถบันทึกการตั้งค่าชำระเงินได้ กรุณาลองใหม่');
+      }
+    });
+
+    // --- Payment Slip Verification Modal Logic ---
+    function openSlipVerifyModal(orderId) {
+      if (!latestData) return;
+      const o = latestData.orders.find((item) => item.order_id === orderId);
+      if (!o || !o.payment_slip_data) return;
+      currentSlipOrderId = o.order_id;
+      const netVal = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, Number(o.gross_baht || 0) - Number(o.coupon_discount_baht || 0) - Number(o.points_discount_baht || 0)));
+      document.getElementById('slipOrderMetaBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+          <strong>ออเดอร์ ${esc(o.order_id)}</strong>
+          <strong style="color:var(--green-800); font-size:1rem;">ยอดต้องโอน: ${fmtBaht(netVal)}</strong>
+        </div>
+        <div>ลูกค้า: <strong>${esc(o.customer_name)}</strong> (${esc(o.customer_phone)}) • ${esc(o.package_name)}</div>
+        <div style="margin-top:4px; color:var(--ink-500); font-size:0.78rem;">
+          ไฟล์สลิป: ${esc(o.payment_slip_name || 'slip.jpg')} • สถานะ: ${o.payment_verified ? `<strong style="color:var(--green-700);">✓ ยืนยันยอดแล้ว (${esc(o.payment_verified_at || '')})</strong>` : '<strong style="color:#b45309;">⏳ รอแอดมินตรวจสอบ</strong>'}
+        </div>
+      `;
+      document.getElementById('slipPreviewImg').src = o.payment_slip_data;
+      const confirmBtn = document.getElementById('confirmVerifySlipBtn');
+      confirmBtn.style.display = o.payment_verified ? 'none' : 'inline-flex';
+      slipVerifyModal.classList.add('open');
+    }
+
+    function closeSlipVerifyModal() {
+      slipVerifyModal.classList.remove('open');
+      currentSlipOrderId = '';
+    }
+
+    document.getElementById('closeSlipVerifyBtn').addEventListener('click', closeSlipVerifyModal);
+    document.getElementById('cancelSlipVerifyBtn').addEventListener('click', closeSlipVerifyModal);
+    slipVerifyModal.addEventListener('click', (e) => { if (e.target === slipVerifyModal) closeSlipVerifyModal(); });
+
+    document.getElementById('confirmVerifySlipBtn').addEventListener('click', async () => {
+      if (!currentSlipOrderId) return;
+      let ok = false;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        const res = window.SynergyDemoStore.updateOrder(currentSlipOrderId, 'verify_payment');
+        ok = Boolean(res && res.ok);
+      } else {
+        const r = await fetch(`/api/orders/${encodeURIComponent(currentSlipOrderId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_payment' })
+        });
+        const j = await r.json();
+        ok = Boolean(r.ok && j.ok);
+      }
+      if (ok) {
+        closeSlipVerifyModal();
+        await loadReport();
+        showToast(`✓ ยืนยันยอดโอนจากสลิปออเดอร์ ${currentSlipOrderId} เรียบร้อยแล้ว!`);
+      }
     });
 
     checkAuthOnLoad();
