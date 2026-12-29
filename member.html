@@ -1324,6 +1324,39 @@
       if (jump) switchPortalTab(jump.dataset.jumpTab);
     });
 
+    // --- Member 8-Hour Idle Session Timeout Watchdog ---
+    const MEMBER_IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
+    let memberIdleTimer = null;
+    let lastMemberActivityMark = 0;
+
+    function clearMemberIdleTimer() {
+      if (memberIdleTimer) {
+        clearTimeout(memberIdleTimer);
+        memberIdleTimer = null;
+      }
+    }
+
+    function resetMemberIdleTimer() {
+      if (!memberPayload) return;
+      const now = Date.now();
+      if (memberIdleTimer && (now - lastMemberActivityMark) < 30000) return;
+      lastMemberActivityMark = now;
+      clearMemberIdleTimer();
+      memberIdleTimer = setTimeout(async () => {
+        if (!memberPayload) return;
+        if (memberServerAvailable) {
+          await fetch('/api/member/logout', { method: 'POST' }).catch(() => {});
+        }
+        if (window.SynergyDemoStore) window.SynergyDemoStore.memberLogout();
+        loadMemberState();
+        showToast('🔒 หมดเวลาใช้งานอัตโนมัติ (ครบ 8 ชั่วโมง) กรุณาเข้าสู่ระบบสมาชิกใหม่ครับ');
+      }, MEMBER_IDLE_TIMEOUT_MS);
+    }
+
+    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach((evt) => {
+      window.addEventListener(evt, resetMemberIdleTimer, { passive: true });
+    });
+
     // --- Load Member Session & Dashboard Data ---
     async function loadMemberState() {
       let data = null;
@@ -1333,7 +1366,7 @@
           const json = await res.json();
           if (json && json.ok) {
             memberServerAvailable = true;
-            document.getElementById('memberModeBadge').textContent = '🔒 SQLite Member DB';
+            document.getElementById('memberModeBadge').textContent = '🔒 SQLite Member • Timeout 8 ชม.';
             data = json;
           }
         }
@@ -1342,7 +1375,7 @@
       }
 
       if (!data && window.SynergyDemoStore) {
-        document.getElementById('memberModeBadge').textContent = '🔒 Demo Member Portal';
+        document.getElementById('memberModeBadge').textContent = '🔒 Demo Member • Timeout 8 ชม.';
         data = window.SynergyDemoStore.getMemberMe();
       }
 
@@ -1350,8 +1383,11 @@
         memberPayload = data;
         document.getElementById('memberAuthGate').classList.add('hidden');
         document.getElementById('memberApp').classList.add('unlocked');
+        lastMemberActivityMark = 0;
+        resetMemberIdleTimer();
         renderMemberDashboard();
       } else {
+        clearMemberIdleTimer();
         memberPayload = null;
         document.getElementById('memberApp').classList.remove('unlocked');
         document.getElementById('memberAuthGate').classList.remove('hidden');
