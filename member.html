@@ -1481,6 +1481,7 @@
 
           <div style="font-size:0.82rem; color:var(--ink-500);">
             <strong>ที่อยู่จัดส่ง:</strong> ${esc(o.customer_address)} • <strong>วิธีชำระเงิน:</strong> ${esc(o.payment_method)}
+            ${o.payment_slip_data ? ` • <span style="display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; ${o.payment_verified ? 'background:#e2f8ec; color:#0b5d33;' : 'background:#fef3c7; color:#92400e;'}">${o.payment_verified ? '🧾 ยืนยันสลิปโอนแล้ว ✓' : '🧾 แนบสลิปแล้ว (รอแอดมินตรวจยอด)'}</span>` : ''}
           </div>
         </article>
       `;
