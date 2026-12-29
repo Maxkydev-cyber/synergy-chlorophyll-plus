@@ -1684,6 +1684,7 @@
         background: rgba(255,255,255,0.06);
       }
       .admin-nav-tab.active { border-color: transparent; }
+      .admin-nav-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
       .nav-badge { min-width: 18px; height: 18px; padding: 0 5px; font-size: 0.68rem; }
 
       .container { padding: 16px 12px 48px; }
@@ -1814,6 +1815,9 @@
         </button>
         <button type="button" class="admin-nav-tab" data-view="stock" id="navTabStock">
           📦 รายงานสต็อกสินค้า <span class="nav-badge" id="navBadgeStock">0</span>
+        </button>
+        <button type="button" class="admin-nav-tab" data-view="points" id="navTabPoints">
+          ⭐ แต้ม & คูปอง <span class="nav-badge" id="navBadgePoints">0</span>
         </button>
       </nav>
     </div>
@@ -2220,6 +2224,129 @@
             <tr><td colspan="10" class="empty-state">กำลังโหลดข้อมูล...</td></tr>
           </tbody>
           <tfoot id="ordersFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    <!-- ==================== VIEW 5: LOYALTY POINTS & VOUCHERS (20 แต้ม = 1 บาท) ==================== -->
+    <div class="admin-view" id="view-points">
+    <section class="panel" id="pointsReportPanel">
+      <div class="panel-head">
+        <div>
+          <h2>⭐ รายงานระบบสะสมแต้ม & คูปองแลกซื้อ (Loyalty Points • 20 แต้ม = 1 บาท)</h2>
+          <small>มาตรฐานเดียวกับ Bangchak / PTT • สะสมแต้มราย SKU (Manual) ปลดล็อกเมื่อจัดส่งสำเร็จ และแลกคูปอง 7-Eleven Style</small>
+        </div>
+        <span class="badge b-delivered" style="font-size:0.8rem; padding:6px 12px;">เรตมาตรฐาน: 20 แต้ม = ฿1.00</span>
+      </div>
+
+      <div class="stock-kpi-grid">
+        <div class="stock-kpi">
+          <small>⭐ แต้มแจกสะสมทั้งหมด</small>
+          <strong id="ptKpiEarned" style="color:var(--green-700);">0 แต้ม</strong>
+        </div>
+        <div class="stock-kpi">
+          <small>🎟️ แต้มที่ถูกแลกใช้แล้ว</small>
+          <strong id="ptKpiRedeemed" style="color:var(--blue-600);">0 แต้ม</strong>
+        </div>
+        <div class="stock-kpi warn">
+          <small>💰 แต้มคงเหลือในระบบ (ภาระแลกซื้อ)</small>
+          <strong id="ptKpiCirculating">0 แต้ม (฿0)</strong>
+        </div>
+        <div class="stock-kpi">
+          <small>🎫 คูปองแต้ม (พร้อมใช้ / ใช้แล้ว)</small>
+          <strong id="ptKpiVouchers" style="color:var(--green-950);">0 / 0 ใบ</strong>
+        </div>
+      </div>
+
+      <!-- Quick Admin Campaign Bonus / Adjust Points -->
+      <form id="adminAdjustPointsForm" style="margin:14px 22px 0; padding:14px 16px; background:var(--green-50); border:1.5px solid var(--border); border-radius:14px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px;">
+        <div class="f-group" style="flex:1 1 200px; margin:0;">
+          <label for="adjPtMember">🎁 แจกแต้มแคมเปญ / ปรับยอดสมาชิก</label>
+          <select id="adjPtMember" required></select>
+        </div>
+        <div class="f-group" style="flex:0 1 160px; margin:0;">
+          <label for="adjPtAmount">จำนวนแต้ม (+เพิ่ม / -หัก)</label>
+          <input id="adjPtAmount" type="number" step="20" value="200" placeholder="เช่น 200 หรือ -200" required />
+        </div>
+        <div class="f-group" style="flex:1 1 210px; margin:0;">
+          <label for="adjPtNote">หมายเหตุแคมเปญ <span id="adjPtBahtPreview" style="color:var(--green-700); font-weight:700;">(≈ ฿10.00)</span></label>
+          <input id="adjPtNote" type="text" placeholder="เช่น โบนัสวันเกิด / กิจกรรมสะสมแต้ม" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="height:40px;">⭐ บันทึกแต้ม</button>
+      </form>
+
+      <!-- Search + Date-to-Date + Type Filter Toolbar -->
+      <div class="filter-toolbar" style="margin-top:14px;">
+        <input type="search" id="pointsSearchInput" class="toolbar-search" placeholder="🔍 ค้นหาชื่อสมาชิก, เบอร์โทร, รหัสออเดอร์, รหัสคูปอง PTS-... หรือหมายเหตุ..." />
+        <div class="date-range-group">
+          <label for="pointsDateFrom">📅 ช่วงวันที่:</label>
+          <input type="date" id="pointsDateFrom" aria-label="วันที่เริ่มต้นรายการแต้ม" />
+          <span>ถึง</span>
+          <input type="date" id="pointsDateTo" aria-label="วันที่สิ้นสุดรายการแต้ม" />
+        </div>
+        <div class="preset-pills" id="pointsDatePresets">
+          <button type="button" class="preset-pill" data-preset="today">วันนี้</button>
+          <button type="button" class="preset-pill" data-preset="7d">7 วัน</button>
+          <button type="button" class="preset-pill" data-preset="month">เดือนนี้</button>
+          <button type="button" class="preset-pill clear-btn" data-preset="clear">ล้าง</button>
+        </div>
+        <div class="filter-pills" id="pointsTypeFilters">
+          <button type="button" class="filter-pill active" data-pt-type="all">ทั้งหมด</button>
+          <button type="button" class="filter-pill" data-pt-type="earn">🟢 รับแต้มจากออเดอร์</button>
+          <button type="button" class="filter-pill" data-pt-type="bonus">🎁 โบนัสแคมเปญ</button>
+          <button type="button" class="filter-pill" data-pt-type="redeem">🎟️ แลกคูปองส่วนลด</button>
+        </div>
+      </div>
+
+      <div class="table-summary-strip" id="pointsTopSummary"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>วัน-เวลา</th>
+              <th>สมาชิก / เบอร์โทร</th>
+              <th>ประเภท</th>
+              <th>อ้างอิง / รายละเอียด</th>
+              <th>แต้มรับ (+)</th>
+              <th>แต้มใช้ (-)</th>
+              <th>มูลค่าเทียบเท่า (20 แต้ม = ฿1)</th>
+            </tr>
+          </thead>
+          <tbody id="pointsTableBody">
+            <tr><td colspan="7" class="empty-state">กำลังโหลดรายการแต้มสะสม...</td></tr>
+          </tbody>
+          <tfoot id="pointsTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Points Vouchers Ledger -->
+    <section class="panel" id="vouchersReportPanel">
+      <div class="panel-head">
+        <div>
+          <h2>🎟️ ทะเบียนคูปองส่วนลดที่แลกจากแต้มสะสม (Points Vouchers)</h2>
+          <small>ติดตามรหัสคูปอง PTS-... ที่สมาชิกแลกไปและสถานะการนำไปใช้ลดราคาในคำสั่งซื้อ</small>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสคูปอง</th>
+              <th>เจ้าของคูปอง</th>
+              <th>รายละเอียดคูปอง</th>
+              <th>แต้มที่ใช้แลก</th>
+              <th>มูลค่าส่วนลด (฿)</th>
+              <th>สถานะ / ออเดอร์ที่ใช้</th>
+              <th>วันที่ออกคูปอง</th>
+            </tr>
+          </thead>
+          <tbody id="vouchersTableBody">
+            <tr><td colspan="7" class="empty-state">ยังไม่มีคูปองที่แลกจากแต้มสะสม</td></tr>
+          </tbody>
+          <tfoot id="vouchersTableFoot"></tfoot>
         </table>
       </div>
     </section>
@@ -2960,7 +3087,7 @@
     let currentAdminView = 'dashboard';
 
     function switchAdminView(viewName, updateHash = true) {
-      const valid = ['dashboard', 'orders', 'referrers', 'stock'];
+      const valid = ['dashboard', 'orders', 'referrers', 'stock', 'points'];
       const target = valid.includes(viewName) ? viewName : 'dashboard';
       currentAdminView = target;
       document.querySelectorAll('.admin-view').forEach((v) => {
@@ -3043,11 +3170,16 @@
       const bOrders = document.getElementById('navBadgeOrders');
       const bRefs = document.getElementById('navBadgeReferrers');
       const bStock = document.getElementById('navBadgeStock');
+      const bPoints = document.getElementById('navBadgePoints');
       if (bOrders) bOrders.textContent = ordersCount;
       if (bRefs) bRefs.textContent = refCount;
       if (bStock) {
         bStock.textContent = lowOrOut > 0 ? `${prods.length} (⚠️${lowOrOut})` : `${prods.length}`;
         bStock.classList.toggle('warn', lowOrOut > 0);
+      }
+      if (bPoints) {
+        const circ = Number((latestData.pointsSummary || {}).circulatingPoints || 0);
+        bPoints.textContent = circ.toLocaleString('th-TH');
       }
     }
 
@@ -3069,6 +3201,7 @@
       renderSalesAnalytics();
       renderBonusPayoutDashboard();
       renderStockReport();
+      renderPointsReport();
       renderLeaderboard();
       renderOrders();
       updateMemberManagerBadge();
@@ -3076,6 +3209,189 @@
         renderMembersTable();
       }
     }
+
+    // --- Loyalty Points & Vouchers Admin Report (20 แต้ม = 1 บาท) ---
+    let currentPointsTypeFilter = 'all';
+
+    function renderPointsReport() {
+      if (!latestData) return;
+      const ps = latestData.pointsSummary || {};
+      const rate = Number(ps.pointsPerBaht || 20);
+      const txs = Array.isArray(latestData.pointTransactions) ? latestData.pointTransactions : [];
+      const vouchers = Array.isArray(latestData.vouchers) ? latestData.vouchers : [];
+      const members = Array.isArray(latestData.members) ? latestData.members : [];
+
+      const elEarned = document.getElementById('ptKpiEarned');
+      const elRed = document.getElementById('ptKpiRedeemed');
+      const elCirc = document.getElementById('ptKpiCirculating');
+      const elV = document.getElementById('ptKpiVouchers');
+      if (elEarned) elEarned.textContent = `${Number(ps.totalEarnedPoints || 0).toLocaleString('th-TH')} แต้ม`;
+      if (elRed) elRed.textContent = `${Number(ps.totalRedeemedPoints || 0).toLocaleString('th-TH')} แต้ม (฿${Number(ps.redeemedBaht || 0).toLocaleString('th-TH')})`;
+      if (elCirc) elCirc.textContent = `${Number(ps.circulatingPoints || 0).toLocaleString('th-TH')} แต้ม (฿${Number(ps.liabilityBaht || 0).toLocaleString('th-TH')})`;
+      if (elV) elV.textContent = `${Number(ps.activeVouchers || 0)} พร้อมใช้ / ${Number(ps.usedVouchers || 0)} ใช้แล้ว`;
+
+      // Populate adjust member dropdown
+      const memSel = document.getElementById('adjPtMember');
+      if (memSel) {
+        const prev = memSel.value;
+        memSel.innerHTML = members.map((m) =>
+          `<option value="${esc(m.phone_digits)}">${esc(m.name)} (${esc(m.phone_display)}) • มี ${Number(m.availablePoints || 0).toLocaleString('th-TH')} แต้ม</option>`
+        ).join('');
+        if (prev && members.some((m) => m.phone_digits === prev)) memSel.value = prev;
+      }
+
+      // Filter transactions
+      const q = (document.getElementById('pointsSearchInput')?.value || '').trim().toLowerCase();
+      const dateFrom = document.getElementById('pointsDateFrom')?.value || '';
+      const dateTo = document.getElementById('pointsDateTo')?.value || '';
+      const filtered = txs.filter((t) => {
+        if (!inDateRange(t.created_at, dateFrom, dateTo)) return false;
+        if (currentPointsTypeFilter !== 'all' && t.tx_type !== currentPointsTypeFilter) return false;
+        if (!q) return true;
+        const hay = [t.member_name, t.phone_digits, t.ref_id, t.note, t.tx_type].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = document.getElementById('pointsTableBody');
+      const tfoot = document.getElementById('pointsTableFoot');
+      const topStrip = document.getElementById('pointsTopSummary');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">ไม่พบรายการเคลื่อนไหวแต้มสะสมในเงื่อนไขที่เลือก</td></tr>';
+        if (tfoot) tfoot.innerHTML = '';
+        if (topStrip) topStrip.innerHTML = `<span class="summary-chip">แสดง <strong>0 รายการ</strong></span>`;
+      } else {
+        const typeLbl = {
+          earn: ['🟢 รับแต้มจากออเดอร์', 'b-delivered'],
+          bonus: ['🎁 โบนัสแคมเปญ', 'b-pending'],
+          redeem: ['🎟️ แลกคูปองส่วนลด', 'b-paid']
+        };
+        let sumIn = 0, sumOut = 0;
+        tbody.innerHTML = filtered.map((t) => {
+          const pts = Number(t.points || 0);
+          const pIn = pts > 0 ? pts : 0;
+          const pOut = pts < 0 ? Math.abs(pts) : 0;
+          sumIn += pIn;
+          sumOut += pOut;
+          const bVal = Math.round((Math.abs(pts) / rate) * 100) / 100;
+          const [tl, tc] = typeLbl[t.tx_type] || [t.tx_type, 'b-none'];
+          return `
+            <tr>
+              <td style="font-size:0.78rem; color:var(--ink-500); white-space:nowrap;">${esc(t.created_at || '-')}</td>
+              <td><strong>${esc(t.member_name || '-')}</strong><div style="font-size:0.74rem; color:var(--ink-500);">${esc(t.phone_digits)}</div></td>
+              <td><span class="badge ${tc}">${tl}</span></td>
+              <td><span class="code-tag" style="font-size:0.72rem;">${esc(t.ref_id || '-')}</span><div style="font-size:0.76rem; color:var(--ink-700); margin-top:3px;">${esc(t.note || '')}</div></td>
+              <td style="color:var(--green-700); font-weight:700;">${pIn > 0 ? `+${pIn.toLocaleString('th-TH')}` : '-'}</td>
+              <td style="color:var(--blue-600); font-weight:700;">${pOut > 0 ? `-${pOut.toLocaleString('th-TH')}` : '-'}</td>
+              <td><strong>฿${bVal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
+            </tr>
+          `;
+        }).join('');
+
+        const netPts = sumIn - sumOut;
+        const netBaht = Math.round((netPts / rate) * 100) / 100;
+        if (topStrip) {
+          topStrip.innerHTML = `
+            <span class="summary-chip">แสดง <strong>${filtered.length} รายการ</strong></span>
+            <span class="summary-chip accent">แต้มรับรวม <strong>+${sumIn.toLocaleString('th-TH')} แต้ม</strong></span>
+            <span class="summary-chip blue">แต้มใช้รวม <strong>-${sumOut.toLocaleString('th-TH')} แต้ม</strong></span>
+            <span class="summary-chip gold">แต้มสุทธิ <strong>${netPts >= 0 ? '+' : ''}${netPts.toLocaleString('th-TH')} แต้ม (฿${netBaht.toLocaleString('th-TH', { minimumFractionDigits: 2 })})</strong></span>
+          `;
+        }
+        if (tfoot) {
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="4">รวมรายการแต้มสะสม (${filtered.length} รายการ • เรต ${rate} แต้ม = ฿1)</td>
+              <td>+${sumIn.toLocaleString('th-TH')} แต้ม</td>
+              <td>-${sumOut.toLocaleString('th-TH')} แต้ม</td>
+              <td>สุทธิ ฿${netBaht.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+          `;
+        }
+      }
+
+      // Render Vouchers ledger
+      const vBody = document.getElementById('vouchersTableBody');
+      const vFoot = document.getElementById('vouchersTableFoot');
+      if (vBody) {
+        if (!vouchers.length) {
+          vBody.innerHTML = '<tr><td colspan="7" class="empty-state">ยังไม่มีคูปองแต้มสะสมในระบบ</td></tr>';
+          if (vFoot) vFoot.innerHTML = '';
+        } else {
+          let sumVCost = 0, sumVBaht = 0;
+          vBody.innerHTML = vouchers.map((v) => {
+            sumVCost += Number(v.points_cost || 0);
+            sumVBaht += Number(v.discount_baht || 0);
+            const isUsed = v.status === 'used';
+            return `
+              <tr>
+                <td><span class="code-tag">${esc(v.voucher_code)}</span></td>
+                <td><strong>${esc(v.member_name || '-')}</strong><div style="font-size:0.74rem; color:var(--ink-500);">${esc(v.phone_digits)}</div></td>
+                <td>${esc(v.title)}</td>
+                <td><strong>${Number(v.points_cost || 0).toLocaleString('th-TH')} แต้ม</strong></td>
+                <td><strong style="color:var(--green-800);">${fmtBaht(v.discount_baht || 0)}</strong></td>
+                <td>${isUsed ? `<span class="badge b-paid">ใช้แล้ว (${esc(v.used_order_id || '-')})</span>` : '<span class="badge b-delivered">✓ พร้อมใช้ลดราคา</span>'}</td>
+                <td style="font-size:0.78rem; color:var(--ink-500);">${esc(v.created_at || '-')}</td>
+              </tr>
+            `;
+          }).join('');
+          if (vFoot) {
+            vFoot.innerHTML = `
+              <tr>
+                <td colspan="3">รวมคูปองทั้งหมด (${vouchers.length} ใบ)</td>
+                <td>${sumVCost.toLocaleString('th-TH')} แต้ม</td>
+                <td>${fmtBaht(sumVBaht)}</td>
+                <td colspan="2">พร้อมใช้ ${vouchers.filter((x) => x.status === 'active').length} ใบ • ใช้แล้ว ${vouchers.filter((x) => x.status === 'used').length} ใบ</td>
+              </tr>
+            `;
+          }
+        }
+      }
+    }
+
+    document.getElementById('pointsSearchInput').addEventListener('input', renderPointsReport);
+    wireDatePresets('pointsDatePresets', 'pointsDateFrom', 'pointsDateTo', renderPointsReport);
+    document.getElementById('pointsTypeFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pt-type]');
+      if (!btn) return;
+      currentPointsTypeFilter = btn.dataset.ptType;
+      document.querySelectorAll('#pointsTypeFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+      renderPointsReport();
+    });
+    document.getElementById('adjPtAmount').addEventListener('input', (e) => {
+      const v = Number(e.target.value) || 0;
+      const b = Math.round((Math.abs(v) / 20) * 100) / 100;
+      const el = document.getElementById('adjPtBahtPreview');
+      if (el) el.textContent = `(≈ ${v < 0 ? '-' : '+'}฿${b.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} @ 20 แต้ม = ฿1)`;
+    });
+    document.getElementById('adminAdjustPointsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phoneDigits = document.getElementById('adjPtMember').value;
+      const points = Number(document.getElementById('adjPtAmount').value) || 0;
+      const note = document.getElementById('adjPtNote').value.trim() || 'โบนัสแคมเปญจากแอดมิน';
+      if (!phoneDigits || points === 0) {
+        showToast('กรุณาเลือกสมาชิกและระบุจำนวนแต้มที่ไม่ใช่ 0 ครับ');
+        return;
+      }
+      let res = null;
+      if (useStaticDemo && window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.adminAdjustPoints(phoneDigits, points, note);
+      } else {
+        const r = await fetch('/api/admin/points/adjust', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phoneDigits, points, note })
+        });
+        res = await r.json();
+      }
+      if (res && res.ok) {
+        document.getElementById('adjPtNote').value = '';
+        showToast(`บันทึกแต้ม ${points > 0 ? '+' : ''}${points.toLocaleString('th-TH')} แต้ม เรียบร้อย (ยอดคงเหลือ ${Number(res.newBalance || 0).toLocaleString('th-TH')} แต้ม) ✓`);
+        loadReport();
+      } else {
+        showToast((res && res.error) || 'ไม่สามารถปรับยอดแต้มได้');
+      }
+    });
 
     // --- Executive Bonus Visual Dashboard & Commission Payout Transfer Report ---
     let currentPayoutFilter = 'all';
@@ -4456,17 +4772,21 @@
           <td>
             <strong>${o.bottles} ขวด</strong>
             <div style="font-size:0.76rem; color:var(--ink-500);">${esc(o.package_name)}</div>
+            ${Number(o.points_earned || 0) > 0 ? `<div style="font-size:0.72rem; color:#b45309; font-weight:600; margin-top:2px;">⭐ +${Number(o.points_earned).toLocaleString('th-TH')} แต้ม${o.order_status === 'delivered' ? ' (เข้าแล้ว)' : ' (รอส่งสำเร็จ)'}</div>` : ''}
           </td>
           <td>
             <strong style="color:${o.order_status === 'cancelled' ? 'var(--ink-500)' : 'var(--green-800)'}; ${o.order_status === 'cancelled' ? 'text-decoration:line-through;' : ''}">${fmtBaht(netVal)}</strong>
-            ${o.gross_baht && o.coupon_discount_baht > 0 ? `<div style="font-size:0.72rem; color:var(--ink-500);">ก่อนลด ${fmtBaht(o.gross_baht)}</div>` : ''}
+            ${o.gross_baht && (Number(o.coupon_discount_baht || 0) + Number(o.points_discount_baht || 0)) > 0 ? `<div style="font-size:0.72rem; color:var(--ink-500);">ก่อนลด ${fmtBaht(o.gross_baht)}</div>` : ''}
           </td>
           <td>
             ${o.referral_code
               ? `<span class="code-tag">${esc(o.referral_code)}</span><div style="font-size:0.76rem; color:var(--ink-500);">โดย ${esc(o.referrer_name || '-')}</div>`
               : '<span style="color:var(--ink-500);">ซื้อตรง (ไม่มีโค้ด)</span>'}
           </td>
-          <td><strong>${fmtBaht(o.coupon_discount_baht)}</strong></td>
+          <td>
+            <strong>${fmtBaht(o.coupon_discount_baht)}</strong>
+            ${Number(o.points_discount_baht || 0) > 0 ? `<div style="font-size:0.72rem; color:var(--blue-600); font-weight:600;">🎟️ ${esc(o.voucher_code_used || 'คูปองแต้ม')} (-${fmtBaht(o.points_discount_baht)})</div>` : ''}
+          </td>
           <td><strong>${fmtBaht(o.referrer_commission_baht)}</strong></td>
           <td>
             ${orderStatusBadge(o.order_status)}
@@ -5237,6 +5557,7 @@
             <td>
               <div style="font-size:0.78rem;">ซื้อเอง: <strong>${Number(m.myOrdersCount || 0)} ออเดอร์</strong> (${Number(m.myTotalBottles || 0)} ขวด)</div>
               <div style="font-size:0.78rem; color:var(--green-800);">ค่าคอมรวม: <strong>${fmtBaht(m.totalEarnedBaht || 0)}</strong></div>
+              <div style="font-size:0.74rem; color:#b45309; font-weight:600;">⭐ แต้มสะสม: ${Number(m.availablePoints || 0).toLocaleString('th-TH')} แต้ม (฿${(Number(m.availablePoints || 0) / 20).toLocaleString('th-TH', { maximumFractionDigits: 2 })})</div>
               <div style="font-size:0.72rem; color:var(--ink-500);">โอนแล้ว ${fmtBaht(m.paidBaht || 0)} • พร้อมโอน ${fmtBaht(m.approvedBaht || 0)}</div>
             </td>
             <td>
@@ -5650,6 +5971,7 @@
         target.sku = card.querySelector('[data-field="sku"]').value.trim().toUpperCase();
         target.category = card.querySelector('[data-field="category"]').value;
         target.bottles = Math.max(1, Number(card.querySelector('[data-field="bottles"]').value) || 1);
+        target.pointsEarn = Math.max(0, Number(card.querySelector('[data-field="pointsEarn"]').value) || 0);
         target.unitLabel = card.querySelector('[data-field="unitLabel"]').value.trim();
         target.sub = card.querySelector('[data-field="sub"]').value.trim();
         target.price = Math.max(0, Number(card.querySelector('[data-field="price"]').value) || 0);
@@ -5825,8 +6147,12 @@
 
           <div class="f-row-2">
             <div class="f-group">
-              <label>หน่วยคำนวณค่าคอม</label>
-              <input type="number" min="1" step="1" data-field="bottles" value="${Number(p.bottles) || 1}" required />
+              <label>⭐ แต้มสะสมที่ได้รับ (Manual ราย SKU)</label>
+              <input type="hidden" data-field="bottles" value="${Number(p.bottles) || 1}" />
+              <input type="number" min="0" step="20" data-field="pointsEarn" value="${Number(p.pointsEarn ?? 240)}" required />
+              <small data-sku-pts-val="${esc(p.id)}" style="display:block; margin-top:4px; font-size:0.72rem; color:#92400e; font-weight:600;">
+                หมายเหตุ: 20 แต้ม = 1 บาท • มูลค่าแลกซื้อ ≈ ฿${(Number(p.pointsEarn ?? 240) / 20).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </small>
             </div>
             <div class="f-group">
               <label>ปริมาณ / ขนาดบรรจุ</label>
@@ -5912,6 +6238,7 @@
         comparePrice: 1290,
         discountBaht: 100,
         commissionBaht: 100,
+        pointsEarn: 200,
         stock: 30,
         minStock: 10,
         status: 'active',
@@ -6000,6 +6327,14 @@
         const dc = Math.max(0, Number(card.querySelector('[data-field="discountBaht"]').value) || 0);
         const pill = card.querySelector(`[data-sku-net="${prodId}"]`);
         if (pill) pill.textContent = `ราคาหลังคูปอง ฿${Math.max(0, pr - dc).toLocaleString('th-TH')}`;
+      }
+      if (e.target.matches('input[data-field="pointsEarn"]')) {
+        const card = e.target.closest('.pkg-edit-card');
+        if (!card) return;
+        const prodId = card.dataset.pkgId;
+        const pts = Math.max(0, Number(e.target.value) || 0);
+        const hint = card.querySelector(`[data-sku-pts-val="${prodId}"]`);
+        if (hint) hint.textContent = `หมายเหตุ: 20 แต้ม = 1 บาท • มูลค่าแลกซื้อ ≈ ฿${(pts / 20).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
     });
 
@@ -6106,7 +6441,7 @@
       adminApp.classList.add('unlocked');
       document.getElementById('logoutBtn').textContent = `🚪 ออกจากระบบ (${username || 'admin'})`;
       const hashView = (window.location.hash || '').replace(/^#/, '');
-      if (['orders', 'referrers', 'stock', 'dashboard'].includes(hashView)) {
+      if (['orders', 'referrers', 'stock', 'points', 'dashboard'].includes(hashView)) {
         switchAdminView(hashView, false);
       } else {
         switchAdminView('dashboard', false);
