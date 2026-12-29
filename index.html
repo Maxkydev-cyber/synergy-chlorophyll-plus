@@ -3169,6 +3169,11 @@
               <span>หากมีรหัสแนะนำจากเพื่อน สามารถกรอกในช่องคูปองด้านขวาเพื่อรับส่วนลดทันที <span class="js-current-discount">฿200</span> ครับ</span>
             </div>
 
+            <div class="ref-applied-box" id="orderPointsSummary" style="background:linear-gradient(135deg,#fffdf3,#fef6dc); border-color:rgba(184,135,40,0.35); margin-top:10px;">
+              <strong style="color:#784d06;">⭐ แต้มสะสมที่จะได้รับจากออเดอร์นี้: +500 แต้ม</strong>
+              <span style="color:#6b4b0e;">สะสมครบ 20 แต้ม = ฿1.00 (1,000 แต้ม = คูปองลด ฿50) • แต้มเข้ากระเป๋าสมาชิกอัตโนมัติเมื่อจัดส่งสำเร็จ</span>
+            </div>
+
             <ul class="trust-mini">
               <li>✓ สินค้าของแท้ อย. 10-3-03142-1-0023</li>
               <li>✓ แพ็กกันกระแทกอย่างดี จัดส่งด่วนทั่วไทย</li>
@@ -3183,11 +3188,21 @@
 
             <!-- Coupon / Referral Code Input -->
             <div class="field">
-              <label for="couponCodeInput">รหัสคูปองแนะนำจากเพื่อน (ลดทันที ฿100/ขวด • ถ้ากดลิงก์เพื่อนมาระบบกรอกให้อัตโนมัติ)</label>
+              <label for="couponCodeInput">รหัสคูปองแนะนำจากเพื่อน (ถ้ากดลิงก์เพื่อนมาระบบกรอกให้อัตโนมัติ)</label>
               <div class="coupon-input-row">
                 <input id="couponCodeInput" name="couponCode" type="text" placeholder="เช่น CHLO-DEMO100" />
                 <button type="button" class="btn btn-gold btn-sm" id="applyCouponBtn" style="white-space:nowrap;">ใช้คูปอง</button>
               </div>
+            </div>
+
+            <!-- Loyalty Points Voucher Input (20 แต้ม = 1 บาท) -->
+            <div class="field">
+              <label for="pointsVoucherInput">🎟️ รหัสคูปองแลกแต้มสะสม (20 แต้ม = 1 บาท • ใช้ลดเพิ่มร่วมกับโค้ดเพื่อนได้)</label>
+              <div class="coupon-input-row">
+                <input id="pointsVoucherInput" name="pointsVoucher" type="text" placeholder="เช่น PTS-VIP50 (แลกจากหน้าสมาชิก)" />
+                <button type="button" class="btn btn-secondary btn-sm" id="applyPointsVoucherBtn" style="white-space:nowrap;">ใช้คูปองแต้ม</button>
+              </div>
+              <small id="pointsVoucherStatus" style="display:block; margin-top:5px; font-size:0.78rem; color:var(--ink-500);">มีแต้มสะสม? <a href="member.html" style="color:var(--green-800); text-decoration:underline; font-weight:600;">เปิดหน้าสมาชิกเพื่อแลกแต้มเป็นคูปองส่วนลด →</a></small>
             </div>
 
             <div class="form-row-2">
@@ -3318,11 +3333,13 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
     }
 
-    // --- State for Active Referral Attribution (Referee Side) ---
+    // --- State for Active Referral Attribution (Referee Side) & Points Voucher ---
     let activeReferral = null; // { code: 'CHLO-XXXX', owner: 'คุณนัท', savedAt: timestamp }
+    let activePointsVoucher = null; // { voucherCode: 'PTS-...', discountBaht: 50, title: '...' }
     let selectedBottles = 2;
     let selectedProductDiscount = null;
     let selectedProductCommission = null;
+    let selectedProductPoints = 500;
 
     function trackReferralClickApi(code, owner, source = 'link') {
       if (!code) return;
@@ -3414,6 +3431,19 @@
       const totalCommission = selectedProductCommission !== null
         ? selectedProductCommission
         : (selectedBottles * REFERRAL_CONFIG.commissionPerBottle);
+      const ptsDisc = activePointsVoucher ? Math.max(0, Number(activePointsVoucher.discountBaht) || 0) : 0;
+      const combinedDiscount = (activeReferral ? totalDiscount : 0) + ptsDisc;
+
+      // Update Points Earn Summary Box
+      const orderPointsSummary = document.getElementById('orderPointsSummary');
+      if (orderPointsSummary) {
+        const ptsEarn = Math.max(0, Number(selectedProductPoints) || 0);
+        const ptsBaht = (ptsEarn / 20).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        orderPointsSummary.innerHTML = `
+          <strong style="color:#784d06;">⭐ แต้มสะสมที่จะได้รับจากออเดอร์นี้: +${ptsEarn.toLocaleString('th-TH')} แต้ม (≈ ฿${ptsBaht})</strong>
+          <span style="color:#6b4b0e;">เรตมาตรฐาน 20 แต้ม = 1 บาท${activePointsVoucher ? ` • <strong>ใช้คูปองแต้ม ${escapeHtml(activePointsVoucher.voucherCode)} ลดเพิ่มทันที -฿${ptsDisc.toLocaleString('th-TH')} ✓</strong>` : ' • แต้มเข้ากระเป๋าสมาชิกอัตโนมัติเมื่อจัดส่งสำเร็จ'}</span>
+        `;
+      }
 
       // Update package coupon preview tags (supports per-SKU discountBaht!)
       document.querySelectorAll('[data-coupon-preview]').forEach((el) => {
@@ -3439,15 +3469,15 @@
           <strong>✓ ใช้คูปองส่วนลด ${escapeHtml(activeReferral.code)} แล้ว!</strong>
           <span>จากคำแนะนำของ ${escapeHtml(activeReferral.owner)} • <strong>รับส่วนลดทันที ฿${totalDiscount.toLocaleString('th-TH')}</strong> (ผู้แนะนำจะได้รับค่าแนะนำ ฿${totalCommission.toLocaleString('th-TH')} เมื่อออเดอร์สำเร็จ)</span>
         `;
-        submitOrderBtn.textContent = `ยืนยันสั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount.toLocaleString('th-TH')}`;
-        heroOrderBtn.textContent = `สั่งซื้อพร้อมใช้คูปองลด ฿${totalDiscount.toLocaleString('th-TH')} →`;
+        submitOrderBtn.textContent = `ยืนยันสั่งซื้อพร้อมส่วนลดรวม ฿${combinedDiscount.toLocaleString('th-TH')}`;
+        heroOrderBtn.textContent = `สั่งซื้อพร้อมใช้คูปองลด ฿${combinedDiscount.toLocaleString('th-TH')} →`;
       } else {
         vipBanner.classList.remove('active');
         orderRefSummary.innerHTML = `
           <strong>💡 ยังไม่ได้ใช้รหัสคูปองจากเพื่อน</strong>
           <span>หากมีรหัสแนะนำจากเพื่อน สามารถกรอกในช่องคูปองด้านขวาเพื่อรับส่วนลดทันที <strong>฿${totalDiscount.toLocaleString('th-TH')}</strong> ครับ</span>
         `;
-        submitOrderBtn.textContent = 'ยืนยันการสั่งซื้อ';
+        submitOrderBtn.textContent = ptsDisc > 0 ? `ยืนยันสั่งซื้อพร้อมคูปองแต้มลด ฿${ptsDisc.toLocaleString('th-TH')}` : 'ยืนยันการสั่งซื้อ';
         heroOrderBtn.textContent = 'สั่งซื้อตอนนี้ / เลือกชุดสุดคุ้ม';
       }
     }
@@ -3601,6 +3631,51 @@
       clearReferral();
       document.getElementById('couponCodeInput').value = '';
       showToast('ยกเลิกการใช้คูปองแนะนำเพื่อนแล้ว');
+    });
+
+    // Manual Points Voucher Apply (?voucher=PTS-XXXX or typed input)
+    async function validateAndApplyPointsVoucher(rawCode, silent = false) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      const statusEl = document.getElementById('pointsVoucherStatus');
+      const inputEl = document.getElementById('pointsVoucherInput');
+      if (!code) {
+        activePointsVoucher = null;
+        if (statusEl) statusEl.innerHTML = 'มีแต้มสะสม? <a href="member.html" style="color:var(--green-800); text-decoration:underline; font-weight:600;">เปิดหน้าสมาชิกเพื่อแลกแต้มเป็นคูปองส่วนลด →</a>';
+        syncReferralUI();
+        return;
+      }
+      if (inputEl) inputEl.value = code;
+      let res = null;
+      if (window.location.protocol.startsWith('http')) {
+        try {
+          const r = await fetch(`/api/voucher/${encodeURIComponent(code)}`, { cache: 'no-store' });
+          if (r.status !== 404 || !window.SynergyDemoStore) {
+            res = await r.json();
+          }
+        } catch { res = null; }
+      }
+      if (!res && window.SynergyDemoStore) {
+        res = window.SynergyDemoStore.validateVoucher(code);
+      }
+      if (res && res.ok && res.voucher) {
+        activePointsVoucher = res.voucher;
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:var(--green-700); font-weight:700;">✓ ใช้คูปองแต้ม ${escapeHtml(res.voucher.voucherCode)} สำเร็จ • ลดเพิ่มทันที ฿${Number(res.voucher.discountBaht).toLocaleString('th-TH')} (${escapeHtml(res.voucher.title)})</span>`;
+        }
+        syncReferralUI();
+        if (!silent) showToast(`ใช้คูปองแต้มสะสม ${res.voucher.voucherCode} ลดเพิ่มทันที ฿${res.voucher.discountBaht} ✓`);
+      } else {
+        activePointsVoucher = null;
+        if (statusEl) {
+          statusEl.innerHTML = `<span style="color:#c53939; font-weight:600;">✕ ${escapeHtml((res && res.error) || 'ไม่พบรหัสคูปองแต้มสะสมนี้')}</span>`;
+        }
+        syncReferralUI();
+        if (!silent) showToast((res && res.error) || 'รหัสคูปองแต้มสะสมไม่ถูกต้องหรือถูกใช้ไปแล้ว');
+      }
+    }
+
+    document.getElementById('applyPointsVoucherBtn').addEventListener('click', () => {
+      validateAndApplyPointsVoucher(document.getElementById('pointsVoucherInput').value, false);
     });
 
     // Manual Coupon Apply in Order Form
@@ -3827,6 +3902,7 @@
       selectedBottles = Number(card.dataset.bottles) || 1;
       selectedProductDiscount = card.dataset.prodDiscount !== undefined ? Number(card.dataset.prodDiscount) : null;
       selectedProductCommission = card.dataset.prodCommission !== undefined ? Number(card.dataset.prodCommission) : null;
+      selectedProductPoints = card.dataset.prodPoints !== undefined ? Number(card.dataset.prodPoints) : (selectedBottles * 240);
       selectedProductName = card.dataset.prodName || REFERRAL_CONFIG.shopName;
       selectedProductId = card.dataset.prodId || '';
       selectedPkgTitle.textContent = card.dataset.pkgTitle;
@@ -3883,6 +3959,9 @@
       let commission = activeReferral ? activeComm : 0;
       let selfReferralBlocked = false;
       let resolvedRefName = activeReferral ? activeReferral.owner : null;
+      let pointsEarned = Math.max(0, Number(selectedProductPoints) || 0);
+      let voucherCodeUsed = activePointsVoucher ? activePointsVoucher.voucherCode : '';
+      let pointsDiscountBaht = activePointsVoucher ? Math.max(0, Number(activePointsVoucher.discountBaht) || 0) : 0;
 
       const payload = {
         productId: selectedProductId || '',
@@ -3898,6 +3977,7 @@
         referrerName: resolvedRefName,
         couponDiscountBaht: discount,
         referrerCommissionBaht: commission,
+        voucherCode: voucherCodeUsed,
         createdAt: new Date().toISOString()
       };
 
@@ -3910,16 +3990,20 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (res.ok) {
-            const saved = await res.json();
-            if (saved && saved.ok) {
-              savedViaApi = true;
-              orderId = saved.orderId;
-              discount = saved.couponDiscountBaht;
-              commission = saved.referrerCommissionBaht;
-              selfReferralBlocked = Boolean(saved.selfReferralBlocked);
-              if (saved.referrerName) resolvedRefName = saved.referrerName;
-            }
+          const saved = await res.json().catch(() => null);
+          if (res.ok && saved && saved.ok) {
+            savedViaApi = true;
+            orderId = saved.orderId;
+            discount = saved.couponDiscountBaht;
+            commission = saved.referrerCommissionBaht;
+            pointsEarned = saved.pointsEarned ?? pointsEarned;
+            voucherCodeUsed = saved.voucherCodeUsed || '';
+            pointsDiscountBaht = saved.pointsDiscountBaht || 0;
+            selfReferralBlocked = Boolean(saved.selfReferralBlocked);
+            if (saved.referrerName) resolvedRefName = saved.referrerName;
+          } else if (res.status === 400 && saved && saved.error) {
+            showToast(saved.error);
+            return;
           }
         } catch {
           savedViaApi = false;
@@ -3927,11 +4011,26 @@
       }
       if (!savedViaApi && window.SynergyDemoStore) {
         const localSaved = window.SynergyDemoStore.createOrder(payload);
+        if (!localSaved.ok) {
+          showToast(localSaved.error || 'ไม่สามารถบันทึกคำสั่งซื้อได้');
+          return;
+        }
         orderId = localSaved.orderId;
         discount = localSaved.couponDiscountBaht;
         commission = localSaved.referrerCommissionBaht;
+        pointsEarned = localSaved.pointsEarned ?? pointsEarned;
+        voucherCodeUsed = localSaved.voucherCodeUsed || '';
+        pointsDiscountBaht = localSaved.pointsDiscountBaht || 0;
         selfReferralBlocked = Boolean(localSaved.selfReferralBlocked);
         if (localSaved.referrerName) resolvedRefName = localSaved.referrerName;
+      }
+      if (voucherCodeUsed) {
+        activePointsVoucher = null;
+        const pvInp = document.getElementById('pointsVoucherInput');
+        if (pvInp) pvInp.value = '';
+        const pvSt = document.getElementById('pointsVoucherStatus');
+        if (pvSt) pvSt.innerHTML = 'มีแต้มสะสม? <a href="member.html" style="color:var(--green-800); text-decoration:underline; font-weight:600;">เปิดหน้าสมาชิกเพื่อแลกแต้มเป็นคูปองส่วนลด →</a>';
+        syncReferralUI();
       }
 
       // Optional external Webhook integration (Google Sheets / Make / n8n)
@@ -3961,6 +4060,12 @@
             : `คูปองส่วนลดผู้แนะนำ: ไม่ได้ใช้`,
         !selfReferralBlocked && activeReferral
           ? `บันทึกค่าแนะนำลงหลังบ้าน (รอจัดส่งสำเร็จ): ฿${commission} ให้รหัส ${activeReferral.code}`
+          : '',
+        voucherCodeUsed
+          ? `🎟️ คูปองแต้มสะสม (${voucherCodeUsed}): ลดเพิ่มทันที -฿${pointsDiscountBaht}`
+          : '',
+        pointsEarned > 0
+          ? `⭐ แต้มสะสมที่จะได้รับ (เมื่อจัดส่งสำเร็จ): +${pointsEarned.toLocaleString('th-TH')} แต้ม (≈ ฿${(pointsEarned / 20).toFixed(2)} @ 20 แต้ม = 1 บาท)`
           : '',
         note ? `หมายเหตุ: ${note}` : ''
       ].filter(Boolean);
@@ -4111,6 +4216,7 @@
         const pkgMeta = `${pCat}${sku ? ` • รหัส ${sku}` : ''} • ${p.sub || unitLabel}`;
         const itemDiscount = p.discountBaht !== undefined ? Math.max(0, Number(p.discountBaht)) : (b * REFERRAL_CONFIG.discountPerBottle);
         const itemCommission = p.commissionBaht !== undefined ? Math.max(0, Number(p.commissionBaht)) : (b * REFERRAL_CONFIG.commissionPerBottle);
+        const itemPoints = p.pointsEarn !== undefined ? Math.max(0, Number(p.pointsEarn)) : (b * 240);
         const disc = activeReferral ? itemDiscount : 0;
         const net = Math.max(0, price - disc);
 
@@ -4126,7 +4232,7 @@
         const isPopular = Boolean(p.badge);
         const isSelected = !isOut && idx === defaultIdx;
         return `
-          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-img="${escapeHtml(imgUrl)}" data-prod-discount="${itemDiscount}" data-prod-commission="${itemCommission}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
+          <article class="pkg-card ${isPopular ? 'popular' : ''} ${isSelected ? 'selected' : ''}" data-prod-id="${escapeHtml(p.id || '')}" data-prod-name="${escapeHtml(p.name)}" data-prod-img="${escapeHtml(imgUrl)}" data-prod-discount="${itemDiscount}" data-prod-commission="${itemCommission}" data-prod-points="${itemPoints}" data-out-of-stock="${isOut ? '1' : '0'}" data-bottles="${b}" data-pkg-title="${escapeHtml(pkgTitle)}" data-pkg-meta="${escapeHtml(pkgMeta)}">
             ${p.badge ? `<span class="pkg-ribbon">${escapeHtml(p.badge)}</span>` : ''}
             <div class="pkg-img-wrap">
               <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(p.name)}" class="zoomable" loading="lazy" onerror="this.src='300788_0.jpg'" />
@@ -4144,6 +4250,7 @@
             <div class="pkg-coupon-tag" data-coupon-preview="${b}" data-prod-discount="${itemDiscount}">
               🎁 มีโค้ดแนะนำเพื่อน? ใช้ลดเพิ่มทันที ฿${itemDiscount.toLocaleString('th-TH')}
             </div>
+            ${itemPoints > 0 ? `<div style="margin:-4px 0 10px; padding:6px 10px; border-radius:10px; background:#fffbeb; border:1px solid #fcd34d; font-family:'Prompt',sans-serif; font-size:0.76rem; font-weight:600; color:#92400e;">⭐ รับ +${itemPoints.toLocaleString('th-TH')} แต้มสะสม (≈ ฿${(itemPoints / 20).toLocaleString('th-TH', { maximumFractionDigits: 2 })} • 20 แต้ม = ฿1)</div>` : ''}
             <ul class="pkg-perks">
               <li>สินค้าของแท้ รับประกันคุณภาพมาตรฐานสากล</li>
               <li>รองรับชำระเงินปลายทาง (COD) หรือโอนชำระ</li>
@@ -4233,6 +4340,10 @@
     renderGeneratedRef(false);
     syncReferralUI();
     loadLiveProductSettings();
+    const initVoucherParam = new URLSearchParams(window.location.search).get('voucher');
+    if (initVoucherParam && initVoucherParam.trim()) {
+      validateAndApplyPointsVoucher(initVoucherParam.trim(), true);
+    }
   </script>
 </body>
 </html>
