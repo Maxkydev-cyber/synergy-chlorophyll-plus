@@ -3389,6 +3389,68 @@
           </div>
         </div>
 
+        <!-- 2-Level Anti-Fake-Slip Verification Config -->
+        <div style="background:#f8fbf9; border:1.5px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:12px;">
+          <div>
+            <strong style="font-family:'Prompt',sans-serif; font-size:0.96rem; color:var(--green-950); display:block;">🛡️ ระบบตรวจสลิปปลอม & กันสลิปซ้ำ (Anti-Fake-Slip 2 ระดับ)</strong>
+            <small style="color:var(--ink-500); font-size:0.76rem;">ระดับ 1 ทำงานฟรีทันที (กันสลิปซ้ำ SHA-256 + สแกน Mini-QR ธนาคาร + ตรวจโปรแกรมแต่งภาพ) • ระดับ 2 เชื่อมต่อ API ตรวจยอดจริงกับธนาคาร</small>
+          </div>
+          <div class="settings-grid-2">
+            <label class="feature-flag-card">
+              <input type="checkbox" id="svEnableLocalGuard" checked />
+              <div>
+                <strong style="font-size:0.84rem; color:var(--green-950); display:block;">🛡️ Level 1: Smart Anti-Duplicate & Forensics (ฟรี)</strong>
+                <small style="color:var(--ink-500); font-size:0.72rem;">เช็กแฮชไฟล์ + อ่าน Mini-QR ธนาคารไทย + ตรวจร่องรอย Photoshop/Canva</small>
+              </div>
+            </label>
+            <label class="feature-flag-card">
+              <input type="checkbox" id="svBlockDuplicate" checked />
+              <div>
+                <strong style="font-size:0.84rem; color:var(--green-950); display:block;">🚫 บล็อกทันทีเมื่ออัปโหลดสลิปซ้ำ</strong>
+                <small style="color:var(--ink-500); font-size:0.72rem;">ป้องกันลูกค้าส่งสลิปเดิมซ้ำกับออเดอร์ก่อนหน้าตั้งแต่หน้าสั่งซื้อ</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="settings-grid-2">
+            <div class="f-group">
+              <label for="svProvider">🏦 Level 2: ผู้ให้บริการ API ตรวจสลิปธนาคารเรียลไทม์</label>
+              <select id="svProvider">
+                <option value="none">ปิด (ใช้ Level 1 + แอดมินกดยืนยันด้วยตา)</option>
+                <option value="slipok">SlipOK API (แนะนำ • ตรวจผ่านธนาคาร BOT)</option>
+                <option value="easyslip">EasySlip API</option>
+                <option value="thunder">Thunder Solution API</option>
+                <option value="custom">Custom Slip Verify API Endpoint</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="svBranchId">Branch ID (สำหรับ SlipOK) หรือ Custom Endpoint URL</label>
+              <input id="svBranchId" type="text" placeholder="เช่น 12345 (SlipOK Branch ID) หรือ https://..." />
+            </div>
+          </div>
+
+          <div class="settings-grid-2" id="svApiKeyRow">
+            <div class="f-group">
+              <label for="svApiKey">Slip Verify API Key <span id="svKeyStatusBadge" style="font-size:0.72rem; color:var(--green-700); font-weight:700;"></span></label>
+              <div style="display:flex; gap:6px;">
+                <input id="svApiKey" type="password" autocomplete="off" placeholder="วาง API Key (เก็บปลอดภัยในเซิร์ฟเวอร์ ไม่เปิดเผยหน้าเว็บ)" style="flex:1;" />
+                <button type="button" class="btn btn-xs btn-cancel" id="svClearKeyBtn" title="ล้าง API Key ที่บันทึกไว้">ล้างคีย์</button>
+              </div>
+              <input type="hidden" id="svClearKeyFlag" value="0" />
+            </div>
+            <div style="display:grid; gap:8px; align-content:center;">
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--ink-700); cursor:pointer;">
+                <input type="checkbox" id="svAutoApprove" checked style="width:16px; height:16px; accent-color:var(--green-700);" />
+                <span>อนุมัติ <strong>✓ ยืนยันยอดอัตโนมัติ</strong> เมื่อ API ยืนยันตรงทุกสตางค์</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--ink-700); cursor:pointer;">
+                <input type="checkbox" id="svCheckReceiver" checked style="width:16px; height:16px; accent-color:var(--green-700);" />
+                <span>ตรวจชื่อ/เลขบัญชีปลายทางในสลิปต้องตรงกับบัญชีร้านค้า</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
         <div class="settings-footer" style="margin-top:4px;">
           <button type="button" class="btn btn-outline" id="cancelPaymentConfigBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ยกเลิก</button>
           <button type="submit" class="btn btn-primary" style="padding:11px 22px;">💾 บันทึกการตั้งค่าชำระเงิน & QR ทันที</button>
@@ -3409,11 +3471,15 @@
       </div>
       <div class="settings-body" style="display:grid; gap:14px;">
         <div id="slipOrderMetaBox" style="background:var(--green-50); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.84rem; color:var(--ink-900);"></div>
+        <div id="slipForensicsBox" style="background:#f8fbf9; border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.8rem; color:var(--ink-900);"></div>
         <div style="text-align:center; background:#f8faf9; border:1.5px dashed var(--border); border-radius:14px; padding:12px;">
           <img id="slipPreviewImg" src="" alt="สลิปโอนเงินลูกค้า" style="max-width:100%; max-height:420px; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.12);" />
         </div>
         <div class="settings-footer" style="margin-top:0;">
-          <button type="button" class="btn btn-outline" id="cancelSlipVerifyBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="cancelSlipVerifyBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">ปิดหน้าต่าง</button>
+            <button type="button" class="btn btn-xs btn-ship" id="recheckSlipApiBtn" style="padding:9px 14px; font-size:0.8rem;">🔍 ตรวจผ่าน API ธนาคาร</button>
+          </div>
           <button type="button" class="btn btn-primary" id="confirmVerifySlipBtn" style="padding:10px 20px;">✓ ยืนยันยอดโอนถูกต้อง</button>
         </div>
       </div>
@@ -3423,6 +3489,7 @@
   <script src="demo-store.js"></script>
   <script src="theme-engine.js"></script>
   <script src="promptpay-qr.js"></script>
+  <script src="slip-guard.js"></script>
   <script>
     let latestData = null;
     let currentFilter = 'all';
@@ -5217,7 +5284,7 @@
           <td class="col-cust">
             <strong>${esc(o.customer_name)}</strong> <span style="font-size:0.74rem; color:var(--ink-700);">(${esc(o.customer_phone)})</span>
             <div style="font-size:0.72rem; color:var(--ink-500);">${esc(o.payment_method)} • ${esc(o.customer_address)}</div>
-            ${o.payment_slip_data ? `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-xs" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;" data-open-slip="${esc(o.order_id)}">🧾 ดูสลิปโอนเงิน</button>${o.payment_verified ? '<span class="badge b-delivered" style="font-size:0.68rem;">✓ ยืนยันยอดแล้ว</span>' : '<span class="badge b-pending" style="font-size:0.68rem;">⏳ รอตรวจสลิป</span>'}</div>` : ''}
+            ${o.payment_slip_data ? `<div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-xs" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd;" data-open-slip="${esc(o.order_id)}">🧾 ดูสลิปโอนเงิน</button>${o.payment_verified ? '<span class="badge b-delivered" style="font-size:0.68rem;">✓ ยืนยันยอดแล้ว</span>' : '<span class="badge b-pending" style="font-size:0.68rem;">⏳ รอตรวจสลิป</span>'}${window.SynergySlipGuard ? window.SynergySlipGuard.renderRiskBadgeHtml(o) : ''}</div>` : ''}
           </td>
           <td class="col-pkg">
             <strong>${o.bottles} ขวด</strong>
@@ -7282,6 +7349,19 @@
       document.getElementById('payNote').value = pay.paymentNote || '';
       document.getElementById('payCustomQrData').value = pay.customQrImage || '';
       document.getElementById('payCustomQrFile').value = '';
+      const sv = (pay.slipVerify && typeof pay.slipVerify === 'object') ? pay.slipVerify : {};
+      document.getElementById('svEnableLocalGuard').checked = sv.enableLocalGuard !== false;
+      document.getElementById('svBlockDuplicate').checked = sv.blockDuplicateSlip !== false;
+      document.getElementById('svProvider').value = sv.provider || 'none';
+      document.getElementById('svBranchId').value = sv.branchId || sv.apiEndpoint || '';
+      document.getElementById('svApiKey').value = '';
+      document.getElementById('svClearKeyFlag').value = '0';
+      document.getElementById('svAutoApprove').checked = sv.autoApproveOnApiPass !== false;
+      document.getElementById('svCheckReceiver').checked = sv.checkReceiverAccount !== false;
+      const keyBadge = document.getElementById('svKeyStatusBadge');
+      if (keyBadge) {
+        keyBadge.textContent = (sv.apiKeyConfigured || Boolean(sv.apiKey)) ? '✓ บันทึก API Key ไว้แล้ว' : '(ยังไม่ได้ใส่คีย์)';
+      }
       paymentConfigModal.classList.add('open');
       renderAdminQrPreview();
     }
@@ -7330,11 +7410,18 @@
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('clearCustomQrBtn').addEventListener('click', () => {
+      document.getElementById('clearCustomQrBtn').addEventListener('click', () => {
       document.getElementById('payCustomQrData').value = '';
       document.getElementById('payCustomQrFile').value = '';
       renderAdminQrPreview();
       showToast('สลับกลับเป็น Auto Dynamic PromptPay QR แล้ว ✓');
+    });
+
+    document.getElementById('svClearKeyBtn').addEventListener('click', () => {
+      document.getElementById('svApiKey').value = '';
+      document.getElementById('svClearKeyFlag').value = '1';
+      document.getElementById('svKeyStatusBadge').textContent = '(จะล้างคีย์เมื่อกดบันทึก)';
+      showToast('ล้าง API Key แล้ว กดบันทึกเพื่อยืนยันครับ');
     });
 
     document.getElementById('paymentConfigForm').addEventListener('submit', async (e) => {
@@ -7345,6 +7432,8 @@
         showToast('กรุณาเปิดช่องทางชำระเงินอย่างน้อย 1 ช่องทางครับ');
         return;
       }
+      const svProv = document.getElementById('svProvider').value;
+      const svBranchOrUrl = document.getElementById('svBranchId').value.trim();
       const payPayload = {
         enableCod,
         enableTransfer,
@@ -7355,7 +7444,18 @@
         promptpayId: document.getElementById('payPromptpayId').value.replace(/\D+/g, ''),
         promptpayName: document.getElementById('payAccountName').value.trim(),
         customQrImage: document.getElementById('payCustomQrData').value.trim(),
-        paymentNote: document.getElementById('payNote').value.trim()
+        paymentNote: document.getElementById('payNote').value.trim(),
+        slipVerify: {
+          enableLocalGuard: document.getElementById('svEnableLocalGuard').checked,
+          blockDuplicateSlip: document.getElementById('svBlockDuplicate').checked,
+          provider: svProv,
+          branchId: /^https?:\/\//i.test(svBranchOrUrl) ? '' : svBranchOrUrl,
+          apiEndpoint: /^https?:\/\//i.test(svBranchOrUrl) ? svBranchOrUrl : '',
+          apiKey: document.getElementById('svApiKey').value.trim(),
+          clearApiKey: document.getElementById('svClearKeyFlag').value === '1',
+          autoApproveOnApiPass: document.getElementById('svAutoApprove').checked,
+          checkReceiverAccount: document.getElementById('svCheckReceiver').checked
+        }
       };
       let ok = false;
       if (!useStaticDemo) {
@@ -7398,9 +7498,26 @@
           ไฟล์สลิป: ${esc(o.payment_slip_name || 'slip.jpg')} • สถานะ: ${o.payment_verified ? `<strong style="color:var(--green-700);">✓ ยืนยันยอดแล้ว (${esc(o.payment_verified_at || '')})</strong>` : '<strong style="color:#b45309;">⏳ รอแอดมินตรวจสอบ</strong>'}
         </div>
       `;
+      let parsedFlags = [];
+      try { parsedFlags = Array.isArray(o.slip_risk_flags) ? o.slip_risk_flags : JSON.parse(o.slip_risk_flags || '[]'); } catch { parsedFlags = []; }
+      const riskBadge = window.SynergySlipGuard ? window.SynergySlipGuard.renderRiskBadgeHtml(o) : '';
+      const shortHash = o.slip_sha256 ? `${String(o.slip_sha256).slice(0, 16)}…` : '-';
+      document.getElementById('slipForensicsBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <strong style="font-family:'Prompt',sans-serif; color:var(--green-950);">🛡️ ผลสแกนตรวจสลิปปลอม (Level 1 & Level 2)</strong>
+          ${riskBadge}
+        </div>
+        <div style="display:grid; gap:3px; color:var(--ink-700); font-size:0.76rem;">
+          <div>• ลายนิ้วมือไฟล์ (SHA-256): <code style="font-family:monospace;">${esc(shortHash)}</code> ${o.slip_duplicate_of ? `<strong style="color:var(--red-600);">(ซ้ำกับ ${esc(o.slip_duplicate_of)}!)</strong>` : '<span style="color:var(--green-700);">(ไม่ซ้ำในระบบ ✓)</span>'}</div>
+          ${o.slip_trans_ref ? `<div>• Mini-QR ธนาคารไทย: <strong>${esc(o.slip_sending_bank || 'ธนาคารไทย')}</strong> • Ref: <code>${esc(o.slip_trans_ref)}</code></div>` : ''}
+          ${parsedFlags.map((fl) => `<div>• ${esc(fl)}</div>`).join('')}
+        </div>
+      `;
       document.getElementById('slipPreviewImg').src = o.payment_slip_data;
       const confirmBtn = document.getElementById('confirmVerifySlipBtn');
       confirmBtn.style.display = o.payment_verified ? 'none' : 'inline-flex';
+      const recheckBtn = document.getElementById('recheckSlipApiBtn');
+      if (recheckBtn) recheckBtn.style.display = useStaticDemo ? 'none' : 'inline-flex';
       slipVerifyModal.classList.add('open');
     }
 
@@ -7412,6 +7529,20 @@
     document.getElementById('closeSlipVerifyBtn').addEventListener('click', closeSlipVerifyModal);
     document.getElementById('cancelSlipVerifyBtn').addEventListener('click', closeSlipVerifyModal);
     slipVerifyModal.addEventListener('click', (e) => { if (e.target === slipVerifyModal) closeSlipVerifyModal(); });
+
+    document.getElementById('recheckSlipApiBtn').addEventListener('click', async () => {
+      if (!currentSlipOrderId || useStaticDemo) return;
+      const oid = currentSlipOrderId;
+      const r = await fetch(`/api/orders/${encodeURIComponent(oid)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'api_recheck_slip' })
+      });
+      const j = await r.json().catch(() => ({}));
+      await loadReport();
+      openSlipVerifyModal(oid);
+      showToast((j.apiResult && j.apiResult.message) || 'ตรวจสอบสถานะสลิปผ่าน API เรียบร้อย');
+    });
 
     document.getElementById('confirmVerifySlipBtn').addEventListener('click', async () => {
       if (!currentSlipOrderId) return;
@@ -7527,9 +7658,9 @@
         const slipCell = o.order_status === 'cancelled'
           ? '<span class="badge b-cancelled">ยกเลิก</span>'
           : o.payment_verified
-            ? `<span class="badge b-delivered">✓ ยืนยันยอดแล้ว</span><div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_verified_at || '')}</div>`
+            ? `<span class="badge b-delivered">✓ ยืนยันยอดแล้ว</span>${window.SynergySlipGuard ? `<div style="margin-top:3px;">${window.SynergySlipGuard.renderRiskBadgeHtml(o)}</div>` : ''}<div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_verified_at || '')}</div>`
             : o.payment_slip_data
-              ? `<span class="badge b-pending">⏳ สลิปรอตรวจ</span><div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_slip_name || 'slip.jpg')}</div>`
+              ? `<span class="badge b-pending">⏳ สลิปรอตรวจ</span>${window.SynergySlipGuard ? `<div style="margin-top:3px;">${window.SynergySlipGuard.renderRiskBadgeHtml(o)}</div>` : ''}<div style="font-size:0.7rem; color:var(--ink-500); margin-top:2px;">${esc(o.payment_slip_name || 'slip.jpg')}</div>`
               : (isTransfer ? '<span class="badge b-none">ยังไม่แนบสลิป</span>' : '<span class="badge b-none">เก็บเงินปลายทาง</span>');
 
         return `
