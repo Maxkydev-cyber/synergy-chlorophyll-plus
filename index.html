@@ -3309,6 +3309,7 @@
   </div>
 
   <script src="demo-store.js"></script>
+  <script src="theme-engine.js"></script>
   <script src="voucher-card.js"></script>
   <script>
     // =========================================================================
@@ -4283,6 +4284,9 @@
     function applyProductSettings(st) {
       if (!st) return;
       liveProductSettings = st;
+      if (st.theme && window.SynergyThemeEngine) {
+        window.SynergyThemeEngine.applyTheme(st.theme, true);
+      }
       if (st.productName) REFERRAL_CONFIG.shopName = st.productName;
       if (typeof st.discountPerBottle === 'number') REFERRAL_CONFIG.discountPerBottle = st.discountPerBottle;
       if (typeof st.commissionPerBottle === 'number') REFERRAL_CONFIG.commissionPerBottle = st.commissionPerBottle;
