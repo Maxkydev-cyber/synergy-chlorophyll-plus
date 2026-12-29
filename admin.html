@@ -781,6 +781,24 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
+      align-items: end;
+    }
+    .f-group textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: 'Noto Sans Thai', sans-serif;
+      font-size: 0.88rem;
+      color: var(--ink-900);
+      background: var(--white);
+      outline: none;
+      resize: vertical;
+    }
+    .f-group textarea:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(47, 176, 106, 0.16);
     }
     .pkg-toolbar {
       display: flex;
@@ -3351,13 +3369,13 @@
 
   <!-- Merchant Payment & PromptPay QR Config Modal -->
   <div class="modal-backdrop" id="paymentConfigModal" role="dialog" aria-modal="true" aria-label="ตั้งค่าช่องทางชำระเงินและพร้อมเพย์ QR">
-    <div class="modal-dialog" style="max-width:920px;">
+    <div class="modal-sheet" style="max-width:960px;">
       <div class="modal-head">
         <div>
           <h2>💳 ตั้งค่าช่องทางชำระเงิน / บัญชีร้านค้า & PromptPay QR</h2>
           <small>กำหนดเลขบัญชีธนาคารและพร้อมเพย์ของร้าน ระบบจะสร้าง Dynamic QR Code ตามยอดสุทธิให้ลูกค้าสแกนจ่ายอัตโนมัติ</small>
         </div>
-        <button type="button" class="btn btn-outline" id="closePaymentConfigBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">✕ ปิด</button>
+        <button type="button" class="modal-close-btn" id="closePaymentConfigBtn" aria-label="ปิดหน้าต่าง">×</button>
       </div>
       <form id="paymentConfigForm" class="settings-body" style="display:grid; gap:18px;">
         <div class="feature-flag-grid">
@@ -3404,11 +3422,11 @@
             </div>
             <div class="settings-grid-2">
               <div class="f-group">
-                <label for="payAccountNumber">เลขที่บัญชีธนาคาร (ตัวเลขติดกัน ไม่มีขีด)</label>
+                <label for="payAccountNumber">เลขที่บัญชีธนาคาร (ไม่มีขีด)</label>
                 <input id="payAccountNumber" type="tel" inputmode="numeric" maxlength="16" placeholder="เช่น 0982445671" />
               </div>
               <div class="f-group">
-                <label for="payPromptpayId">เบอร์ / เลขพร้อมเพย์สร้าง QR (10 หรือ 13 หลัก)</label>
+                <label for="payPromptpayId">พร้อมเพย์สร้าง QR (10 หรือ 13 หลัก)</label>
                 <input id="payPromptpayId" type="tel" inputmode="numeric" maxlength="15" placeholder="เช่น 0891234567" />
               </div>
             </div>
@@ -3506,13 +3524,13 @@
 
   <!-- Payment Slip Verification Modal -->
   <div class="modal-backdrop" id="slipVerifyModal" role="dialog" aria-modal="true" aria-label="ตรวจสอบสลิปโอนเงิน">
-    <div class="modal-dialog" style="max-width:560px;">
+    <div class="modal-sheet" style="max-width:580px;">
       <div class="modal-head">
         <div>
           <h2>🧾 ตรวจสอบสลิปโอนเงินลูกค้า</h2>
           <small id="slipModalSub">ตรวจยอดโอนและกดยืนยันยอดก่อนเตรียมจัดส่งสินค้า</small>
         </div>
-        <button type="button" class="btn btn-outline" id="closeSlipVerifyBtn" style="color:var(--ink-700); border-color:var(--border); background:#f5f7f6;">✕ ปิด</button>
+        <button type="button" class="modal-close-btn" id="closeSlipVerifyBtn" aria-label="ปิดหน้าต่าง">×</button>
       </div>
       <div class="settings-body" style="display:grid; gap:14px;">
         <div id="slipOrderMetaBox" style="background:var(--green-50); border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:0.84rem; color:var(--ink-900);"></div>
