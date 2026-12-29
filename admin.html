@@ -1220,6 +1220,28 @@
       border-radius: 14px;
       padding: 13px 16px;
     }
+    button.stock-kpi.kpi-clickable {
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    button.stock-kpi.kpi-clickable:hover {
+      transform: translateY(-2px);
+      border-color: var(--green-500);
+      box-shadow: 0 6px 16px rgba(13, 66, 39, 0.1);
+    }
+    button.stock-kpi.kpi-clickable.active {
+      border-color: var(--green-700);
+      box-shadow: 0 0 0 3px rgba(25, 116, 69, 0.18);
+      background: #e7f6ed;
+    }
+    button.stock-kpi.warn.kpi-clickable.active {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18);
+      background: #ffedd5;
+    }
     .stock-kpi.warn {
       background: #fff7ed;
       border-color: #fdba74;
@@ -2376,27 +2398,27 @@
         </div>
       </div>
 
-      <div class="stock-kpi-grid">
-        <div class="stock-kpi">
+      <div class="stock-kpi-grid" id="payKpiGrid">
+        <button type="button" class="stock-kpi kpi-clickable" data-pay-card="transfer" title="คลิกเพื่อกรองเฉพาะออเดอร์โอนชำระ/พร้อมเพย์ทั้งหมด">
           <small>📲 ยอดโอน / พร้อมเพย์รวม</small>
           <strong id="payKpiTransfer" style="color:var(--blue-600);">฿0</strong>
-          <div id="payKpiTransferSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
-        </div>
-        <div class="stock-kpi">
-          <small>✅ ยืนยันสลิปแล้ว (เงินเข้าชัวร์)</small>
+          <div id="payKpiTransferSub" style="font-size:0.73rem; color:var(--ink-500); margin-top:3px;">0 บิล</div>
+        </button>
+        <button type="button" class="stock-kpi kpi-clickable" data-pay-card="slip_verified" title="คลิกเพื่อกรองเฉพาะบิลที่ยืนยันรับเงินโอนแล้ว">
+          <small>✅ ยืนยันรับเงินโอนแล้ว (เงินเข้าชัวร์)</small>
           <strong id="payKpiVerified" style="color:var(--green-700);">฿0</strong>
-          <div id="payKpiVerifiedSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
-        </div>
-        <div class="stock-kpi warn">
-          <small>⏳ สลิปรอแอดมินตรวจยอด</small>
+          <div id="payKpiVerifiedSub" style="font-size:0.73rem; color:var(--ink-500); margin-top:3px;">0 บิล</div>
+        </button>
+        <button type="button" class="stock-kpi warn kpi-clickable" data-pay-card="transfer_unverified" title="คลิกเพื่อกรองบิลโอนที่รอตรวจสลิปหรือยังไม่แนบสลิป">
+          <small>⏳ โอนรอตรวจ / ยังไม่แนบสลิป</small>
           <strong id="payKpiPendingSlip">฿0</strong>
-          <div id="payKpiPendingSlipSub" style="font-size:0.74rem; color:#9a3412; margin-top:2px;">0 บิล</div>
-        </div>
-        <div class="stock-kpi">
+          <div id="payKpiPendingSlipSub" style="font-size:0.73rem; color:#9a3412; margin-top:3px;">0 บิล</div>
+        </button>
+        <button type="button" class="stock-kpi kpi-clickable" data-pay-card="cod" title="คลิกเพื่อกรองเฉพาะออเดอร์เก็บเงินปลายทาง (COD)">
           <small>🚚 ยอดเก็บเงินปลายทาง (COD)</small>
           <strong id="payKpiCod" style="color:var(--green-950);">฿0</strong>
-          <div id="payKpiCodSub" style="font-size:0.74rem; color:var(--ink-500); margin-top:2px;">0 บิล</div>
-        </div>
+          <div id="payKpiCodSub" style="font-size:0.73rem; color:var(--ink-500); margin-top:3px;">0 บิล</div>
+        </button>
       </div>
 
       <div class="filter-toolbar" style="margin-top:14px;">
@@ -2418,8 +2440,10 @@
       <div style="padding:10px 22px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
         <div class="filter-pills" id="payMethodFilters">
           <button type="button" class="filter-pill active" data-pay-filter="all">ทั้งหมด</button>
-          <button type="button" class="filter-pill" data-pay-filter="slip_pending">⏳ สลิปรอตรวจ</button>
-          <button type="button" class="filter-pill" data-pay-filter="slip_verified">✓ ยืนยันสลิปแล้ว</button>
+          <button type="button" class="filter-pill" data-pay-filter="transfer_unverified">⏳ โอนรอตรวจ/ยังไม่แนบ</button>
+          <button type="button" class="filter-pill" data-pay-filter="slip_pending">🧾 แนบสลิปรอตรวจ</button>
+          <button type="button" class="filter-pill" data-pay-filter="no_slip">📄 ยังไม่แนบสลิป</button>
+          <button type="button" class="filter-pill" data-pay-filter="slip_verified">✓ ยืนยันรับเงินแล้ว</button>
           <button type="button" class="filter-pill" data-pay-filter="transfer">📲 โอน/พร้อมเพย์</button>
           <button type="button" class="filter-pill" data-pay-filter="cod">🚚 เก็บเงินปลายทาง (COD)</button>
         </div>
@@ -7639,6 +7663,17 @@
     // --- Payment & Slip Reconciliation Report (Search, Date-to-Date, Totals, Print & CSV) ---
     let currentPayFilter = 'all';
 
+    function setPayFilter(filterVal) {
+      currentPayFilter = filterVal || 'all';
+      document.querySelectorAll('#payMethodFilters .filter-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.payFilter === currentPayFilter);
+      });
+      document.querySelectorAll('#payKpiGrid [data-pay-card]').forEach((c) => {
+        c.classList.toggle('active', c.dataset.payCard === currentPayFilter);
+      });
+      renderPaymentReport();
+    }
+
     function getFilteredPaymentOrders() {
       const orders = (latestData && Array.isArray(latestData.orders)) ? latestData.orders : [];
       const q = (document.getElementById('paySearchInput')?.value || '').trim().toLowerCase();
@@ -7649,7 +7684,9 @@
         if (!inDateRange(o.created_at, dateFrom, dateTo)) return false;
         const isTransfer = String(o.payment_method || '').includes('โอนชำระ');
         const isCod = String(o.payment_method || '').includes('COD') || !isTransfer;
+        if (currentPayFilter === 'transfer_unverified' && !(o.order_status !== 'cancelled' && isTransfer && !o.payment_verified)) return false;
         if (currentPayFilter === 'slip_pending' && !(o.order_status !== 'cancelled' && o.payment_slip_data && !o.payment_verified)) return false;
+        if (currentPayFilter === 'no_slip' && !(o.order_status !== 'cancelled' && isTransfer && !o.payment_slip_data && !o.payment_verified)) return false;
         if (currentPayFilter === 'slip_verified' && !(o.order_status !== 'cancelled' && o.payment_verified)) return false;
         if (currentPayFilter === 'transfer' && !isTransfer) return false;
         if (currentPayFilter === 'cod' && !isCod) return false;
@@ -7676,27 +7713,33 @@
         return hay.includes(q);
       });
 
-      let trAmt = 0, trCnt = 0, verAmt = 0, verCnt = 0, pendAmt = 0, pendCnt = 0, codAmt = 0, codCnt = 0;
+      let trAmt = 0, trCnt = 0, verAmt = 0, verCnt = 0, pendSlipAmt = 0, pendSlipCnt = 0, noSlipAmt = 0, noSlipCnt = 0, codAmt = 0, codCnt = 0;
       baseOrders.forEach((o) => {
         const netVal = Number(o.net_baht !== undefined ? o.net_baht : Math.max(0, Number(o.gross_baht || 0) - Number(o.coupon_discount_baht || 0) - Number(o.points_discount_baht || 0)));
         const isTransfer = String(o.payment_method || '').includes('โอนชำระ');
         if (isTransfer) {
           trAmt += netVal; trCnt += 1;
           if (o.payment_verified) { verAmt += netVal; verCnt += 1; }
-          else if (o.payment_slip_data) { pendAmt += netVal; pendCnt += 1; }
+          else if (o.payment_slip_data) { pendSlipAmt += netVal; pendSlipCnt += 1; }
+          else { noSlipAmt += netVal; noSlipCnt += 1; }
         } else {
           codAmt += netVal; codCnt += 1;
         }
       });
 
+      const unverTrAmt = pendSlipAmt + noSlipAmt;
+      const unverTrCnt = pendSlipCnt + noSlipCnt;
+      const grandAmt = trAmt + codAmt;
+      const grandCnt = trCnt + codCnt;
+
       document.getElementById('payKpiTransfer').textContent = fmtBaht(trAmt);
-      document.getElementById('payKpiTransferSub').textContent = `${trCnt} บิล (โอนชำระ/พร้อมเพย์)`;
+      document.getElementById('payKpiTransferSub').textContent = `${trCnt} บิล (ยืนยันแล้ว ${verCnt} + รอตรวจ/ยังไม่แนบ ${unverTrCnt}) • คลิกกรอง`;
       document.getElementById('payKpiVerified').textContent = fmtBaht(verAmt);
-      document.getElementById('payKpiVerifiedSub').textContent = `${verCnt} บิลที่ตรวจสลิปแล้ว`;
-      document.getElementById('payKpiPendingSlip').textContent = fmtBaht(pendAmt);
-      document.getElementById('payKpiPendingSlipSub').textContent = `${pendCnt} บิลแนบสลิปรอตรวจ`;
+      document.getElementById('payKpiVerifiedSub').textContent = `${verCnt} จาก ${trCnt} บิลโอน • คลิกกรอง`;
+      document.getElementById('payKpiPendingSlip').textContent = fmtBaht(unverTrAmt);
+      document.getElementById('payKpiPendingSlipSub').textContent = `${unverTrCnt} บิล (แนบสลิปรอตรวจ ${pendSlipCnt} • ยังไม่แนบ ${noSlipCnt}) • คลิกกรอง`;
       document.getElementById('payKpiCod').textContent = fmtBaht(codAmt);
-      document.getElementById('payKpiCodSub').textContent = `${codCnt} บิลเก็บเงินปลายทาง`;
+      document.getElementById('payKpiCodSub').textContent = `${codCnt} บิล • รวมทุกช่องทาง ${fmtBaht(grandAmt)} (${grandCnt} บิล)`;
 
       const filtered = getFilteredPaymentOrders();
       const tbody = document.getElementById('payReportBody');
@@ -7756,9 +7799,14 @@
             </td>
             <td>${slipCell}</td>
             <td style="white-space:nowrap;">
-              ${o.payment_slip_data
-                ? `<button type="button" class="btn btn-xs ${o.payment_verified ? 'btn-print' : 'btn-approve'}" data-open-slip="${esc(o.order_id)}">🧾 ${o.payment_verified ? 'ดูสลิป' : 'ตรวจ & ยืนยัน'}</button>`
-                : `<button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ</button>`}
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                ${o.payment_slip_data
+                  ? `<button type="button" class="btn btn-xs ${o.payment_verified ? 'btn-print' : 'btn-approve'}" data-open-slip="${esc(o.order_id)}">🧾 ${o.payment_verified ? 'ดูสลิป' : 'ตรวจ & ยืนยัน'}</button>`
+                  : (isTransfer && !o.payment_verified && o.order_status !== 'cancelled'
+                      ? `<button type="button" class="btn btn-xs btn-approve" data-quick-verify-pay="${esc(o.order_id)}">✓ ยืนยันรับเงิน</button>`
+                      : '')}
+                <button type="button" class="btn btn-xs btn-receipt" data-print-receipt="${esc(o.order_id)}">🧾 ใบเสร็จ</button>
+              </div>
             </td>
           </tr>
         `;
@@ -7793,13 +7841,38 @@
     document.getElementById('payMethodFilters').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-pay-filter]');
       if (!btn) return;
-      currentPayFilter = btn.dataset.payFilter;
-      document.querySelectorAll('#payMethodFilters .filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
-      renderPaymentReport();
+      setPayFilter(btn.dataset.payFilter);
     });
-    document.getElementById('payReportBody').addEventListener('click', (e) => {
+    document.getElementById('payKpiGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('button[data-pay-card]');
+      if (!card) return;
+      setPayFilter(currentPayFilter === card.dataset.payCard ? 'all' : card.dataset.payCard);
+    });
+    document.getElementById('payReportBody').addEventListener('click', async (e) => {
       const slipBtn = e.target.closest('button[data-open-slip]');
       if (slipBtn) { openSlipVerifyModal(slipBtn.dataset.openSlip); return; }
+      const quickVerBtn = e.target.closest('button[data-quick-verify-pay]');
+      if (quickVerBtn) {
+        const oid = quickVerBtn.dataset.quickVerifyPay;
+        let ok = false;
+        if (useStaticDemo && window.SynergyDemoStore) {
+          const res = window.SynergyDemoStore.updateOrder(oid, 'verify_payment');
+          ok = Boolean(res && res.ok);
+        } else {
+          const r = await fetch(`/api/orders/${encodeURIComponent(oid)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'verify_payment' })
+          });
+          const j = await r.json().catch(() => ({}));
+          ok = Boolean(r.ok && j.ok);
+        }
+        if (ok) {
+          await loadReport();
+          showToast(`✓ ยืนยันรับเงินโอนออเดอร์ ${oid} เรียบร้อยแล้ว!`);
+        }
+        return;
+      }
       const rcBtn = e.target.closest('button[data-print-receipt]');
       if (rcBtn) { openReceiptModal(rcBtn.dataset.printReceipt); return; }
     });
