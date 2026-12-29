@@ -4,8 +4,11 @@
  * on free static hosts (Netlify Drop, GitHub Pages, Vercel, Firebase Hosting).
  */
 window.SynergyDemoStore = (function () {
-  const KEY = 'synergy_chlo_static_db_v5';
-  const SETTINGS_KEY = 'synergy_chlo_settings_v6';
+  const KEY = 'synergy_chlo_static_db_v6';
+  const SETTINGS_KEY = 'synergy_chlo_settings_v7';
+  const POINTS_PER_BAHT = 20; // มาตรฐาน 20 แต้ม = 1 บาท (รองรับแลกพอยต์ Bangchak / PTT)
+  const STAMP_UNIT_POINTS = 100; // 1 แสตมป์ = 100 แต้ม (10 แสตมป์ = 1,000 แต้ม = คูปอง ฿50)
+  const STAMP_TARGET = 10;
   const AUTH_SESSION_KEY = 'synergy_chlo_admin_auth_v1';
   const MEMBER_SESSION_KEY = 'synergy_chlo_member_auth_v1';
   const AUTH_SALT = 'synergy-pabop-2026';
@@ -73,14 +76,14 @@ window.SynergyDemoStore = (function () {
       'บำรุงผิว & สุขภาพองค์รวม'
     ],
     packages: [
-      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, discountBaht: 100, commissionBaht: 100, stock: 50, minStock: 10, status: 'active', badge: '', image: '300788_0.jpg' },
-      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, discountBaht: 200, commissionBaht: 200, stock: 35, minStock: 10, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
-      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, discountBaht: 300, commissionBaht: 300, stock: 25, minStock: 10, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
-      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, discountBaht: 500, commissionBaht: 500, stock: 8, minStock: 10, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
-      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, discountBaht: 200, commissionBaht: 200, stock: 6, minStock: 10, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' },
-      { id: 'pkg-6', sku: 'SYN-PRO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กล่อง • 30 ซอง (รสซิตรัสเบอร์รี)', name: 'Synergy ProArgi-9+ บำรุงหัวใจและหลอดเลือด', sub: 'แอล-อาร์จินีน 5,000 มก. ผสานวิตามิน C, D3, K2 และ B รวม มาตรฐาน USA', price: 1890, comparePrice: 2290, discountBaht: 150, commissionBaht: 200, stock: 40, minStock: 10, status: 'active', badge: 'ขายดีหมวดวิตามิน', image: 'prod-proargi.png' },
-      { id: 'pkg-7', sku: 'SYN-BIO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กระปุก • 30 แคปซูล (20B CFU)', name: 'Synergy Biome Probiotic ปรับสมดุลลำไส้', sub: 'โพรไบโอติก 10 สายพันธุ์ 20,000 ล้านตัว + พรีไบโอติก ดูแลระบบขับถ่ายและภูมิคุ้มกัน', price: 1490, comparePrice: 1790, discountBaht: 100, commissionBaht: 150, stock: 32, minStock: 10, status: 'active', badge: '', image: 'prod-probiotic.png' },
-      { id: 'pkg-8', sku: 'SYN-COL-01', category: 'บำรุงผิว & สุขภาพองค์รวม', bottles: 1, unitLabel: '1 กล่อง • 15 ซอง (0% น้ำตาล)', name: 'Synergy Glow Collagen+ คอลลาเจนไตรเปปไทด์', sub: 'คอลลาเจนไตรเปปไทด์ 10,000 มก. ผสาน CoQ10 และวิตามินอี บำรุงผิวกระจ่างใสและข้อต่อ', price: 1290, comparePrice: 1590, discountBaht: 100, commissionBaht: 120, stock: 45, minStock: 10, status: 'active', badge: 'ผิวใสแนะนำ', image: 'prod-collagen.png' }
+      { id: 'pkg-1', sku: 'SYN-CHL-01', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 1, unitLabel: '1 ขวด • 730 มล. (~146 แก้ว)', name: 'Synergy Chlorophyll Plus (ชุดเริ่มต้น 1 ขวด)', sub: 'คลอโรฟิลล์ละลายน้ำ 100% กลิ่นเปปเปอร์มินท์ เหมาะสำหรับผู้เริ่มทดลองดูแลสมดุลร่างกาย', price: 1200, comparePrice: 1450, discountBaht: 100, commissionBaht: 100, pointsEarn: 240, stock: 50, minStock: 10, status: 'active', badge: '', image: '300788_0.jpg' },
+      { id: 'pkg-2', sku: 'SYN-CHL-02', category: 'คลอโรฟิลล์ & ดีท็อกซ์', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. (~292 แก้ว)', name: 'Synergy Chlorophyll Plus แพ็กคู่ดูแลต่อเนื่อง (2 ขวด)', sub: 'ยอดนิยมสำหรับลูกค้าประจำและคู่รัก ดื่มสดชื่นคุ้มค่ากว่า', price: 2200, comparePrice: 2900, discountBaht: 200, commissionBaht: 200, pointsEarn: 500, stock: 35, minStock: 10, status: 'active', badge: 'ขายดีแนะนำ', image: '300526_0.jpg' },
+      { id: 'pkg-3', sku: 'SYN-SET-03', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 3, unitLabel: '3 ขวด • 2,190 มล. (~438 แก้ว)', name: 'ชุดครอบครัวสุขภาพดี (3 ขวด)', sub: 'คุ้มค่าที่สุด ดื่มสดชื่นปรับสมดุลได้ทั้งครอบครัว', price: 3000, comparePrice: 4350, discountBaht: 300, commissionBaht: 300, pointsEarn: 800, stock: 25, minStock: 10, status: 'active', badge: 'ประหยัด ฿1,350', image: '300786_0.jpg' },
+      { id: 'pkg-4', sku: 'SYN-SET-05', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 5, unitLabel: '5 ขวด • 3,650 มล. (~730 แก้ว)', name: 'ชุดโปรองค์กร / ออฟฟิศ (5 ขวด)', sub: 'ประหยัดสุดสำหรับแชร์ดื่มในออฟฟิศหรือตัวแทนเริ่มต้น', price: 5490, comparePrice: 7250, discountBaht: 500, commissionBaht: 500, pointsEarn: 1500, stock: 8, minStock: 10, status: 'active', badge: 'สุดคุ้ม VIP', image: '300787_0.jpg' },
+      { id: 'pkg-5', sku: 'SYN-GIFT-02', category: 'ชุดเซตสุดคุ้ม & ของขวัญ', bottles: 2, unitLabel: '2 ขวด • 1,460 มล. + แก้วเชคพกพา', name: 'ชุดของขวัญสุขภาพดี (2 ขวด + แก้วเชค)', sub: 'จัดเซตพร้อมแก้วเชคพกพา เหมาะซื้อเป็นของขวัญให้ผู้ใหญ่หรือคนพิเศษ', price: 2390, comparePrice: 2990, discountBaht: 200, commissionBaht: 200, pointsEarn: 600, stock: 6, minStock: 10, status: 'active', badge: 'สินค้าใหม่', image: '300785_0.jpg' },
+      { id: 'pkg-6', sku: 'SYN-PRO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กล่อง • 30 ซอง (รสซิตรัสเบอร์รี)', name: 'Synergy ProArgi-9+ บำรุงหัวใจและหลอดเลือด', sub: 'แอล-อาร์จินีน 5,000 มก. ผสานวิตามิน C, D3, K2 และ B รวม มาตรฐาน USA', price: 1890, comparePrice: 2290, discountBaht: 150, commissionBaht: 200, pointsEarn: 500, stock: 40, minStock: 10, status: 'active', badge: 'ขายดีหมวดวิตามิน', image: 'prod-proargi.png' },
+      { id: 'pkg-7', sku: 'SYN-BIO-01', category: 'วิตามิน & อาหารเสริม', bottles: 1, unitLabel: '1 กระปุก • 30 แคปซูล (20B CFU)', name: 'Synergy Biome Probiotic ปรับสมดุลลำไส้', sub: 'โพรไบโอติก 10 สายพันธุ์ 20,000 ล้านตัว + พรีไบโอติก ดูแลระบบขับถ่ายและภูมิคุ้มกัน', price: 1490, comparePrice: 1790, discountBaht: 100, commissionBaht: 150, pointsEarn: 400, stock: 32, minStock: 10, status: 'active', badge: '', image: 'prod-probiotic.png' },
+      { id: 'pkg-8', sku: 'SYN-COL-01', category: 'บำรุงผิว & สุขภาพองค์รวม', bottles: 1, unitLabel: '1 กล่อง • 15 ซอง (0% น้ำตาล)', name: 'Synergy Glow Collagen+ คอลลาเจนไตรเปปไทด์', sub: 'คอลลาเจนไตรเปปไทด์ 10,000 มก. ผสาน CoQ10 และวิตามินอี บำรุงผิวกระจ่างใสและข้อต่อ', price: 1290, comparePrice: 1590, discountBaht: 100, commissionBaht: 120, pointsEarn: 300, stock: 45, minStock: 10, status: 'active', badge: 'ผิวใสแนะนำ', image: 'prod-collagen.png' }
     ]
   };
 
@@ -109,6 +112,7 @@ window.SynergyDemoStore = (function () {
                 comparePrice: Math.max(0, Number(p.comparePrice) || 0),
                 discountBaht: Math.max(0, Number(p.discountBaht ?? (Math.max(1, Number(p.bottles) || 1) * (parsed.discountPerBottle ?? 100))) || 0),
                 commissionBaht: Math.max(0, Number(p.commissionBaht ?? (Math.max(1, Number(p.bottles) || 1) * (parsed.commissionPerBottle ?? 100))) || 0),
+                pointsEarn: Math.max(0, Number(p.pointsEarn ?? (Math.round(((Number(p.price) || 0) * 0.01) * POINTS_PER_BAHT / 10) * 10)) || 0),
                 stock: Math.max(0, Number(p.stock ?? 50) || 0),
                 minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
                 status: p.status === 'hidden' ? 'hidden' : 'active',
@@ -143,6 +147,7 @@ window.SynergyDemoStore = (function () {
             comparePrice: Math.max(0, Number(p.comparePrice) || 0),
             discountBaht: Math.max(0, Number(p.discountBaht ?? (Math.max(1, Number(p.bottles) || 1) * (next.discountPerBottle ?? cur.discountPerBottle ?? 100))) || 0),
             commissionBaht: Math.max(0, Number(p.commissionBaht ?? (Math.max(1, Number(p.bottles) || 1) * (next.commissionPerBottle ?? cur.commissionPerBottle ?? 100))) || 0),
+            pointsEarn: Math.max(0, Number(p.pointsEarn ?? (Math.round(((Number(p.price) || 0) * 0.01) * POINTS_PER_BAHT / 10) * 10)) || 0),
             stock: Math.max(0, Number(p.stock ?? 50) || 0),
             minStock: Math.max(0, Number(p.minStock ?? 10) || 0),
             status: p.status === 'hidden' ? 'hidden' : 'active',
@@ -334,6 +339,22 @@ window.SynergyDemoStore = (function () {
     const commStatus = refCode ? (blocked ? 'blocked_self_ref' : (commission > 0 ? 'pending' : 'none')) : 'none';
     const orderId = `ORD-${String(Date.now()).slice(-6)}`;
     const createdAt = nowStr();
+    const pointsEarned = matchedPkg && matchedPkg.pointsEarn !== undefined ? Math.max(0, Number(matchedPkg.pointsEarn) || 0) : (bottles * 240);
+
+    db.vouchers = db.vouchers || [];
+    db.pointTransactions = db.pointTransactions || [];
+    const voucherCode = String(payload.voucherCode || '').trim().toUpperCase();
+    let pointsDiscount = 0;
+    if (voucherCode) {
+      const vrow = db.vouchers.find((v) => v.voucher_code === voucherCode);
+      if (!vrow || vrow.status !== 'active') {
+        return { ok: false, error: `คูปองแต้มสะสม ${voucherCode} ไม่ถูกต้องหรือถูกใช้งานไปแล้ว` };
+      }
+      pointsDiscount = Math.max(0, Number(vrow.discount_baht) || 0);
+      vrow.status = 'used';
+      vrow.used_order_id = orderId;
+      vrow.used_at = createdAt;
+    }
 
     db.orders.unshift({
       order_id: orderId,
@@ -355,6 +376,9 @@ window.SynergyDemoStore = (function () {
       shipping_carrier: '',
       tracking_number: '',
       tracking_url: '',
+      points_earned: pointsEarned,
+      voucher_code_used: voucherCode,
+      points_discount_baht: pointsDiscount,
       created_at: createdAt
     });
     save(db);
@@ -376,8 +400,138 @@ window.SynergyDemoStore = (function () {
       selfReferralBlocked: Boolean(blocked),
       orderStatus: 'pending',
       commissionStatus: commStatus,
+      pointsEarned,
+      voucherCodeUsed: voucherCode,
+      pointsDiscountBaht: pointsDiscount,
       createdAt
     };
+  }
+
+  function ensurePointsSeeded(db) {
+    if (!Array.isArray(db.pointTransactions) || !Array.isArray(db.vouchers)) {
+      const ts = nowStr();
+      db.pointTransactions = db.pointTransactions || [];
+      db.vouchers = db.vouchers || [];
+      if (db.pointTransactions.length === 0) {
+        const st = getSettings();
+        const ptsByB = {};
+        (st.packages || []).forEach((p) => { if (!ptsByB[p.bottles]) ptsByB[p.bottles] = Number(p.pointsEarn) || 240; });
+        (db.orders || []).forEach((o, i) => {
+          if (!o.points_earned) o.points_earned = ptsByB[o.bottles] || (o.bottles * 240);
+          if (o.order_status === 'delivered') {
+            const pdig = normPhone(o.customer_phone);
+            if (pdig) {
+              db.pointTransactions.push({
+                id: 100 + i,
+                phone_digits: pdig,
+                member_name: o.customer_name,
+                tx_type: 'earn',
+                points: o.points_earned,
+                baht_value: Math.round((o.points_earned / POINTS_PER_BAHT) * 100) / 100,
+                ref_id: o.order_id,
+                note: `รับแต้มจากคำสั่งซื้อ ${o.order_id}`,
+                created_at: o.created_at
+              });
+            }
+          }
+        });
+        db.pointTransactions.unshift(
+          { id: 903, phone_digits: '0891234567', member_name: 'คุณนัท', tx_type: 'bonus', points: 840, baht_value: 42, ref_id: 'CAMP-STAMP', note: 'โบนัสสะสมยอดซื้อประจำเดือน (ครบ 10 แสตมป์พร้อมแลก)', created_at: ts },
+          { id: 902, phone_digits: '0891234567', member_name: 'คุณนัท', tx_type: 'redeem', points: -1000, baht_value: 50, ref_id: 'PTS-VIP50', note: 'แลกคูปองส่วนลดเงินสด ฿50 (PTS-VIP50)', created_at: ts },
+          { id: 901, phone_digits: '0891234567', member_name: 'คุณนัท', tx_type: 'bonus', points: 1400, baht_value: 70, ref_id: 'CAMP-WELCOME', note: 'โบนัสต้อนรับสมาชิก VIP & สะสมแสตมป์ครบ 10 ดวง', created_at: ts }
+        );
+        db.vouchers.unshift({
+          voucher_code: 'PTS-VIP50',
+          phone_digits: '0891234567',
+          member_name: 'คุณนัท',
+          title: 'คูปองส่วนลดเงินสด ฿50 (แลก 1,000 แต้ม)',
+          points_cost: 1000,
+          discount_baht: 50,
+          status: 'active',
+          used_order_id: '',
+          created_at: ts,
+          used_at: ''
+        });
+        save(db);
+      }
+    }
+    return db;
+  }
+
+  function creditOrderPointsDemo(db, row) {
+    ensurePointsSeeded(db);
+    const pts = Number(row.points_earned) || (Number(row.bottles || 1) * 240);
+    if (pts <= 0) return 0;
+    const pdig = normPhone(row.customer_phone);
+    if (!pdig) return 0;
+    if (db.pointTransactions.some((t) => t.tx_type === 'earn' && t.ref_id === row.order_id)) return 0;
+    db.pointTransactions.unshift({
+      id: Date.now(),
+      phone_digits: pdig,
+      member_name: row.customer_name || '',
+      tx_type: 'earn',
+      points: pts,
+      baht_value: Math.round((pts / POINTS_PER_BAHT) * 100) / 100,
+      ref_id: row.order_id,
+      note: `รับแต้มจากคำสั่งซื้อ ${row.order_id} (${row.product})`,
+      created_at: nowStr()
+    });
+    return pts;
+  }
+
+  function validateVoucher(vcode) {
+    const db = ensurePointsSeeded(load());
+    const clean = String(vcode || '').trim().toUpperCase();
+    const v = (db.vouchers || []).find((x) => x.voucher_code === clean);
+    if (!v) return { ok: false, error: `ไม่พบรหัสคูปอง ${clean} ในระบบ` };
+    if (v.status !== 'active') return { ok: false, error: `คูปอง ${clean} ถูกใช้งานไปแล้ว` };
+    return { ok: true, voucher: { voucherCode: v.voucher_code, title: v.title, pointsCost: v.points_cost, discountBaht: v.discount_baht, ownerName: v.member_name } };
+  }
+
+  function memberRedeemPoints(pointsCost, customTitle) {
+    let digits = null;
+    try { digits = JSON.parse(sessionStorage.getItem(MEMBER_SESSION_KEY) || 'null')?.phoneDigits; } catch { /* ignore */ }
+    if (!digits) return { ok: false, error: 'กรุณาเข้าสู่ระบบสมาชิกก่อนแลกแต้มครับ' };
+    const pts = Math.round(Number(pointsCost) || 0);
+    if (pts < 200 || pts % POINTS_PER_BAHT !== 0) {
+      return { ok: false, error: `ระบุแต้มขั้นต่ำ 200 แต้ม และเป็นทวีคูณของ ${POINTS_PER_BAHT} แต้ม (20 แต้ม = 1 บาท)` };
+    }
+    const db = ensurePointsSeeded(load());
+    const m = (db.members || []).find((x) => x.phone_digits === digits);
+    if (!m) return { ok: false, error: 'ไม่พบบัญชีสมาชิก' };
+    const curBal = db.pointTransactions.filter((t) => t.phone_digits === digits).reduce((s, t) => s + Number(t.points || 0), 0);
+    if (curBal < pts) return { ok: false, error: `แต้มสะสมไม่เพียงพอ (มี ${curBal.toLocaleString('th-TH')} แต้ม)` };
+
+    const discountBaht = Math.floor(pts / POINTS_PER_BAHT);
+    const title = String(customTitle || `คูปองส่วนลดเงินสด ฿${discountBaht.toLocaleString('th-TH')} (แลก ${pts.toLocaleString('th-TH')} แต้ม)`).trim();
+    const vcode = `PTS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const ts = nowStr();
+    const voucher = { voucher_code: vcode, phone_digits: digits, member_name: m.name, title, points_cost: pts, discount_baht: discountBaht, status: 'active', used_order_id: '', created_at: ts, used_at: '' };
+    db.vouchers.unshift(voucher);
+    db.pointTransactions.unshift({
+      id: Date.now(), phone_digits: digits, member_name: m.name, tx_type: 'redeem',
+      points: -pts, baht_value: discountBaht, ref_id: vcode, note: `แลก${title} (${vcode})`, created_at: ts
+    });
+    save(db);
+    return { ok: true, voucher, availablePoints: curBal - pts };
+  }
+
+  function adminAdjustPoints(phoneDigits, points, note) {
+    const pdig = normPhone(phoneDigits);
+    const pts = Math.round(Number(points) || 0);
+    if (!pdig || pts === 0) return { ok: false, error: 'กรุณาเลือกสมาชิกและระบุจำนวนแต้มที่ไม่ใช่ 0 ครับ' };
+    const db = ensurePointsSeeded(load());
+    const m = (db.members || []).find((x) => x.phone_digits === pdig);
+    if (!m) return { ok: false, error: 'ไม่พบสมาชิกในระบบ' };
+    db.pointTransactions.unshift({
+      id: Date.now(), phone_digits: pdig, member_name: m.name,
+      tx_type: pts > 0 ? 'bonus' : 'redeem',
+      points: pts, baht_value: Math.round((Math.abs(pts) / POINTS_PER_BAHT) * 100) / 100,
+      ref_id: `ADM-${String(Date.now()).slice(-5)}`, note: String(note || 'แอดมินปรับยอดแต้มแคมเปญ').trim(), created_at: nowStr()
+    });
+    save(db);
+    const newBalance = db.pointTransactions.filter((t) => t.phone_digits === pdig).reduce((s, t) => s + Number(t.points || 0), 0);
+    return { ok: true, phoneDigits: pdig, points: pts, newBalance };
   }
 
   function updateOrder(orderId, action, extra = {}) {
@@ -406,6 +560,10 @@ window.SynergyDemoStore = (function () {
       row.order_status = 'cancelled';
       if (row.referrer_commission_baht > 0) row.commission_status = 'cancelled';
     }
+    let pointsCredited = 0;
+    if (row.order_status === 'delivered') {
+      pointsCredited = creditOrderPointsDemo(db, row);
+    }
     save(db);
     return {
       ok: true,
@@ -414,12 +572,13 @@ window.SynergyDemoStore = (function () {
       commissionStatus: row.commission_status,
       shippingCarrier: row.shipping_carrier || '',
       trackingNumber: row.tracking_number || '',
-      trackingUrl: row.tracking_url || ''
+      trackingUrl: row.tracking_url || '',
+      pointsCredited
     };
   }
 
   function getReport() {
-    const db = load();
+    const db = ensurePointsSeeded(load());
     const orders = db.orders;
     const referrers = db.referrers;
     const clicks = db.clicks;
@@ -462,7 +621,7 @@ window.SynergyDemoStore = (function () {
 
     orders.forEach((o) => {
       const gross = calcGross(o);
-      const disc = Number(o.coupon_discount_baht) || 0;
+      const disc = (Number(o.coupon_discount_baht) || 0) + (Number(o.points_discount_baht) || 0);
       const net = Math.max(0, gross - disc);
       const comm = o.commission_status !== 'cancelled' ? (Number(o.referrer_commission_baht) || 0) : 0;
       o.gross_baht = gross;
@@ -585,6 +744,11 @@ window.SynergyDemoStore = (function () {
       };
     });
 
+    const pointTxs = db.pointTransactions || [];
+    const vouchers = db.vouchers || [];
+    const ptsByMem = {};
+    pointTxs.forEach((t) => { ptsByMem[t.phone_digits] = (ptsByMem[t.phone_digits] || 0) + Number(t.points || 0); });
+
     const enrichedMembers = (db.members || []).map((m) => {
       const mOrders = orders.filter((o) => normPhone(o.customer_phone) === m.phone_digits && o.order_status !== 'cancelled');
       const refEntry = refMap[m.referral_code];
@@ -600,9 +764,25 @@ window.SynergyDemoStore = (function () {
         approvedBaht: refEntry ? refEntry.approvedBaht : 0,
         paidBaht: refEntry ? refEntry.paidBaht : 0,
         totalEarnedBaht: refEntry ? refEntry.totalEarnedBaht : 0,
+        availablePoints: Math.max(0, ptsByMem[m.phone_digits] || 0),
         hasPassword: true
       };
     });
+
+    const totalPtsEarned = pointTxs.filter((t) => t.points > 0).reduce((s, t) => s + Number(t.points), 0);
+    const totalPtsRedeemed = pointTxs.filter((t) => t.points < 0).reduce((s, t) => s + Math.abs(Number(t.points)), 0);
+    const circulatingPts = Math.max(0, pointTxs.reduce((s, t) => s + Number(t.points), 0));
+    const pointsSummary = {
+      totalEarnedPoints: totalPtsEarned,
+      totalRedeemedPoints: totalPtsRedeemed,
+      circulatingPoints: circulatingPts,
+      liabilityBaht: Math.round((circulatingPts / POINTS_PER_BAHT) * 100) / 100,
+      redeemedBaht: Math.round((totalPtsRedeemed / POINTS_PER_BAHT) * 100) / 100,
+      totalVouchers: vouchers.length,
+      activeVouchers: vouchers.filter((v) => v.status === 'active').length,
+      usedVouchers: vouchers.filter((v) => v.status === 'used').length,
+      pointsPerBaht: POINTS_PER_BAHT
+    };
 
     return {
       ok: true,
@@ -614,7 +794,10 @@ window.SynergyDemoStore = (function () {
       products: st.packages || [],
       orders,
       clicks,
-      recentClicks: clicks.slice(0, 20)
+      recentClicks: clicks.slice(0, 20),
+      pointsSummary,
+      pointTransactions: pointTxs,
+      vouchers
     };
   }
 
@@ -797,7 +980,7 @@ window.SynergyDemoStore = (function () {
     let digits = null;
     try { digits = sessionStorage.getItem(MEMBER_SESSION_KEY); } catch { /* ignore */ }
     if (!digits) return { ok: true, authenticated: false };
-    const db = load();
+    const db = ensurePointsSeeded(load());
     const m = (db.members || []).find((x) => x.phone_digits === digits);
     if (!m) return { ok: true, authenticated: false };
 
@@ -839,6 +1022,13 @@ window.SynergyDemoStore = (function () {
     const approvedComm = commissions.filter((c) => c.commissionStatus === 'approved').reduce((s, c) => s + c.commissionBaht, 0);
     const paidComm = commissions.filter((c) => c.commissionStatus === 'paid').reduce((s, c) => s + c.commissionBaht, 0);
 
+    const memTxs = (db.pointTransactions || []).filter((t) => t.phone_digits === digits);
+    const memVouchers = (db.vouchers || []).filter((v) => v.phone_digits === digits);
+    const earnedPts = memTxs.filter((t) => t.points > 0).reduce((s, t) => s + Number(t.points), 0);
+    const redeemedPts = memTxs.filter((t) => t.points < 0).reduce((s, t) => s + Math.abs(Number(t.points)), 0);
+    const availPts = Math.max(0, memTxs.reduce((s, t) => s + Number(t.points), 0));
+    const pendingPts = myOrders.filter((o) => o.order_status === 'pending' || o.order_status === 'shipped').reduce((s, o) => s + (Number(o.points_earned) || 0), 0);
+
     return {
       ok: true,
       authenticated: true,
@@ -865,7 +1055,21 @@ window.SynergyDemoStore = (function () {
       },
       myOrders,
       commissions,
-      commissionDaily: Object.entries(commDaily).sort((a, b) => a[0].localeCompare(b[0])).map(([period, amount]) => ({ period, amount }))
+      commissionDaily: Object.entries(commDaily).sort((a, b) => a[0].localeCompare(b[0])).map(([period, amount]) => ({ period, amount })),
+      pointsSummary: {
+        availablePoints: availPts,
+        availableBaht: Math.round((availPts / POINTS_PER_BAHT) * 100) / 100,
+        pendingPoints: pendingPts,
+        totalEarnedPoints: earnedPts,
+        totalRedeemedPoints: redeemedPts,
+        pointsPerBaht: POINTS_PER_BAHT,
+        stampUnitPoints: STAMP_UNIT_POINTS,
+        stampTarget: STAMP_TARGET,
+        stampCount: Math.min(STAMP_TARGET, Math.floor(availPts / STAMP_UNIT_POINTS)),
+        stampsReadySets: Math.floor(availPts / (STAMP_UNIT_POINTS * STAMP_TARGET))
+      },
+      pointTransactions: memTxs,
+      vouchers: memVouchers
     };
   }
 
@@ -989,6 +1193,7 @@ window.SynergyDemoStore = (function () {
 
   return {
     upsertReferrer, trackClick, createOrder, updateOrder, getReport, exportCsv, payAllApprovedForReferrer, adminUpdateStock, adminBulkImportProducts,
+    validateVoucher, memberRedeemPoints, adminAdjustPoints,
     getSettings, saveSettings, resetSettings, login, logout, getAuth,
     memberRegister, memberLogin, memberLogout, memberSaveKycBank, adminUpdateMemberKyc, adminCreateMember, adminUpdateMember, getMemberMe
   };
