@@ -140,7 +140,17 @@ window.SynergyDemoStore = (function () {
       promptpayName: 'บจก. ซินเนอร์จี เวลเนส (ตัวอย่างร้านค้า)',
       customQrImage: '',
       requireSlip: true,
-      paymentNote: 'โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.'
+      paymentNote: 'โอนชำระแล้วกรุณาแนบสลิปเพื่อยืนยันยอด แอดมินตรวจสอบและจัดส่งภายใน 24 ชม.',
+      slipVerify: {
+        enableLocalGuard: true,
+        blockDuplicateSlip: true,
+        provider: 'none',
+        apiEndpoint: '',
+        apiKey: '',
+        branchId: '',
+        autoApproveOnApiPass: true,
+        checkReceiverAccount: true
+      }
     },
     categories: [
       'คลอโรฟิลล์ & ดีท็อกซ์',
@@ -181,7 +191,11 @@ window.SynergyDemoStore = (function () {
           },
           payment: {
             ...DEFAULT_SETTINGS.payment,
-            ...(parsed.payment && typeof parsed.payment === 'object' ? parsed.payment : {})
+            ...(parsed.payment && typeof parsed.payment === 'object' ? parsed.payment : {}),
+            slipVerify: {
+              ...DEFAULT_SETTINGS.payment.slipVerify,
+              ...((parsed.payment && parsed.payment.slipVerify) || {})
+            }
           },
           categories: cats,
           packages: (Array.isArray(parsed.packages) && parsed.packages.length >= 1)
@@ -257,7 +271,12 @@ window.SynergyDemoStore = (function () {
       payment: {
         ...DEFAULT_SETTINGS.payment,
         ...(cur.payment || {}),
-        ...(next.payment && typeof next.payment === 'object' ? next.payment : {})
+        ...(next.payment && typeof next.payment === 'object' ? next.payment : {}),
+        slipVerify: {
+          ...DEFAULT_SETTINGS.payment.slipVerify,
+          ...((cur.payment && cur.payment.slipVerify) || {}),
+          ...((next.payment && next.payment.slipVerify) || {})
+        }
       },
       categories: cats,
       discountPerBottle: Math.max(0, Number(next.discountPerBottle ?? 100) || 0),
@@ -459,6 +478,53 @@ window.SynergyDemoStore = (function () {
       vrow.used_at = createdAt;
     }
 
+    const slipData = String(payload.paymentSlipData || '').startsWith('data:image/') ? String(payload.paymentSlipData).slice(0, 900000) : '';
+    const slipName = String(payload.paymentSlipName || '').trim().slice(0, 120);
+    const slipSha = String(payload.slipRawHash || '').trim().slice(0, 128) || (slipData ? `len_${slipData.length}_${slipData.slice(24, 64)}` : '');
+    const slipQr = String(payload.slipQrPayload || '').trim().slice(0, 400);
+    const slipTransRef = String(payload.slipTransRef || '').trim().slice(0, 120);
+    const slipSendingBank = String(payload.slipSendingBank || '').trim().slice(0, 100);
+    const slipEditors = Array.isArray(payload.slipEditors) ? payload.slipEditors.filter(Boolean) : [];
+    const svCfg = (st.payment && st.payment.slipVerify) || DEFAULT_SETTINGS.payment.slipVerify;
+
+    let slipRiskLevel = '';
+    const slipRiskFlags = [];
+    let slipDuplicateOf = '';
+    if (slipData) {
+      const dup = (db.orders || []).find((o) =>
+        o.order_status !== 'cancelled' && (
+          (slipTransRef && o.slip_trans_ref && o.slip_trans_ref === slipTransRef) ||
+          (slipSha && o.slip_sha256 && o.slip_sha256 === slipSha)
+        )
+      );
+      if (dup) {
+        slipDuplicateOf = dup.order_id;
+        if (svCfg.blockDuplicateSlip !== false) {
+          return {
+            ok: false,
+            error: `🚨 ตรวจพบสลิปโอนเงินซ้ำกับออเดอร์ ${dup.order_id}! กรุณาแนบสลิปการโอนใหม่สำหรับคำสั่งซื้อนี้ครับ`,
+            duplicateOrderId: dup.order_id
+          };
+        }
+        slipRiskLevel = 'duplicate';
+        slipRiskFlags.push(`🚨 พบสลิปซ้ำกับออเดอร์ ${dup.order_id}`);
+      }
+      if (slipEditors.length) {
+        slipRiskFlags.push(`⚠️ พบร่องรอยโปรแกรมแต่งภาพในไฟล์ (${slipEditors.join(', ')})`);
+        if (slipRiskLevel !== 'duplicate') slipRiskLevel = 'high';
+      }
+      if (slipTransRef) {
+        slipRiskFlags.push(`✓ พบ Mini-QR ธนาคารไทย: ${slipSendingBank || 'ธนาคารไทย'} (Ref: ${slipTransRef})`);
+        if (!slipRiskLevel) slipRiskLevel = 'low';
+      } else {
+        slipRiskFlags.push('🔍 ไม่พบ Mini-QR จากการสแกนเบื้องต้น (แนะนำแอดมินตรวจยอดกับแอปธนาคาร)');
+        if (!slipRiskLevel) slipRiskLevel = 'medium';
+      }
+      if (svCfg.provider && svCfg.provider !== 'none') {
+        slipRiskFlags.push(`ℹ️ โหมดออนไลน์สาธิต: ตั้งค่าผู้ให้บริการ ${svCfg.provider.toUpperCase()} แล้ว (ตรวจเรียลไทม์เมื่อรันบน Python/Docker Server)`);
+      }
+    }
+
     db.orders.unshift({
       order_id: orderId,
       product: payload.product || 'Synergy Chlorophyll Plus',
@@ -483,10 +549,19 @@ window.SynergyDemoStore = (function () {
       voucher_code_used: voucherCode,
       points_discount_baht: pointsDiscount,
       member_phone_digits: memberOwnerDigits,
-      payment_slip_data: String(payload.paymentSlipData || '').startsWith('data:image/') ? String(payload.paymentSlipData).slice(0, 900000) : '',
-      payment_slip_name: String(payload.paymentSlipName || '').trim().slice(0, 120),
+      payment_slip_data: slipData,
+      payment_slip_name: slipName,
       payment_verified: 0,
       payment_verified_at: '',
+      slip_sha256: slipSha,
+      slip_qr_payload: slipQr,
+      slip_trans_ref: slipTransRef,
+      slip_sending_bank: slipSendingBank,
+      slip_risk_level: slipRiskLevel,
+      slip_risk_flags: JSON.stringify(slipRiskFlags),
+      slip_duplicate_of: slipDuplicateOf,
+      slip_api_status: (svCfg.provider && svCfg.provider !== 'none') ? 'demo_configured' : 'not_configured',
+      slip_api_detail: '',
       created_at: createdAt
     });
     save(db);
@@ -513,8 +588,10 @@ window.SynergyDemoStore = (function () {
       pointsDiscountBaht: pointsDiscount,
       memberPhoneDigits: memberOwnerDigits,
       memberName: ownerMember ? ownerMember.name : null,
-      hasPaymentSlip: Boolean(String(payload.paymentSlipData || '').startsWith('data:image/')),
-      paymentSlipName: String(payload.paymentSlipName || '').trim().slice(0, 120),
+      hasPaymentSlip: Boolean(slipData),
+      paymentSlipName: slipName,
+      slipRiskLevel,
+      slipRiskFlags,
       createdAt
     };
   }
