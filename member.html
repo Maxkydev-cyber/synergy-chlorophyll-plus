@@ -573,7 +573,7 @@
     }
     .toast.show { opacity: 1; }
 
-    /* Loyalty Points Wallet, 7-Eleven Stamp Card & Voucher Vault */
+    /* Loyalty Points Wallet, S-Stamp Card & Voucher Vault */
     .pts-hero-card {
       background: linear-gradient(135deg, #0b3d24 0%, #16653c 60%, #1c7c4a 100%);
       color: #fff;
@@ -619,7 +619,7 @@
     .pts-mini-box small { display: block; font-size: 0.74rem; color: #bfe5ce; }
     .pts-mini-box strong { font-family: 'Prompt', sans-serif; font-size: 1.05rem; color: #fff; }
 
-    /* 7-Eleven M-Stamp Style 10-Slot Card */
+    /* S-Stamp 10-Slot Card */
     .stamp-card-box {
       background: linear-gradient(180deg, #fffdf5 0%, #fff8e6 100%);
       border: 2px solid #e6c36a;
@@ -841,7 +841,7 @@
       <!-- Navigation Tabs -->
       <nav class="portal-tabs" id="portalTabs" aria-label="เมนูสมาชิก">
         <button type="button" class="portal-tab active" data-tab="overview">🏠 ภาพรวม & ลิงก์แชร์</button>
-        <button type="button" class="portal-tab" data-tab="points" id="tabPointsBtn">⭐ แต้มสะสม & แสตมป์</button>
+        <button type="button" class="portal-tab" data-tab="points" id="tabPointsBtn">⭐ แต้ม & S-Stamp</button>
         <button type="button" class="portal-tab" data-tab="orders" id="tabOrdersBtn">📦 ออเดอร์ & ติดตามพัสดุ</button>
         <button type="button" class="portal-tab" data-tab="commissions" id="tabCommBtn">💰 รายงานค่าคอมมิชชั่น</button>
         <button type="button" class="portal-tab" data-tab="kyc" id="tabKycBtn">🪪 ยืนยันตัวตน KYC & บัญชีรับเงิน</button>
@@ -866,7 +866,7 @@
             <span id="mKpiConv">เพื่อนสั่งซื้อ 0 ออเดอร์ (0%)</span>
           </div>
           <div class="kpi-card">
-            <small>⭐ แต้มสะสม & แสตมป์คงเหลือ</small>
+            <small>⭐ แต้มสะสม & S-Stamp คงเหลือ</small>
             <strong id="mKpiPoints" style="color:#b45309;">0 แต้ม</strong>
             <span id="mKpiPointsSub">แลกส่วนลดได้ ฿0 • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button></span>
           </div>
@@ -914,7 +914,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: Loyalty Points Wallet, 7-Eleven Stamp Card & Voucher Redemption -->
+      <!-- TAB 2: Loyalty Points Wallet, S-Stamp Card & Voucher Redemption -->
       <section class="tab-pane" id="pane-points">
         <div class="pts-hero-card">
           <div>
@@ -947,12 +947,12 @@
           </div>
         </div>
 
-        <!-- 7-Eleven Style 10-Stamp Card -->
+        <!-- S-Stamp 10-Slot Card -->
         <div class="stamp-card-box">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <h2 style="font-size:1.12rem; color:#784d06;">🏅 บัตรสะสมแสตมป์ Synergy (7-Eleven M-Stamp Style)</h2>
-              <small style="color:#7c5b1e;">ทุก 100 แต้ม = 1 ดวงแสตมป์ • สะสมครบ <strong>10 ดวง (1,000 แต้ม)</strong> กดรับคูปองส่วนลดเงินสด <strong>฿50</strong> ทันที!</small>
+              <h2 style="font-size:1.12rem; color:#784d06;">🏅 บัตรสะสม S-Stamp</h2>
+              <small style="color:#7c5b1e;">ทุก 100 แต้ม = 1 ดวง S-Stamp • สะสมครบ <strong>10 ดวง (1,000 แต้ม)</strong> กดรับคูปองส่วนลดเงินสด <strong>฿50</strong> ทันที!</small>
             </div>
             <span class="badge b-pending" id="stampProgressBadge" style="font-size:0.84rem; padding:6px 14px;">0 / 10 ดวง</span>
           </div>
@@ -961,7 +961,7 @@
 
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <small id="stampHintText" style="color:#7c5b1e; font-weight:500;">สะสมแต้มเพิ่มเพื่อปลดล็อกคูปองส่วนลด ฿50</small>
-            <button type="button" class="btn btn-gold btn-sm" id="stampRedeemBtn" disabled>🎁 แลก 10 แสตมป์ → คูปอง ฿50</button>
+            <button type="button" class="btn btn-gold btn-sm" id="stampRedeemBtn" disabled>🎁 แลก 10 S-Stamp → คูปอง ฿50</button>
           </div>
         </div>
 
@@ -985,7 +985,7 @@
               </div>
               <div class="redeem-card popular">
                 <div>
-                  <span class="badge b-pending" style="margin-bottom:4px;">⭐ ยอดนิยม • 10 แสตมป์</span>
+                  <span class="badge b-pending" style="margin-bottom:4px;">⭐ ยอดนิยม • 10 S-Stamp</span>
                   <div class="redeem-val">฿50</div>
                   <div class="redeem-cost">ใช้ 1,000 แต้ม</div>
                   <small style="color:var(--ink-500); font-size:0.74rem;">คูปองส่วนลดเงินสด</small>
@@ -1491,11 +1491,11 @@
 
       document.getElementById('mKpiPoints').textContent = `${Number(ps.availablePoints || 0).toLocaleString('th-TH')} แต้ม`;
       document.getElementById('mKpiPointsSub').innerHTML = `มูลค่า ฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 })} • <button type="button" data-jump-tab="points" style="background:none;border:none;color:var(--green-800);font-weight:700;cursor:pointer;padding:0;text-decoration:underline;">แลกคูปองเลย →</button>`;
-      document.getElementById('tabPointsBtn').textContent = `⭐ แต้ม & แสตมป์ (${Number(ps.availablePoints || 0).toLocaleString('th-TH')})`;
+      document.getElementById('tabPointsBtn').textContent = `⭐ แต้ม & S-Stamp (${Number(ps.availablePoints || 0).toLocaleString('th-TH')})`;
       document.getElementById('tabOrdersBtn').textContent = `📦 ออเดอร์ & ติดตามพัสดุ (${myOrders.length})`;
       document.getElementById('tabCommBtn').textContent = `💰 รายงานค่าคอมมิชชั่น (${comms.length})`;
 
-      // Render Points Wallet & 7-Eleven Stamp Card Tab
+      // Render Points Wallet & S-Stamp Card Tab
       document.getElementById('ptWalletAvail').textContent = `${Number(ps.availablePoints || 0).toLocaleString('th-TH')} แต้ม`;
       document.getElementById('ptWalletBaht').textContent = `฿${Number(ps.availableBaht || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       document.getElementById('ptWalletPending').textContent = `+${Number(ps.pendingPoints || 0).toLocaleString('th-TH')} แต้ม`;
@@ -1521,8 +1521,8 @@
       stampBtn.disabled = !canStampRedeem;
       stampBtn.style.opacity = canStampRedeem ? '1' : '0.5';
       document.getElementById('stampHintText').textContent = canStampRedeem
-        ? `🎉 ยินดีด้วย! คุณสะสมครบ 10 แสตมป์แล้ว (มี ${Number(ps.availablePoints).toLocaleString('th-TH')} แต้ม) กดแลกคูปอง ฿50 ได้ทันที!`
-        : `สะสมอีก ${(1000 - Number(ps.availablePoints || 0)).toLocaleString('th-TH')} แต้ม เพื่อครบ 10 แสตมป์และรับคูปองส่วนลด ฿50`;
+        ? `🎉 ยินดีด้วย! คุณสะสมครบ 10 S-Stamp แล้ว (มี ${Number(ps.availablePoints).toLocaleString('th-TH')} แต้ม) กดแลกคูปอง ฿50 ได้ทันที!`
+        : `สะสมอีก ${(1000 - Number(ps.availablePoints || 0)).toLocaleString('th-TH')} แต้ม เพื่อครบ 10 S-Stamp และรับคูปองส่วนลด ฿50`;
 
       // Disable catalog buttons if insufficient points
       document.querySelectorAll('#redeemCatalogGrid button[data-redeem-pts]').forEach((b) => {
@@ -1910,7 +1910,7 @@
     }
 
     document.getElementById('stampRedeemBtn').addEventListener('click', () => {
-      executePointRedeem(1000, 'คูปองสะสมครบ 10 แสตมป์ ส่วนลดเงินสด ฿50');
+      executePointRedeem(1000, 'คูปองสะสมครบ 10 S-Stamp ส่วนลดเงินสด ฿50');
     });
 
     document.getElementById('redeemCatalogGrid').addEventListener('click', (e) => {
