@@ -3211,8 +3211,8 @@
                 <input id="customerName" name="name" type="text" placeholder="เช่น คุณสมชาย ใจดี" required />
               </div>
               <div class="field">
-                <label for="customerPhone">เบอร์โทรศัพท์ *</label>
-                <input id="customerPhone" name="phone" type="tel" placeholder="เช่น 08x-xxx-xxxx" required />
+                <label for="customerPhone">เบอร์โทรศัพท์ (กรอกตัวเลขติดกัน ไม่มีขีด) *</label>
+                <input id="customerPhone" name="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="เช่น 0891234567" required />
               </div>
             </div>
 
@@ -4332,6 +4332,14 @@
           mobileNavDrawer.classList.remove('open');
           mobileMenuBtn.setAttribute('aria-expanded', 'false');
         });
+      });
+    }
+
+    const customerPhoneEl = document.getElementById('customerPhone');
+    if (customerPhoneEl) {
+      customerPhoneEl.addEventListener('input', () => {
+        const clean = customerPhoneEl.value.replace(/\D+/g, '');
+        if (customerPhoneEl.value !== clean) customerPhoneEl.value = clean;
       });
     }
 
