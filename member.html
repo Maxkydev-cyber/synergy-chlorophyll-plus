@@ -249,6 +249,13 @@
       place-items: center;
       font-size: 1.2rem;
       flex-shrink: 0;
+      text-decoration: none;
+      color: #fff;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    a.avatar:hover {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 4px 14px rgba(124, 230, 173, 0.32);
     }
     .user-chip h1 { font-size: 1.04rem; line-height: 1.25; }
     .user-chip small { color: #a7d7bc; font-size: 0.78rem; display: block; }
@@ -315,31 +322,32 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
       margin-bottom: 22px;
     }
     .kpi-card {
       background: var(--white);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 18px;
+      padding: 16px 15px;
       box-shadow: var(--shadow-sm);
+      min-width: 0;
     }
     .kpi-card.primary {
       background: linear-gradient(135deg, var(--green-900), var(--green-700));
       color: #fff;
       border-color: transparent;
     }
-    .kpi-card small { display: block; font-size: 0.78rem; color: var(--ink-500); margin-bottom: 4px; }
+    .kpi-card small { display: block; font-size: 0.76rem; color: var(--ink-500); margin-bottom: 4px; }
     .kpi-card.primary small { color: #c7e7d4; }
     .kpi-card strong {
       display: block;
       font-family: 'Prompt', sans-serif;
-      font-size: 1.55rem;
+      font-size: 1.38rem;
       font-weight: 800;
       color: var(--green-950);
-      line-height: 1.2;
+      line-height: 1.22;
     }
     .kpi-card.primary strong { color: #ffe396; }
     .kpi-card span { display: block; font-size: 0.76rem; color: var(--ink-500); margin-top: 4px; }
@@ -740,10 +748,16 @@
       gap: 10px;
     }
 
+    @media (max-width: 1020px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .share-card, .kyc-grid, .pipe-grid, .pts-hero-card, .voucher-vault-grid { grid-template-columns: 1fr; }
       .redeem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { position: static; }
+      .top-btns { width: 100%; }
+      .top-btns .btn { flex: 1 1 auto; text-align: center; justify-content: center; }
     }
     @media (max-width: 520px) {
       .kpi-grid { grid-template-columns: 1fr; }
@@ -821,14 +835,15 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="user-chip">
-          <div class="avatar">🌿</div>
+          <a href="index.html" class="avatar" id="hdrLogoHomeLink" title="กลับหน้าเซลล์เพจ" aria-label="กลับหน้าเซลล์เพจ">🌿</a>
           <div>
             <h1 id="hdrMemberName">สวัสดี สมาชิก</h1>
             <small id="hdrMemberMeta">เบอร์โทร • รหัสแนะนำ</small>
           </div>
         </div>
         <div class="top-btns">
-          <a href="index.html" class="btn btn-outline btn-sm">🛒 สั่งซื้อเพิ่ม</a>
+          <a href="index.html" class="btn btn-outline btn-sm" id="backToSalesPageBtn">🏠 กลับหน้าเซลล์เพจ</a>
+          <a href="index.html#order" class="btn btn-primary btn-sm" id="memberShopMoreBtn">🛒 สั่งซื้อเพิ่ม</a>
           <button type="button" class="btn btn-danger-soft btn-sm" id="memberLogoutBtn">🚪 ออกจากระบบ</button>
         </div>
       </div>
@@ -1311,10 +1326,18 @@
     });
 
     // --- Switch Dashboard Tabs ---
+    const VALID_PORTAL_TABS = new Set(['overview', 'points', 'orders', 'commissions', 'kyc']);
     function switchPortalTab(tabId) {
+      if (!VALID_PORTAL_TABS.has(tabId)) return;
       document.querySelectorAll('.portal-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
       document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tabId}`));
     }
+
+    function applyHashPortalTab() {
+      const h = (window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+      if (VALID_PORTAL_TABS.has(h)) switchPortalTab(h);
+    }
+    window.addEventListener('hashchange', applyHashPortalTab);
 
     document.getElementById('portalTabs').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-tab]');
@@ -1387,6 +1410,7 @@
         lastMemberActivityMark = 0;
         resetMemberIdleTimer();
         renderMemberDashboard();
+        applyHashPortalTab();
       } else {
         clearMemberIdleTimer();
         memberPayload = null;
