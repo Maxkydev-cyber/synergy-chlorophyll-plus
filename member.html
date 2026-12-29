@@ -1151,8 +1151,32 @@
                   <small id="kycIdMaskedHint" style="color:var(--green-800); font-size:0.76rem;"></small>
                 </div>
                 <div class="f-group">
-                  <label for="kycDob">วัน / เดือน / ปีเกิด</label>
-                  <input id="kycDob" type="date" />
+                  <label for="kycDobDay">วัน / เดือน / ปีเกิด (พ.ศ. / ค.ศ.)</label>
+                  <input id="kycDob" type="hidden" />
+                  <div style="display:grid; grid-template-columns:0.85fr 1.25fr 1.35fr; gap:8px;">
+                    <select id="kycDobDay" aria-label="วันเกิด">
+                      <option value="">วัน</option>
+                    </select>
+                    <select id="kycDobMonth" aria-label="เดือนเกิด">
+                      <option value="">เดือน</option>
+                      <option value="01">มกราคม</option>
+                      <option value="02">กุมภาพันธ์</option>
+                      <option value="03">มีนาคม</option>
+                      <option value="04">เมษายน</option>
+                      <option value="05">พฤษภาคม</option>
+                      <option value="06">มิถุนายน</option>
+                      <option value="07">กรกฎาคม</option>
+                      <option value="08">สิงหาคม</option>
+                      <option value="09">กันยายน</option>
+                      <option value="10">ตุลาคม</option>
+                      <option value="11">พฤศจิกายน</option>
+                      <option value="12">ธันวาคม</option>
+                    </select>
+                    <select id="kycDobYear" aria-label="ปีเกิด พ.ศ.">
+                      <option value="">ปี พ.ศ.</option>
+                    </select>
+                  </div>
+                  <small id="kycDobPreviewHint" style="color:var(--green-800); font-size:0.75rem; margin-top:3px;">เลือกปีเกิดเป็น พ.ศ. ได้เลยครับ ระบบแปลงเป็นมาตรฐานให้อัตโนมัติ</small>
                 </div>
                 <div class="f-group">
                   <label for="kycDocFile">แนบรูปถ่ายบัตรประชาชน / เซลฟี่คู่บัตร (JPG/PNG)</label>
@@ -1611,7 +1635,7 @@
       document.getElementById('kycFullName').value = m.kycFullName || m.name || '';
       document.getElementById('kycIdCard').value = '';
       document.getElementById('kycIdMaskedHint').textContent = m.kycIdMasked ? `เลขบัตรที่บันทึกไว้แล้ว: ${m.kycIdMasked}` : '';
-      document.getElementById('kycDob').value = m.kycDob || '';
+      setThaiDobValue(m.kycDob || '');
       document.getElementById('kycDocNameHint').textContent = m.kycDocName ? `ไฟล์เอกสารที่แนบไว้: ${m.kycDocName}` : '';
       document.getElementById('bankName').value = m.bankName || '';
       document.getElementById('bankAccountName').value = m.bankAccountName || m.kycFullName || '';
@@ -1775,6 +1799,71 @@
       } else {
         showToast((res && res.error) || 'ไม่สามารถบันทึกได้ กรุณาลองใหม่');
       }
+    });
+
+    // --- Thai Buddhist Era (พ.ศ. / ค.ศ.) Birth Date 3-Dropdown Picker ---
+    const THAI_MONTH_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const dobDaySel = document.getElementById('kycDobDay');
+    const dobMonthSel = document.getElementById('kycDobMonth');
+    const dobYearSel = document.getElementById('kycDobYear');
+    const dobHiddenInput = document.getElementById('kycDob');
+    const dobHintEl = document.getElementById('kycDobPreviewHint');
+
+    (function initThaiDobOptions() {
+      if (!dobDaySel || !dobYearSel) return;
+      for (let d = 1; d <= 31; d++) {
+        const v = String(d).padStart(2, '0');
+        dobDaySel.insertAdjacentHTML('beforeend', `<option value="${v}">${d}</option>`);
+      }
+      const maxCE = new Date().getFullYear() - 12;
+      for (let y = maxCE; y >= 1927; y--) {
+        const be = y + 543;
+        dobYearSel.insertAdjacentHTML('beforeend', `<option value="${y}">พ.ศ. ${be} (${y})</option>`);
+      }
+    })();
+
+    function syncThaiDobHidden() {
+      const y = dobYearSel.value;
+      const m = dobMonthSel.value;
+      let d = dobDaySel.value;
+      if (y && m && d) {
+        const maxDay = new Date(Number(y), Number(m), 0).getDate();
+        if (Number(d) > maxDay) {
+          d = String(maxDay).padStart(2, '0');
+          dobDaySel.value = d;
+        }
+        dobHiddenInput.value = `${y}-${m}-${d}`;
+        const mName = THAI_MONTH_FULL[Number(m) - 1] || m;
+        const age = Math.max(0, new Date().getFullYear() - Number(y));
+        if (dobHintEl) {
+          dobHintEl.textContent = `✓ วันเกิดที่เลือก: ${Number(d)} ${mName} พ.ศ. ${Number(y) + 543} (ค.ศ. ${y}) • อายุ ~${age} ปี`;
+        }
+      } else {
+        dobHiddenInput.value = '';
+        if (dobHintEl) dobHintEl.textContent = 'เลือกวัน / เดือน / ปีเกิด (พ.ศ.) ได้เลยครับ ระบบแปลงเป็นมาตรฐานให้อัตโนมัติ';
+      }
+    }
+
+    function setThaiDobValue(isoStr) {
+      const clean = String(isoStr || '').trim();
+      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) {
+        dobDaySel.value = '';
+        dobMonthSel.value = '';
+        dobYearSel.value = '';
+        syncThaiDobHidden();
+        return;
+      }
+      let yNum = Number(match[1]);
+      if (yNum > 2400) yNum -= 543; // Auto-normalize if a BE year was stored previously
+      dobYearSel.value = String(yNum);
+      dobMonthSel.value = match[2];
+      dobDaySel.value = match[3];
+      syncThaiDobHidden();
+    }
+
+    [dobDaySel, dobMonthSel, dobYearSel].forEach((el) => {
+      if (el) el.addEventListener('change', syncThaiDobHidden);
     });
 
     // --- Points Redemption Handlers (20 แต้ม = 1 บาท) ---
